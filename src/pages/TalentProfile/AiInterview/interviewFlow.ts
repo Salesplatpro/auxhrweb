@@ -4,6 +4,14 @@ export const RECORDING_LIMIT_SECONDS = 120
 export const VIDEO_BITS_PER_SECOND = 1_000_000
 export const AUDIO_BITS_PER_SECOND = 64_000
 
+export const MAX_QUESTION_REPLAYS = 2
+
+/** The first load plus one retry, before the question is shown as text instead. */
+export const AUDIO_FAILURES_BEFORE_TEXT = 2
+
+export const replaysLeft = (used: number): number =>
+  Math.max(0, MAX_QUESTION_REPLAYS - used)
+
 export type InterviewMode = 'audio' | 'audio_video'
 
 export const nextUnansweredIndex = (answered: boolean[]): number =>

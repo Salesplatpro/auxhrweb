@@ -9,6 +9,7 @@ import {
   mediaErrorMessage,
   nextUnansweredIndex,
   RECORDING_LIMIT_SECONDS,
+  replaysLeft,
   secondsLeft,
   uploadPercent,
   uploadTypeFor,
@@ -58,6 +59,13 @@ describe('interviewFlow', () => {
     expect(chooseRecordingMimeType('audio', safari)).toBe('audio/mp4')
     const audioOnly = (type: string) => type.startsWith('audio/')
     expect(chooseRecordingMimeType('audio_video', audioOnly)).toBe('')
+  })
+
+  it('allows two replays of each question', () => {
+    expect(replaysLeft(0)).toBe(2)
+    expect(replaysLeft(1)).toBe(1)
+    expect(replaysLeft(2)).toBe(0)
+    expect(replaysLeft(5)).toBe(0)
   })
 
   it('uploads recordings under their plain media type', () => {

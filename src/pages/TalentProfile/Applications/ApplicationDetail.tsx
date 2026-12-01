@@ -17,9 +17,12 @@ import {
   applicationPath,
   awaitingChecks,
   STEP_TITLE,
-  stepActionPath,
 } from '@/features/talent-applications/steps'
 import { PipelineStep } from '@/features/talent-applications/types'
+import {
+  hasStepAction,
+  useStepAction,
+} from '@/features/talent-applications/useStepAction'
 import { useApplicationPipelineQuery } from '@/redux/api/talent'
 
 import styles from './ApplicationDetail.module.scss'
@@ -47,6 +50,7 @@ const nextButtonLabel = (step: PipelineStep) => {
 const ApplicationDetail = () => {
   const { applicationId = '' } = useParams<{ applicationId: string }>()
   const navigate = useNavigate()
+  const { open, starting } = useStepAction()
   const { data: pipeline, isLoading } =
     useApplicationPipelineQuery(applicationId)
 
@@ -67,16 +71,10 @@ const ApplicationDetail = () => {
   const company = job.organization?.name ?? ''
   const checksStep = steps.find(awaitingChecks)
   const nextAction =
-    nextStep && stepActionPath(applicationId, nextStep)
-      ? {
-          path: stepActionPath(applicationId, nextStep)!,
-          label: nextButtonLabel(nextStep),
-        }
+    nextStep && hasStepAction(applicationId, nextStep)
+      ? { step: nextStep, label: nextButtonLabel(nextStep) }
       : checksStep
-      ? {
-          path: stepActionPath(applicationId, checksStep)!,
-          label: 'Review and answer',
-        }
+      ? { step: checksStep, label: 'Review and answer' }
       : null
   const scores = SCORE_ROWS.flatMap((row) => {
     const step = steps.find((item) => item.key === row.key)
@@ -149,7 +147,8 @@ const ApplicationDetail = () => {
                 variant="gradient"
                 size="lg"
                 stretch
-                onClick={() => navigate(nextAction.path)}>
+                loading={starting}
+                onClick={() => void open(applicationId, nextAction.step)}>
                 {nextAction.label}
               </Button>
             )}

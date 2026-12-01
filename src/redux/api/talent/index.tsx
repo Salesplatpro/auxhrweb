@@ -176,6 +176,18 @@ export const talentApi = createApi({
         response.data,
       providesTags: ['Applications'],
     }),
+    startApplicationInterview: builder.mutation<
+      { interviewId: string },
+      string
+    >({
+      query: (applicationId) => ({
+        url: `/user/applications/${applicationId}/interview`,
+        method: 'POST',
+      }),
+      transformResponse: (response: { data: { interviewId: string } }) =>
+        response.data,
+      invalidatesTags: ['Applications'],
+    }),
     candidateInterview: builder.query({
       query: (interviewId: string) => ({
         url: `/interviews/${interviewId}`,
@@ -206,6 +218,7 @@ export const {
   useAllJobApplicationsQuery,
   useGetRoleQuery,
   useCandidateInterviewQuery,
+  useStartApplicationInterviewMutation,
   useApplicationPipelineQuery,
   useCompanyAssessmentQuestionsQuery,
   useSubmitCompanyAssessmentAnswersMutation,

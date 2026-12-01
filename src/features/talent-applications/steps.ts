@@ -33,6 +33,9 @@ export const awaitingChecks = (step: PipelineStep) =>
 export const applicationPath = (applicationId: string) =>
   `/talentDashboard/applications/${applicationId}`
 
+export const interviewPath = (interviewId: string) =>
+  `/talentDashboard/interview/${interviewId}`
+
 export const stepActionPath = (
   applicationId: string,
   step: PipelineStep,
@@ -45,7 +48,7 @@ export const stepActionPath = (
   }
   if (awaitingChecks(step)) return `${applicationPath(applicationId)}/checks`
   if (step.key === 'ai_interview' && step.interviewId) {
-    return `/talentDashboard/interview/${step.interviewId}`
+    return interviewPath(step.interviewId)
   }
   return null
 }

@@ -11,7 +11,7 @@ import {
   usePostPersonalityTestMutation,
   usePostPersonalizedTestMutation,
 } from '@/redux/api/talent'
-import { getErrorMessage } from '@/utils/getErrorMessage'
+import { getErrorMessage, getErrorStatus } from '@/utils/getErrorMessage'
 import { notify } from '@/utils/toastNotifications'
 
 import { TestKindConfig } from './kinds'
@@ -119,6 +119,11 @@ export const TextTest = ({
       clear(draftKey)
       onFinished(questions.length)
     } catch (submitError) {
+      if (getErrorStatus(submitError) === 409) {
+        clear(draftKey)
+        onFinished(questions.length)
+        return
+      }
       notify(
         'error',
         getErrorMessage(

@@ -19,6 +19,7 @@ import {
 } from './candidateInterviewApi'
 import {
   AUDIO_BITS_PER_SECOND,
+  AUDIO_FAILURES_BEFORE_TEXT,
   chooseRecordingMimeType,
   elapsedSince,
   extensionFor,
@@ -27,6 +28,7 @@ import {
   isRecordingLimitReached,
   mediaErrorMessage,
   nextUnansweredIndex,
+  replaysLeft,
   secondsLeft,
   uploadPercent,
   uploadTypeFor,
@@ -35,6 +37,7 @@ import {
 
 type MicState = 'idle' | 'testing' | 'listening' | 'failed'
 type UploadState = 'idle' | 'uploading' | 'failed'
+type AudioStatus = 'loading' | 'ready' | 'failed'
 
 type InterviewQuestion = {
   id: string
@@ -86,7 +89,12 @@ const AiInterviewPage = () => {
   const audioLoadsRef = useRef(new Map<string, Promise<string | null>>())
   const audioUrlsRef = useRef(new Map<string, string>())
   const playedRef = useRef<string | null>(null)
-  const [hasAudio, setHasAudio] = useState(false)
+  const [audioFor, setAudioFor] = useState<string | null>(null)
+  const [audioStatus, setAudioStatus] = useState<AudioStatus>('loading')
+  const [audioFailures, setAudioFailures] = useState(0)
+  const [questionPlaying, setQuestionPlaying] = useState(false)
+  const [listened, setListened] = useState(false)
+  const [replaysUsed, setReplaysUsed] = useState(0)
   const [leftScreen, setLeftScreen] = useState(false)
   const fullscreenRef = useRef(false)
   const currentIdRef = useRef<string | null>(null)
@@ -105,6 +113,15 @@ const AiInterviewPage = () => {
   const inProgress = phase === 'answer' && !finished
   currentIdRef.current = current?.id ?? null
   const mainTotal = questions.filter((item) => !item.isFollowUp).length
+
+  if (current && audioFor !== current.id) {
+    setAudioFor(current.id)
+    setAudioStatus('loading')
+    setAudioFailures(0)
+    setQuestionPlaying(false)
+    setListened(false)
+    setReplaysUsed(0)
+  }
 
   const stopTracks = () => {
     streamRef.current?.getTracks().forEach((track) => track.stop())
@@ -133,9 +150,28 @@ const AiInterviewPage = () => {
   }
 
   const playQuestion = async (questionId: string) => {
+    setAudioStatus('loading')
     const url = await loadAudio(questionId)
-    setHasAudio(!!url)
-    if (url && answeringRef.current?.id !== questionId) playUrl(url)
+    if (currentIdRef.current !== questionId) return
+    if (!url) {
+      setAudioStatus('failed')
+      setAudioFailures((count) => count + 1)
+      return
+    }
+    setAudioStatus('ready')
+    if (answeringRef.current?.id !== questionId) playUrl(url)
+  }
+
+  const retryAudio = (questionId: string) => {
+    audioLoadsRef.current.delete(questionId)
+    void playQuestion(questionId)
+  }
+
+  const playCurrentQuestion = () => {
+    const url = current && audioUrlsRef.current.get(current.id)
+    if (!url) return
+    if (listened) setReplaysUsed((used) => used + 1)
+    playUrl(url)
   }
 
   useEffect(() => {
@@ -411,7 +447,7 @@ const AiInterviewPage = () => {
     const url = current && audioUrlsRef.current.get(current.id)
     if (current && url) {
       playedRef.current = current.id
-      setHasAudio(true)
+      setAudioStatus('ready')
       playUrl(url)
     }
     enterFullscreen()
@@ -512,10 +548,72 @@ const AiInterviewPage = () => {
   const total = questions.length
   const canContinue =
     micState === 'listening' && heard && (mode === 'audio' || previewPlaying)
+  const showQuestionText =
+    audioStatus === 'failed' && audioFailures >= AUDIO_FAILURES_BEFORE_TEXT
+  const canRecord = showQuestionText || (listened && !questionPlaying)
+  const replaysRemaining = replaysLeft(replaysUsed)
+
+  const questionAudio = (question: InterviewQuestion) => {
+    if (showQuestionText) {
+      return (
+        <>
+          <p className={styles.progressMeta}>
+            The question audio isn’t available, so here it is in writing.
+          </p>
+          <p className={styles.question}>{question.question}</p>
+        </>
+      )
+    }
+    if (audioStatus === 'failed') {
+      return (
+        <AssessmentStatus
+          error
+          message="We couldn’t load the question audio."
+          actionLabel="Try again"
+          onAction={() => retryAudio(question.id)}
+        />
+      )
+    }
+    if (audioStatus === 'loading') {
+      return <AssessmentStatus loading message="Loading the question…" />
+    }
+    if (questionPlaying) {
+      return <AssessmentStatus message="Listen to the question…" />
+    }
+    if (recording || uploadState !== 'idle') return null
+    if (listened && replaysRemaining === 0) {
+      return (
+        <p className={styles.progressMeta}>
+          You’ve used both replays of this question.
+        </p>
+      )
+    }
+    return (
+      <div>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          onClick={playCurrentQuestion}>
+          {listened
+            ? `Play question again (${replaysRemaining} left)`
+            : 'Play question'}
+        </Button>
+      </div>
+    )
+  }
 
   return (
     <div className={styles.shell}>
-      <audio ref={audioRef} hidden>
+      <audio
+        ref={audioRef}
+        hidden
+        onPlaying={() => setQuestionPlaying(true)}
+        onPause={() => setQuestionPlaying(false)}
+        onEnded={() => {
+          setQuestionPlaying(false)
+          setListened(true)
+        }}>
         <track kind="captions" />
       </audio>
       <ConfirmDialog
@@ -542,7 +640,7 @@ const AiInterviewPage = () => {
         <p className={styles.lead}>
           {phase === 'check'
             ? 'Say a few words so we know we can hear you.'
-            : 'One question at a time. Each answer can be up to 2 minutes.'}
+            : 'Listen to each question, then record your answer. Each answer can be up to 2 minutes.'}
         </p>
       </section>
 
@@ -636,21 +734,7 @@ const AiInterviewPage = () => {
                 : `Question ${current.position} of ${mainTotal}`}
             </span>
           </div>
-          <p className={styles.question}>{current.question}</p>
-          {hasAudio && !recording && uploadState === 'idle' && (
-            <div>
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                onClick={() => {
-                  const url = audioUrlsRef.current.get(current.id)
-                  if (url) playUrl(url)
-                }}>
-                Play question again
-              </Button>
-            </div>
-          )}
+          {questionAudio(current)}
           {mode === 'audio_video' && (
             <video
               ref={videoRef}
@@ -700,7 +784,10 @@ const AiInterviewPage = () => {
             </>
           )}
           {uploadState === 'idle' && !recording && (
-            <Button type="button" onClick={startRecording}>
+            <Button
+              type="button"
+              disabled={!canRecord}
+              onClick={startRecording}>
               Start recording
             </Button>
           )}

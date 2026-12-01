@@ -29,6 +29,7 @@ import {
   nextUnansweredIndex,
   secondsLeft,
   uploadPercent,
+  uploadTypeFor,
   VIDEO_BITS_PER_SECOND,
 } from './interviewFlow'
 
@@ -456,10 +457,11 @@ const AiInterviewPage = () => {
           chunksRef.current = []
           return
         }
-        const type =
+        const type = uploadTypeFor(
           recorder.mimeType ||
-          mimeType ||
-          (mode === 'audio_video' ? 'video/webm' : 'audio/webm')
+            mimeType ||
+            (mode === 'audio_video' ? 'video/webm' : 'audio/webm'),
+        )
         void sendAnswer(new Blob(chunksRef.current, { type }), question)
       }
       recorder.start(1000)

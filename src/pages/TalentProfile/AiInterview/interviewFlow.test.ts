@@ -11,6 +11,7 @@ import {
   RECORDING_LIMIT_SECONDS,
   secondsLeft,
   uploadPercent,
+  uploadTypeFor,
 } from './interviewFlow'
 
 describe('interviewFlow', () => {
@@ -57,6 +58,15 @@ describe('interviewFlow', () => {
     expect(chooseRecordingMimeType('audio', safari)).toBe('audio/mp4')
     const audioOnly = (type: string) => type.startsWith('audio/')
     expect(chooseRecordingMimeType('audio_video', audioOnly)).toBe('')
+  })
+
+  it('uploads recordings under their plain media type', () => {
+    expect(uploadTypeFor('video/webm;codecs=vp8,opus')).toBe('video/webm')
+    expect(uploadTypeFor('video/x-matroska;codecs=avc1,opus')).toBe(
+      'video/x-matroska',
+    )
+    expect(uploadTypeFor('audio/webm;codecs=opus')).toBe('audio/webm')
+    expect(uploadTypeFor('video/mp4')).toBe('video/mp4')
   })
 
   it('counts elapsed time from the start, not from timer ticks', () => {

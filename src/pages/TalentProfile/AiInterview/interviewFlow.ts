@@ -40,6 +40,10 @@ export const chooseRecordingMimeType = (
   isSupported: (type: string) => boolean,
 ): string => RECORDING_TYPES[mode].find((type) => isSupported(type)) ?? ''
 
+/** Without the codecs list, whose unquoted comma makes the server read the file as a non-media upload. */
+export const uploadTypeFor = (type: string): string =>
+  type.split(';')[0].trim().toLowerCase()
+
 export const extensionFor = (type: string): string => {
   if (type.includes('mp4')) return 'mp4'
   if (type.includes('ogg')) return 'ogg'

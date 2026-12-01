@@ -18,6 +18,7 @@ vi.mock('@/features/profile/hooks/useProfile', () => ({
 vi.mock('@/hooks/useRouteToast', () => ({ useRouteToast: () => undefined }))
 
 vi.mock('@/redux/api/talent', () => ({
+  useStartApplicationInterviewMutation: () => [vi.fn(), { isLoading: false }],
   useAllJobApplicationsQuery: () => ({
     isLoading: false,
     data: {

@@ -1,18 +1,13 @@
 import cn from 'classnames'
 import React from 'react'
 import { LuCheck } from 'react-icons/lu'
-import { useNavigate } from 'react-router-dom'
 
 import { Button } from '@/components/ui/Button'
 
 import { actionLabel, stepDescription } from '../stepCopy'
-import {
-  awaitingChecks,
-  STEP_TITLE,
-  stepActionPath,
-  TEST_KIND_BY_STEP,
-} from '../steps'
+import { awaitingChecks, STEP_TITLE, TEST_KIND_BY_STEP } from '../steps'
 import { PipelineStep } from '../types'
+import { hasStepAction, useStepAction } from '../useStepAction'
 import styles from './PipelineSteps.module.scss'
 
 type PipelineStepsProps = {
@@ -26,18 +21,17 @@ export const PipelineSteps = ({
   company,
   steps,
 }: PipelineStepsProps) => {
-  const navigate = useNavigate()
+  const { open, starting } = useStepAction()
   return (
     <ol className={styles.steps} aria-label="Application steps">
       {steps.map((step) => {
-        const path = stepActionPath(applicationId, step)
         const label = actionLabel(step)
         const checks = awaitingChecks(step)
         const showAction =
           !!label &&
           (checks ||
             (step.state === 'current'
-              ? !!path
+              ? hasStepAction(applicationId, step)
               : step.state === 'upcoming' && !!TEST_KIND_BY_STEP[step.key]))
         return (
           <li
@@ -60,8 +54,9 @@ export const PipelineSteps = ({
                     step.state === 'current' || checks ? 'gradient' : 'outline'
                   }
                   disabled={step.state !== 'current' && !checks}
+                  loading={starting && step.key === 'ai_interview'}
                   className={styles.action}
-                  onClick={() => path && navigate(path)}>
+                  onClick={() => void open(applicationId, step)}>
                   {label}
                 </Button>
               )}

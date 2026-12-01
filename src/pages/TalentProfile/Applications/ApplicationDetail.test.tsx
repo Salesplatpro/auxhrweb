@@ -73,8 +73,15 @@ const PIPELINE = {
 }
 PIPELINE.nextStep = PIPELINE.steps[2]
 
+const { startInterview } = vi.hoisted(() => ({ startInterview: vi.fn() }))
+let shown: unknown = PIPELINE
+
 vi.mock('@/redux/api/talent', () => ({
-  useApplicationPipelineQuery: () => ({ data: PIPELINE, isLoading: false }),
+  useApplicationPipelineQuery: () => ({ data: shown, isLoading: false }),
+  useStartApplicationInterviewMutation: () => [
+    startInterview,
+    { isLoading: false },
+  ],
 }))
 
 const renderPage = () =>
@@ -89,12 +96,20 @@ const renderPage = () =>
           path="/talentDashboard/applications/:applicationId/test/:kind"
           element={<p>test page</p>}
         />
+        <Route
+          path="/talentDashboard/interview/:interviewId"
+          element={<p>interview page</p>}
+        />
       </Routes>
     </MemoryRouter>,
   )
 
 describe('application pipeline page', () => {
-  afterEach(cleanup)
+  afterEach(() => {
+    cleanup()
+    shown = PIPELINE
+    startInterview.mockReset()
+  })
 
   it('shows where the application stands, the next step and the scores so far', () => {
     renderPage()
@@ -120,5 +135,30 @@ describe('application pipeline page', () => {
     expect((upcoming as HTMLButtonElement).disabled).toBe(true)
     fireEvent.click(current!)
     expect(screen.getByText('test page')).toBeTruthy()
+  })
+
+  it('starts an interview that has not been made yet, then opens it', async () => {
+    const interview = {
+      ...base,
+      key: 'ai_interview',
+      state: 'current',
+      minutes: 15,
+    }
+    shown = {
+      ...PIPELINE,
+      steps: [...PIPELINE.steps.slice(0, 2), interview],
+      nextStep: interview,
+    }
+    startInterview.mockReturnValue({
+      unwrap: () => Promise.resolve({ interviewId: 'int9' }),
+    })
+    renderPage()
+
+    const buttons = screen.getAllByRole('button', { name: 'Start interview' })
+    expect(buttons).toHaveLength(2)
+    fireEvent.click(buttons[0]!)
+
+    expect(startInterview).toHaveBeenCalledWith('app1')
+    expect(await screen.findByText('interview page')).toBeTruthy()
   })
 })

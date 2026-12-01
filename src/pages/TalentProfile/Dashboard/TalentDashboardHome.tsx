@@ -1,6 +1,6 @@
 import cn from 'classnames'
 import React from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 
 import { PagePanel } from '@/components/layout/PagePanel'
 import { PageShell } from '@/components/layout/PageShell'
@@ -18,8 +18,11 @@ import { STEP_ICON } from '@/features/talent-applications/stepIcons'
 import {
   applicationPath,
   STEP_TITLE,
-  stepActionPath,
 } from '@/features/talent-applications/steps'
+import {
+  hasStepAction,
+  useStepAction,
+} from '@/features/talent-applications/useStepAction'
 import { useRouteToast } from '@/hooks/useRouteToast'
 import { useAllJobApplicationsQuery } from '@/redux/api/talent'
 
@@ -64,8 +67,7 @@ const TodoCard = ({
   item: TalentTodo
   highlight: boolean
 }) => {
-  const navigate = useNavigate()
-  const path = stepActionPath(item.applicationId, item.step)
+  const { open, starting } = useStepAction()
   return (
     <article className={cn(styles.todo, highlight && styles.todoHighlight)}>
       <span
@@ -80,8 +82,11 @@ const TodoCard = ({
         <span className={styles.todoTitle}>{todoTitle(item)}</span>
         <span className={styles.todoMeta}>{todoMeta(item)}</span>
       </span>
-      {path && (
-        <Button variant="gradient" onClick={() => navigate(path)}>
+      {hasStepAction(item.applicationId, item.step) && (
+        <Button
+          variant="gradient"
+          loading={starting}
+          onClick={() => void open(item.applicationId, item.step)}>
           {item.step.key === 'ai_interview' ? 'Start interview' : 'Start test'}
         </Button>
       )}

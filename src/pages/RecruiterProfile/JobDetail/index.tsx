@@ -303,7 +303,11 @@ const JobDetail = () => {
           />
         )}
         {tab === 'candidates' && (
-          <CandidatesTab jobId={jobId} onOpenCandidate={openCandidate} />
+          <CandidatesTab
+            jobId={jobId}
+            jobTitle={title}
+            onOpenCandidate={openCandidate}
+          />
         )}
         {tab === 'pre-screening' && (
           <PreScreeningTab jobId={jobId} job={job} summary={summary} />

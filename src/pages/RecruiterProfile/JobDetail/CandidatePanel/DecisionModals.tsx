@@ -7,6 +7,7 @@ import { TextArea } from '@/components/forms/TextArea'
 import { IconBadge } from '@/components/ui/IconBadge'
 import {
   advanceApplication,
+  DecisionEmail,
   updateApplicationStatus,
 } from '@/features/applications/services/applicationService'
 import { getErrorMessage } from '@/utils/getErrorMessage'
@@ -34,23 +35,88 @@ type DecisionModalProps = Candidate & {
   onDone: () => void | Promise<void>
 }
 
+type EmailContext = {
+  jobTitle: string
+  companyName?: string
+  senderName?: string
+}
+
+const shortlistText = ({ jobTitle, companyName, senderName }: EmailContext) =>
+  `Good news! You have been shortlisted for ${jobTitle}${
+    companyName ? ` at ${companyName}` : ''
+  }. We will contact you soon about the next steps.${
+    senderName ? ` ${senderName}` : ''
+  }`
+
+const EmailFields = ({
+  name,
+  title,
+  email,
+  onChange,
+}: {
+  name: string
+  title: string
+  email: DecisionEmail
+  onChange: (email: DecisionEmail) => void
+}) => (
+  <>
+    <TextArea
+      title={title}
+      name={`${name}-email`}
+      value={email.body}
+      rows={5}
+      maxLength={EMAIL_MAX}
+      disabled={!email.send}
+      onChange={(event) => onChange({ ...email, body: event.target.value })}
+    />
+    <CheckBox
+      name={`send-${name}-email`}
+      checked={email.send}
+      label="Send this email"
+      onChange={(event) => onChange({ ...email, send: event.target.checked })}
+    />
+  </>
+)
+
+/** The email as the server takes it, or null when it is ticked but empty. */
+const readyEmail = ({ send, body }: DecisionEmail): DecisionEmail | null => {
+  if (send && !body.trim()) {
+    notify('error', 'Write the email, or untick Send this email')
+    return null
+  }
+  return { send, body: send ? body.trim() : '' }
+}
+
 export const MoveForwardModal = ({
   open,
   applicationId,
   firstName,
   fullName,
   nextStep,
+  jobTitle,
+  companyName,
+  senderName,
   onCancel,
   onDone,
-}: DecisionModalProps & { nextStep: NextStep }) => {
+}: DecisionModalProps & EmailContext & { nextStep: NextStep }) => {
   const [sendInvite, setSendInvite] = useState(true)
+  const [email, setEmail] = useState<DecisionEmail>(() => ({
+    send: false,
+    body: `Hi ${firstName}, ${shortlistText({
+      jobTitle,
+      companyName,
+      senderName,
+    })}`,
+  }))
   const [saving, setSaving] = useState(false)
   const nextLabel = NEXT_STEP_LABEL[nextStep]
 
   const confirm = async () => {
+    const ready = readyEmail(email)
+    if (!ready) return
     setSaving(true)
     try {
-      const result = await advanceApplication(applicationId, sendInvite)
+      const result = await advanceApplication(applicationId, sendInvite, ready)
       if (result.interview === 'failed') {
         notify(
           'warning',
@@ -68,6 +134,8 @@ export const MoveForwardModal = ({
             description:
               result.interview === 'invited'
                 ? `We emailed ${firstName} the interview invite.`
+                : result.nextStep === 'shortlisted' && ready.send
+                ? `We emailed ${firstName}.`
                 : undefined,
             autoClose: 4000,
           },
@@ -105,6 +173,14 @@ export const MoveForwardModal = ({
           />
         )}
       </div>
+      {nextStep === 'shortlisted' && (
+        <EmailFields
+          name="shortlist"
+          title={`Email ${firstName} (you can edit it)`}
+          email={email}
+          onChange={setEmail}
+        />
+      )}
     </ConfirmDialog>
   )
 }
@@ -119,35 +195,25 @@ export const RejectModal = ({
   senderName,
   onCancel,
   onDone,
-}: DecisionModalProps & {
-  jobTitle: string
-  companyName?: string
-  senderName?: string
-}) => {
-  const [send, setSend] = useState(true)
-  const [body, setBody] = useState(
-    () =>
-      `Hi ${firstName}, thank you for applying for ${jobTitle}${
-        companyName ? ` at ${companyName}` : ''
-      }. We have decided not to move forward with your application this time. We wish you all the best.${
-        senderName ? ` ${senderName}` : ''
-      }`,
-  )
+}: DecisionModalProps & EmailContext) => {
+  const [email, setEmail] = useState<DecisionEmail>(() => ({
+    send: true,
+    body: `Hi ${firstName}, thank you for applying for ${jobTitle}${
+      companyName ? ` at ${companyName}` : ''
+    }. We have decided not to move forward with your application this time. We wish you all the best.${
+      senderName ? ` ${senderName}` : ''
+    }`,
+  }))
   const [saving, setSaving] = useState(false)
 
   const confirm = async () => {
-    if (send && !body.trim()) {
-      notify('error', 'Write the email, or untick Send this email')
-      return
-    }
+    const ready = readyEmail(email)
+    if (!ready) return
     setSaving(true)
     try {
-      await updateApplicationStatus(applicationId, 'rejected', {
-        send,
-        body: send ? body.trim() : '',
-      })
+      await updateApplicationStatus(applicationId, 'rejected', ready)
       notify('success', `${fullName} was rejected`, {
-        description: send ? `We emailed ${firstName}.` : undefined,
+        description: ready.send ? `We emailed ${firstName}.` : undefined,
       })
       await onDone()
     } catch (err) {
@@ -164,24 +230,56 @@ export const RejectModal = ({
       icon={<IconBadge icon={<LuUserX />} tone="danger" size="lg" />}
       title={`Reject ${fullName}?`}
       description={`They'll be moved to Rejected for ${jobTitle}.`}
-      confirmLabel={send ? 'Reject and send' : 'Reject'}
+      confirmLabel={email.send ? 'Reject and send' : 'Reject'}
       isConfirming={saving}
       onConfirm={() => void confirm()}
       onCancel={onCancel}>
-      <TextArea
+      <EmailFields
+        name="rejection"
         title={`Email ${firstName} (you can edit it)`}
-        name="rejection-email"
-        value={body}
-        rows={5}
-        maxLength={EMAIL_MAX}
-        disabled={!send}
-        onChange={(event) => setBody(event.target.value)}
+        email={email}
+        onChange={setEmail}
       />
-      <CheckBox
-        name="send-rejection-email"
-        checked={send}
-        label="Send this email"
-        onChange={(event) => setSend(event.target.checked)}
+    </ConfirmDialog>
+  )
+}
+
+export const BulkShortlistModal = ({
+  count,
+  saving,
+  onCancel,
+  onConfirm,
+  ...context
+}: EmailContext & {
+  count: number
+  saving: boolean
+  onCancel: () => void
+  onConfirm: (email: DecisionEmail) => void
+}) => {
+  const [email, setEmail] = useState<DecisionEmail>(() => ({
+    send: false,
+    body: shortlistText(context),
+  }))
+
+  return (
+    <ConfirmDialog
+      open
+      variant="ink"
+      icon={<IconBadge icon={<LuArrowRight />} tone="violet" size="lg" />}
+      title={`Shortlist ${count} candidate${count === 1 ? '' : 's'}?`}
+      description="Candidates who haven't finished every step are skipped."
+      confirmLabel="Shortlist"
+      isConfirming={saving}
+      onConfirm={() => {
+        const ready = readyEmail(email)
+        if (ready) onConfirm(ready)
+      }}
+      onCancel={onCancel}>
+      <EmailFields
+        name="bulk-shortlist"
+        title="Email each candidate (it starts with their first name)"
+        email={email}
+        onChange={setEmail}
       />
     </ConfirmDialog>
   )

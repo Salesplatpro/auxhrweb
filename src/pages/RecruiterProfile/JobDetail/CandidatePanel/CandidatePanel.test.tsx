@@ -45,6 +45,8 @@ const renderPanel = (overrides: Record<string, unknown> = {}) => {
   )
 }
 
+const queryMoveForward = () =>
+  screen.queryByRole('button', { name: 'Move forward' })
 const moveForward = () => screen.getByRole('button', { name: 'Move forward' })
 
 describe('candidate panel decision', () => {
@@ -54,7 +56,7 @@ describe('candidate panel decision', () => {
   it("can't move a candidate forward who hasn't finished every step, and says why", () => {
     renderPanel()
 
-    expect(moveForward()).toHaveProperty('disabled', true)
+    expect(queryMoveForward()).toBeNull()
     expect(screen.getByText('Waiting for a referee')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Reject' })).toHaveProperty(
       'disabled',
@@ -68,6 +70,25 @@ describe('candidate panel decision', () => {
     fireEvent.click(moveForward())
 
     expect(screen.getByText('Shortlisted')).toBeTruthy()
+    expect(screen.getByLabelText('Send this email')).toHaveProperty(
+      'checked',
+      false,
+    )
+  })
+
+  it('offers unshortlist instead of move forward once shortlisted', () => {
+    renderPanel({ status: 'shortlisted', readyForReview: true })
+
+    expect(queryMoveForward()).toBeNull()
+    expect(screen.getByRole('button', { name: 'Unshortlist' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Reject' })).toBeTruthy()
+  })
+
+  it('lets a rejected candidate move forward again, with no reject', () => {
+    renderPanel({ status: 'rejected', readyForReview: true })
+
+    expect(moveForward()).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Reject' })).toBeNull()
   })
 
   it('offers to start the interview when that is the next step', () => {

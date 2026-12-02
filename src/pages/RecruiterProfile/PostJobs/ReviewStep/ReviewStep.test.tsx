@@ -129,7 +129,7 @@ describe('ReviewStep', () => {
     expect(screen.getByText('Yes, mentioned on the post')).toBeTruthy()
     expect(screen.getByText('AI reads every CV')).toBeTruthy()
     expect(screen.getByText('6 questions · 8 min')).toBeTruthy()
-    expect(screen.getAllByText('On')).toHaveLength(5)
+    expect(screen.getAllByText('On')).toHaveLength(6)
     expect(
       screen.getByText('Uses 1 of your 7 remaining job posts on the Pro plan.'),
     ).toBeTruthy()
@@ -142,7 +142,7 @@ describe('ReviewStep', () => {
     renderReview()
     expect(screen.getByText('Job details complete')).toBeTruthy()
     expect(screen.getByText('Salary range added')).toBeTruthy()
-    expect(screen.getByText('5 screening steps on')).toBeTruthy()
+    expect(screen.getByText('6 screening steps on')).toBeTruthy()
     expect(
       screen.getByText('Company values added for culture-fit').textContent,
     ).toContain('(to do)')

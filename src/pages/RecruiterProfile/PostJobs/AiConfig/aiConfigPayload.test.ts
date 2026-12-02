@@ -47,6 +47,15 @@ describe('aiConfigToPayload', () => {
     expect(payload).not.toHaveProperty('noOfJPQuestions')
   })
 
+  it('sends the number of referees, or nothing chosen as null', () => {
+    expect(
+      aiConfigToPayload({ ...allOn, noOfReferees: '4' }).noOfReferees,
+    ).toBe('4')
+    expect(
+      aiConfigToPayload({ ...allOn, noOfReferees: '' }).noOfReferees,
+    ).toBeNull()
+  })
+
   it('trims your own questions and drops empty ones', () => {
     expect(aiConfigToPayload(allOn).uploadedQuestions).toEqual(['Weekends ok?'])
   })

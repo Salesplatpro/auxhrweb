@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
 import {
-  canNameAnotherReferee,
   EMPTY_REFEREE,
-  MAX_REFEREES,
+  refereeCountLabel,
   refereeSchema,
   refereesSchema,
   REFERENCE_STATUS_LABEL,
@@ -19,11 +18,9 @@ describe('reference rules', () => {
     })
   })
 
-  it('allows up to three referees and no more', () => {
-    expect(MAX_REFEREES).toBe(3)
-    expect(canNameAnotherReferee(0)).toBe(true)
-    expect(canNameAnotherReferee(2)).toBe(true)
-    expect(canNameAnotherReferee(3)).toBe(false)
+  it('counts people in plain words', () => {
+    expect(refereeCountLabel(1)).toBe('1 person')
+    expect(refereeCountLabel(4)).toBe('4 people')
   })
 
   it('requires a name, a valid email and a relationship', async () => {
@@ -65,7 +62,7 @@ describe('reference rules', () => {
       email,
       relationship: 'client',
     })
-    const schema = refereesSchema(2)
+    const schema = refereesSchema(1, 2)
     expect(await schema.isValid({ referees: [] })).toBe(false)
     expect(
       await schema.isValid({ referees: [row('a@x.com'), row('b@x.com')] }),
@@ -74,6 +71,9 @@ describe('reference rules', () => {
       await schema.isValid({
         referees: [row('a@x.com'), row('b@x.com'), row('c@x.com')],
       }),
+    ).toBe(false)
+    expect(
+      await refereesSchema(2, 2).isValid({ referees: [row('a@x.com')] }),
     ).toBe(false)
     expect(
       await schema.isValid({ referees: [row('a@x.com'), row('A@x.com')] }),

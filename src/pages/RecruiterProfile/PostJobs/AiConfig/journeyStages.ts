@@ -122,6 +122,18 @@ export const candidateJourney = (
     })
   }
 
+  const referees = count(values.noOfReferees)
+  stages.push({
+    key: 'references',
+    title: 'References',
+    detail:
+      referees > 0
+        ? `${referees} referee${referees === 1 ? '' : 's'}`
+        : '1 to 3 referees',
+    minutes: 0,
+    timeLabel: '',
+  })
+
   stages.push({
     key: 'review',
     title: 'You review',

@@ -10,6 +10,8 @@ import { PipelineStep } from '../types'
 import { hasStepAction, useStepAction } from '../useStepAction'
 import styles from './PipelineSteps.module.scss'
 
+const OUTCOME_EMOJI = { shortlisted: '😃', not_proceeding: '😞' }
+
 type PipelineStepsProps = {
   applicationId: string
   company: string
@@ -38,8 +40,12 @@ export const PipelineSteps = ({
             key={step.key}
             className={cn(styles.step, styles[step.state])}
             aria-current={step.state === 'current' ? 'step' : undefined}>
-            <span className={styles.marker} aria-hidden>
-              {step.state === 'done' && <LuCheck />}
+            <span
+              className={cn(styles.marker, step.outcome && styles.outcome)}
+              aria-hidden>
+              {step.outcome
+                ? OUTCOME_EMOJI[step.outcome]
+                : step.state === 'done' && <LuCheck />}
             </span>
             <div className={styles.body}>
               <span className={styles.text}>

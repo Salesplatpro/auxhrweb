@@ -7,6 +7,7 @@ import {
   answersWithinLimit,
   goneDetailsFrom,
   linkProblemFor,
+  visitIdFor,
 } from './referenceResponse'
 
 const questions: ReferenceQuestion[] = [
@@ -72,8 +73,15 @@ describe('reference response rules', () => {
     expect(goneDetailsFrom(new Error('network'))).toBeNull()
   })
 
+  it('keeps one visit id per link in a tab', () => {
+    const visit = visitIdFor('token-a')
+    expect(visitIdFor('token-a')).toBe(visit)
+    expect(visitIdFor('token-b')).not.toBe(visit)
+  })
+
   it('tells an expired or used link from a missing one', () => {
     expect(linkProblemFor(410)).toBe('expired')
+    expect(linkProblemFor(410, 'REFERENCE_LINK_USED')).toBe('used')
     expect(linkProblemFor(404)).toBe('missing')
     expect(linkProblemFor(400)).toBe('missing')
     expect(linkProblemFor(500)).toBeNull()

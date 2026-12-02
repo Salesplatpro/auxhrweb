@@ -19,7 +19,6 @@ import {
 } from './candidateInterviewApi'
 import {
   AUDIO_BITS_PER_SECOND,
-  AUDIO_FAILURES_BEFORE_TEXT,
   chooseRecordingMimeType,
   elapsedSince,
   extensionFor,
@@ -28,8 +27,11 @@ import {
   isRecordingLimitReached,
   mediaErrorMessage,
   nextUnansweredIndex,
+  pickVoice,
   replaysLeft,
   secondsLeft,
+  SPEECH_START_MS,
+  speechLimitMs,
   uploadPercent,
   uploadTypeFor,
   VIDEO_BITS_PER_SECOND,
@@ -37,7 +39,7 @@ import {
 
 type MicState = 'idle' | 'testing' | 'listening' | 'failed'
 type UploadState = 'idle' | 'uploading' | 'failed'
-type AudioStatus = 'loading' | 'ready' | 'failed'
+type AudioStatus = 'loading' | 'ready' | 'text'
 
 type InterviewQuestion = {
   id: string
@@ -91,7 +93,10 @@ const AiInterviewPage = () => {
   const playedRef = useRef<string | null>(null)
   const [audioFor, setAudioFor] = useState<string | null>(null)
   const [audioStatus, setAudioStatus] = useState<AudioStatus>('loading')
-  const [audioFailures, setAudioFailures] = useState(0)
+  const speechRef = useRef<{
+    utterance: SpeechSynthesisUtterance
+    timer: number
+  } | null>(null)
   const [questionPlaying, setQuestionPlaying] = useState(false)
   const [listened, setListened] = useState(false)
   const [replaysUsed, setReplaysUsed] = useState(0)
@@ -117,7 +122,6 @@ const AiInterviewPage = () => {
   if (current && audioFor !== current.id) {
     setAudioFor(current.id)
     setAudioStatus('loading')
-    setAudioFailures(0)
     setQuestionPlaying(false)
     setListened(false)
     setReplaysUsed(0)
@@ -149,29 +153,90 @@ const AiInterviewPage = () => {
     void audio.play().catch(() => undefined)
   }
 
-  const playQuestion = async (questionId: string) => {
+  const stopSpeech = () => {
+    if (!speechRef.current) return
+    window.clearTimeout(speechRef.current.timer)
+    speechRef.current = null
+    window.speechSynthesis.cancel()
+    setQuestionPlaying(false)
+  }
+
+  /** Reads the question with the browser's own voice when the interviewer's isn't available. */
+  const speakQuestion = (question: InterviewQuestion) => {
+    stopSpeech()
+    const synth = window.speechSynthesis
+    const showText = () => {
+      stopSpeech()
+      if (currentIdRef.current === question.id) setAudioStatus('text')
+    }
+    if (!synth) {
+      showText()
+      return
+    }
+    const utterance = new SpeechSynthesisUtterance(question.question)
+    const speech = {
+      utterance,
+      timer: window.setTimeout(showText, SPEECH_START_MS),
+    }
+    speechRef.current = speech
+    const ifLive = (action: () => void) => () => {
+      if (speechRef.current === speech) action()
+    }
+    utterance.onstart = ifLive(() => {
+      window.clearTimeout(speech.timer)
+      speech.timer = window.setTimeout(
+        showText,
+        speechLimitMs(question.question),
+      )
+      setAudioStatus('ready')
+      setQuestionPlaying(true)
+    })
+    utterance.onend = ifLive(() => {
+      stopSpeech()
+      setListened(true)
+    })
+    utterance.onerror = ifLive(showText)
+    const start = ifLive(() => {
+      const voice = pickVoice(synth.getVoices())
+      if (!voice) {
+        showText()
+        return
+      }
+      synth.onvoiceschanged = null
+      utterance.voice = voice
+      utterance.lang = voice.lang
+      synth.speak(utterance)
+    })
+    if (synth.getVoices().length > 0) start()
+    else synth.onvoiceschanged = start
+  }
+
+  const playQuestion = async (question: InterviewQuestion) => {
     setAudioStatus('loading')
-    const url = await loadAudio(questionId)
-    if (currentIdRef.current !== questionId) return
+    const url = await loadAudio(question.id)
+    if (currentIdRef.current !== question.id) return
     if (!url) {
-      setAudioStatus('failed')
-      setAudioFailures((count) => count + 1)
+      speakQuestion(question)
       return
     }
     setAudioStatus('ready')
-    if (answeringRef.current?.id !== questionId) playUrl(url)
-  }
-
-  const retryAudio = (questionId: string) => {
-    audioLoadsRef.current.delete(questionId)
-    void playQuestion(questionId)
+    if (answeringRef.current?.id !== question.id) playUrl(url)
   }
 
   const playCurrentQuestion = () => {
-    const url = current && audioUrlsRef.current.get(current.id)
-    if (!url) return
+    if (!current) return
     if (listened) setReplaysUsed((used) => used + 1)
-    playUrl(url)
+    const url = audioUrlsRef.current.get(current.id)
+    if (url) playUrl(url)
+    else speakQuestion(current)
+  }
+
+  const onAudioError = () => {
+    if (!current) return
+    const url = audioUrlsRef.current.get(current.id)
+    if (url) URL.revokeObjectURL(url)
+    audioUrlsRef.current.delete(current.id)
+    speakQuestion(current)
   }
 
   useEffect(() => {
@@ -194,8 +259,10 @@ const AiInterviewPage = () => {
     if (next) void loadAudio(next.id)
     if (playedRef.current === current.id) return
     playedRef.current = current.id
-    void playQuestion(current.id)
+    void playQuestion(current)
   }, [phase, current?.id])
+
+  useEffect(() => stopSpeech, [phase, current?.id])
 
   useEffect(() => {
     if (!finished) return
@@ -456,6 +523,7 @@ const AiInterviewPage = () => {
 
   const startRecording = () => {
     audioRef.current?.pause()
+    stopSpeech()
     const stream = streamRef.current
     if (!stream || !current || recorderRef.current?.state === 'recording') {
       return
@@ -548,8 +616,7 @@ const AiInterviewPage = () => {
   const total = questions.length
   const canContinue =
     micState === 'listening' && heard && (mode === 'audio' || previewPlaying)
-  const showQuestionText =
-    audioStatus === 'failed' && audioFailures >= AUDIO_FAILURES_BEFORE_TEXT
+  const showQuestionText = audioStatus === 'text'
   const canRecord = showQuestionText || (listened && !questionPlaying)
   const replaysRemaining = replaysLeft(replaysUsed)
 
@@ -562,16 +629,6 @@ const AiInterviewPage = () => {
           </p>
           <p className={styles.question}>{question.question}</p>
         </>
-      )
-    }
-    if (audioStatus === 'failed') {
-      return (
-        <AssessmentStatus
-          error
-          message="We couldn’t load the question audio."
-          actionLabel="Try again"
-          onAction={() => retryAudio(question.id)}
-        />
       )
     }
     if (audioStatus === 'loading') {
@@ -613,7 +670,8 @@ const AiInterviewPage = () => {
         onEnded={() => {
           setQuestionPlaying(false)
           setListened(true)
-        }}>
+        }}
+        onError={onAudioError}>
         <track kind="captions" />
       </audio>
       <ConfirmDialog

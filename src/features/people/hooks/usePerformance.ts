@@ -18,7 +18,7 @@ import {
 import { isNotFound } from '../utils/isForbidden'
 
 /** Each of these reads writes an access log line, so focus and reconnect don't refetch. */
-const VIEW_LOGGED_OPTIONS = {
+export const VIEW_LOGGED_OPTIONS = {
   revalidateOnFocus: false,
   revalidateOnReconnect: false,
   shouldRetryOnError: false,

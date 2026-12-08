@@ -30,6 +30,7 @@ import { getErrorMessage } from '@/utils/getErrorMessage'
 import { notify } from '@/utils/toastNotifications'
 
 import { CompletionAction } from './CompletionAction'
+import { MyData } from './data/MyData'
 import { GoalsSummary } from './goals/GoalsSummary'
 import { MyGoals } from './goals/MyGoals'
 import { MyPerformance } from './MyPerformance'
@@ -395,6 +396,7 @@ const RecordViews: React.FC<{ record: MyWorkRecord; firstName: string }> = ({
     { key: 'report', label: 'Weekly report' },
     { key: 'pay', label: 'Pay & shares' },
     ...(record.hasTeam ? [{ key: 'team', label: 'My team' }] : []),
+    { key: 'data', label: 'My data' },
   ]
   const activeView = tabs.some((tab) => tab.key === view) ? view : 'overview'
 
@@ -410,6 +412,12 @@ const RecordViews: React.FC<{ record: MyWorkRecord; firstName: string }> = ({
           staffId={record.staffId}
           hasTeam={record.hasTeam}
           onOpenGoals={() => setView('goals')}
+        />
+      ) : activeView === 'data' ? (
+        <MyData
+          staffId={record.staffId}
+          companyName={record.companyName}
+          onOpenTab={setView}
         />
       ) : activeView === 'pay' ? (
         <PayAndShares staffId={record.staffId} firstName={firstName} />

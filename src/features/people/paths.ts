@@ -21,6 +21,12 @@ export const peoplePaths = {
   roleAndLines: (staffId: string) =>
     `/recruiterDashboard/people/employees/${staffId}/role-and-reporting-line`,
   quarterlyReview: '/recruiterDashboard/people/quarterly-review',
+  goalCycles: '/recruiterDashboard/people/goal-cycles',
+  newGoalCycle: '/recruiterDashboard/people/goal-cycles/new',
+  editGoalCycle: (cycleId: string) =>
+    `/recruiterDashboard/people/goal-cycles/${cycleId}/edit`,
+  goalTree: (cycleId: string) =>
+    `/recruiterDashboard/people/goal-cycles/${cycleId}/tree`,
 }
 
 export const myWorkPath = '/talentDashboard/my-work'

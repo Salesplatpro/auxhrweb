@@ -98,6 +98,9 @@ import { DefaultChecklist } from '@/pages/RecruiterProfile/People/DefaultCheckli
 import { DocumentPreviewPage } from '@/pages/RecruiterProfile/People/DocumentPreviewPage'
 import { EmployeeDetail } from '@/pages/RecruiterProfile/People/EmployeeDetail'
 import { Employees } from '@/pages/RecruiterProfile/People/Employees'
+import { CycleSetup } from '@/pages/RecruiterProfile/People/Goals/CycleSetup'
+import { GoalCycles } from '@/pages/RecruiterProfile/People/Goals/GoalCycles'
+import { GoalTree } from '@/pages/RecruiterProfile/People/Goals/GoalTree'
 import { HeadcountCost } from '@/pages/RecruiterProfile/People/HeadcountCost'
 import { ImportStaff } from '@/pages/RecruiterProfile/People/ImportStaff'
 import { OrgChart } from '@/pages/RecruiterProfile/People/OrgChart'
@@ -641,6 +644,22 @@ export const routeConfig: RouteObject[] = [
                               {
                                 path: 'quarterly-review',
                                 element: <QuarterlyReview />,
+                              },
+                              {
+                                path: 'goal-cycles',
+                                element: <GoalCycles />,
+                              },
+                              {
+                                path: 'goal-cycles/new',
+                                element: <CycleSetup />,
+                              },
+                              {
+                                path: 'goal-cycles/:cycleId/edit',
+                                element: <CycleSetup />,
+                              },
+                              {
+                                path: 'goal-cycles/:cycleId/tree',
+                                element: <GoalTree />,
                               },
                             ],
                           },

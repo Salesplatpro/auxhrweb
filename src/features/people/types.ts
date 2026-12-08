@@ -170,6 +170,10 @@ export interface AccessLogEntry {
   resource: string
   description: string
   ip: string | null
+  whose?: string
+  actorRole?: string | null
+  detail?: string | null
+  source?: string | null
 }
 
 export interface AccessLogQuery {

@@ -18,12 +18,23 @@
   }
 }
 
-.export {
-  margin-left: auto;
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-5) 0;
+}
 
-  @include below($bp-sm) {
-    margin-left: 0;
-  }
+.role {
+  font-weight: var(--weight-regular);
+  color: var(--color-text-muted);
+}
+
+.note {
+  margin: 0;
+  padding: var(--space-3) var(--space-5) var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
 }
 
 .who {

@@ -64,7 +64,7 @@ import {
   TaskOwner,
   UpdateStaffPayload,
 } from '../types'
-import { accessLabel } from '../utils/accessLog'
+import { accessRoleLabel, accessWhat, accessWhose } from '../utils/accessLog'
 import { formatDateOnly, todayDateOnly } from '../utils/formatDate'
 import {
   benefitsKey,
@@ -566,12 +566,22 @@ export const useStaffActions = (organizationId: string | null) => {
     run(async (orgId) => {
       const rows = await fetchAccessLogRows(orgId, query)
       exportRowsToCsv(
-        ['Who', 'Whose record', 'What they opened', 'When', 'IP address'],
+        [
+          'When',
+          'Who opened it',
+          'Role',
+          'Whose data',
+          'What was opened',
+          'From',
+          'IP address',
+        ],
         rows.map((entry) => [
-          entry.actorName,
-          entry.staffName,
-          accessLabel(entry.resource),
           entry.createdAt,
+          entry.actorName,
+          accessRoleLabel(entry.actorRole) ?? '',
+          accessWhose(entry),
+          accessWhat(entry),
+          entry.source ?? '',
           entry.ip ?? '',
         ]),
         `access-log-${todayDateOnly()}.csv`,

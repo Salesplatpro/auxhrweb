@@ -1,5 +1,6 @@
 import { Form } from 'formik'
 import React, { useMemo } from 'react'
+import { useNavigate } from 'react-router-dom'
 
 import { Alert } from '@/components/feedback/Alert'
 import { FormikFocusOnError } from '@/components/forms/FormikFocusOnError'
@@ -8,6 +9,7 @@ import { PagePanel } from '@/components/layout/PagePanel'
 import { Button } from '@/components/ui/Button'
 import { useStaffActions } from '@/features/people/hooks/useStaffActions'
 import { useStaffOptions } from '@/features/people/hooks/useStaffData'
+import { peoplePaths } from '@/features/people/paths'
 import { StaffFormValues } from '@/features/people/types'
 import { formatDateOnly } from '@/features/people/utils/formatDate'
 import { firstNameOf } from '@/features/people/utils/nameParts'
@@ -17,6 +19,7 @@ import { AssignedHrPanel } from './AssignedHrPanel'
 import styles from './DetailsTab.module.scss'
 import type { EmployeeTabProps } from './employeeTabs'
 import { StaffFields, staffSchema } from './StaffForm'
+import { RoleLinesForm } from './Structure/RoleLinesForm'
 
 export const DetailsTab: React.FC<EmployeeTabProps> = ({
   staff,
@@ -24,6 +27,7 @@ export const DetailsTab: React.FC<EmployeeTabProps> = ({
   canEdit,
   isOwner,
 }) => {
+  const navigate = useNavigate()
   const { options: managers } = useStaffOptions(organizationId, {
     enabled: !!canEdit,
   })
@@ -131,6 +135,17 @@ export const DetailsTab: React.FC<EmployeeTabProps> = ({
             </Form>
           )}
         </ValidatedForm>
+      </PagePanel>
+      <PagePanel
+        title="Role, level and reporting line"
+        hint="Used for goals, approvals and weekly reports">
+        <RoleLinesForm
+          organizationId={organizationId}
+          staff={staff}
+          variant="card"
+          readOnly={isReadOnly}
+          onViewHistory={() => navigate(peoplePaths.roleAndLines(staff.id))}
+        />
       </PagePanel>
       {isOwner && (
         <AssignedHrPanel

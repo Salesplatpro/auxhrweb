@@ -47,7 +47,6 @@ import {
   MyStaffInvite,
   MyTeamData,
   MyWorkRecord,
-  OrgChartData,
   PayData,
   PayPackagePayload,
   PeopleAccess,
@@ -975,12 +974,6 @@ export const requestEfficiencyTip = (base: string) =>
   unwrap<{ tip: EfficiencyTip }>(
     httpClient.post(`${base}/efficiency-tip`, undefined, AI_TIMEOUT),
   ).then((data) => data.tip)
-
-export const orgChartKey = (organizationId: string) =>
-  `${staffBase(organizationId)}/org-chart`
-
-export const fetchOrgChart = (organizationId: string) =>
-  unwrap<OrgChartData>(httpClient.get(orgChartKey(organizationId)))
 
 export const quarterlyReviewKey = (organizationId: string, quarter: string) =>
   `${staffBase(organizationId)}/quarterly-review?quarter=${quarter}`

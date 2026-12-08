@@ -50,6 +50,16 @@ export interface StaffMember {
   hasAccount: boolean
   invite: StaffInvite
   createdAt: string
+  role?: StaffRoleSummary | null
+  dottedManager?: { id: string; fullName: string } | null
+}
+
+export interface StaffRoleSummary {
+  id: string
+  title: string
+  levelId: string
+  levelName: string
+  levelRank: number
 }
 
 export interface PeopleAccess {
@@ -755,20 +765,6 @@ export interface TeamMemberDetails {
   startDate: string
   status: StaffStatus
   joinedAt: string | null
-}
-
-export interface OrgChartPerson {
-  id: string
-  fullName: string
-  jobTitle: string
-  department: string | null
-  managerId: string | null
-  managerLeft: boolean
-}
-
-export interface OrgChartData {
-  people: OrgChartPerson[]
-  truncated: boolean
 }
 
 export type Capacity = 'not_enough_data' | 'low' | 'medium' | 'high'

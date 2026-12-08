@@ -101,6 +101,9 @@ import { HeadcountCost } from '@/pages/RecruiterProfile/People/HeadcountCost'
 import { ImportStaff } from '@/pages/RecruiterProfile/People/ImportStaff'
 import { OrgChart } from '@/pages/RecruiterProfile/People/OrgChart'
 import { QuarterlyReview } from '@/pages/RecruiterProfile/People/QuarterlyReview'
+import { ImportOrganogram } from '@/pages/RecruiterProfile/People/Structure/ImportOrganogram'
+import { Levels } from '@/pages/RecruiterProfile/People/Structure/Levels'
+import { RoleAndLines } from '@/pages/RecruiterProfile/People/Structure/RoleAndLines'
 import RecruiterPlanPage from '@/pages/RecruiterProfile/Plan/RecruiterPlanPage'
 import { JobLive } from '@/pages/RecruiterProfile/PostJobs/JobLive/JobLive'
 import PostJobTab from '@/pages/RecruiterProfile/PostJobs/PostJobTab'
@@ -621,6 +624,15 @@ export const routeConfig: RouteObject[] = [
                                 element: <CompanyProfile />,
                               },
                               { path: 'org-chart', element: <OrgChart /> },
+                              { path: 'org-chart/levels', element: <Levels /> },
+                              {
+                                path: 'org-chart/import',
+                                element: <ImportOrganogram />,
+                              },
+                              {
+                                path: 'employees/:staffId/role-and-reporting-line',
+                                element: <RoleAndLines />,
+                              },
                               {
                                 path: 'quarterly-review',
                                 element: <QuarterlyReview />,

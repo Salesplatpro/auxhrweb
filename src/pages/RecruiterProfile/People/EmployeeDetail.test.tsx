@@ -299,7 +299,7 @@ describe('EmployeeDetail', () => {
       expect(
         screen.getByRole('menuitem', { name: 'End employment' }),
       ).toBeTruthy()
-      expect(screen.getByText('Save changes')).toBeTruthy()
+      expect(screen.getAllByText('Save changes')).toHaveLength(2)
     })
 
     it('falls back to Details when a link asks for the Pay tab', () => {

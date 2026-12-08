@@ -8,12 +8,10 @@ import {
   fetchGoalReports,
   fetchMyPerformance,
   fetchMyTeam,
-  fetchOrgChart,
   fetchPerformance,
   fetchQuarterlyReview,
   fetchTeamMemberDetails,
   myPerformanceKey,
-  orgChartKey,
   quarterlyReviewKey,
   teamMemberDetailsKey,
 } from '../services/peopleService'
@@ -72,14 +70,6 @@ export const useGoalReports = (key: string | null) => {
     VIEW_LOGGED_OPTIONS,
   )
   return { reports: data ?? null, isLoading, hasError: !!error, mutate }
-}
-
-export const useOrgChart = (organizationId: string | null) => {
-  const { data, error, isLoading, mutate } = useSWR(
-    organizationId ? orgChartKey(organizationId) : null,
-    () => (organizationId ? fetchOrgChart(organizationId) : null),
-  )
-  return { chart: data ?? null, isLoading, hasError: !!error, reload: mutate }
 }
 
 export const useQuarterlyReview = (

@@ -15,6 +15,10 @@ export const peoplePaths = {
   headcountCost: '/recruiterDashboard/people/headcount-cost',
   companyProfile: '/recruiterDashboard/people/company-profile',
   orgChart: '/recruiterDashboard/people/org-chart',
+  levels: '/recruiterDashboard/people/org-chart/levels',
+  importOrganogram: '/recruiterDashboard/people/org-chart/import',
+  roleAndLines: (staffId: string) =>
+    `/recruiterDashboard/people/employees/${staffId}/role-and-reporting-line`,
   quarterlyReview: '/recruiterDashboard/people/quarterly-review',
 }
 

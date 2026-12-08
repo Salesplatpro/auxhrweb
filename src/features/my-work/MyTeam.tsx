@@ -16,6 +16,7 @@ import { teamPerformanceBase } from '@/features/people/services/peopleService'
 import { MyTeamData, TeamMember } from '@/features/people/types'
 import { formatDateOnly } from '@/features/people/utils/formatDate'
 
+import { GoalApprovals } from './goals/GoalApprovals'
 import styles from './MyWork.module.scss'
 
 const goalsLine = (waiting: number) =>
@@ -202,6 +203,7 @@ export const MyTeam: React.FC<{ managerStaffId: string }> = ({
           {why}
         </Alert>
       )}
+      <GoalApprovals managerStaffId={managerStaffId} />
       {(reports.length > 0 || team.departments.length === 0) && (
         <PagePanel
           title="Your direct reports"

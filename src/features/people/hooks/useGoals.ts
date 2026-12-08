@@ -7,11 +7,13 @@ import {
   fetchGoalTree,
   fetchLinkOptions,
   fetchMyGoals,
+  fetchScopedCycleGoals,
   fetchTeamGoals,
   goalCycleKey,
   goalCyclesKey,
   goalTreeKey,
   myGoalsKey,
+  scopedCycleGoalsKey,
   teamGoalsKey,
 } from '../services/goalService'
 
@@ -88,6 +90,15 @@ export const useTeamGoals = (
     managerStaffId ? teamGoalsKey(managerStaffId, status) : null,
     fetchTeamGoals,
     { ...quiet, keepPreviousData: true },
+  )
+  return { data: data ?? null, isLoading, hasError: !!error, mutate }
+}
+
+export const useScopedCycleGoals = (base: string | null) => {
+  const { data, error, isLoading, mutate } = useSWR(
+    base ? scopedCycleGoalsKey(base) : null,
+    fetchScopedCycleGoals,
+    quiet,
   )
   return { data: data ?? null, isLoading, hasError: !!error, mutate }
 }

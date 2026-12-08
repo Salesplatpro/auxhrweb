@@ -4,6 +4,7 @@ import {
   CycleGoal,
   CycleGoalDraft,
   CycleInput,
+  CycleSummary,
   FrameworkRecommendation,
   GoalChangeInput,
   GoalCycle,
@@ -213,3 +214,11 @@ export const changeGoal = (
   goalId: string,
   input: GoalChangeInput,
 ) => goalOf(httpClient.post(`${base}/goals/${goalId}/change`, input))
+
+/** A manager's or HR's read of one person's cycle goals. `base` is a performance base. */
+export const scopedCycleGoalsKey = (base: string) => `${base}/cycle-goals`
+
+export const fetchScopedCycleGoals = (key: string) =>
+  unwrap<{ cycle: CycleSummary | null; goals: CycleGoal[] }>(
+    httpClient.get(key),
+  )

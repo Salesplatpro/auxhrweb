@@ -187,7 +187,9 @@ const AdvicePanel: React.FC<{
 export const MyPerformance: React.FC<{
   staffId: string
   managerName?: string | null
-}> = ({ staffId, managerName }) => {
+  /** Inside a goal cycle the goals live on the Goals tab, so an empty list is left out. */
+  hideGoalsWhenEmpty?: boolean
+}> = ({ staffId, managerName, hideGoalsWhenEmpty = false }) => {
   const [adviceFailed, setAdviceFailed] = useState(false)
   const [openPast, setOpenPast] = useState<string | null>(null)
   const { performance, isLoading, hasError } = useMyPerformance(staffId)
@@ -298,45 +300,47 @@ export const MyPerformance: React.FC<{
 
   return (
     <div className={styles.stack}>
-      <PagePanel
-        title="My goals"
-        hint={
-          goals.length > 0
-            ? `${
-                managerName ? `Approved by ${managerName} · ` : ''
-              }update your progress every week`
-            : undefined
-        }>
-        {goals.length === 0 ? (
-          <p className={styles.muted}>No approved goals yet.</p>
-        ) : (
-          <ul className={styles.list}>
-            {goals.map((goal) => (
-              <GoalRow
-                key={goal.id}
-                goal={goal}
-                staffId={staffId}
-                request={completionRequests.find(
-                  (request) => request.itemId === goal.id,
-                )}
-                isSaving={pending === goal.id}
-                onSave={(progress) => void saveProgress(goal, progress)}
-                onRequestChanged={(request) =>
-                  void updateCache((current) => ({
-                    ...current,
-                    completionRequests: [
-                      ...(request ? [request] : []),
-                      ...current.completionRequests.filter(
-                        (existing) => existing.itemId !== goal.id,
-                      ),
-                    ],
-                  }))
-                }
-              />
-            ))}
-          </ul>
-        )}
-      </PagePanel>
+      {!(hideGoalsWhenEmpty && goals.length === 0) && (
+        <PagePanel
+          title="My goals"
+          hint={
+            goals.length > 0
+              ? `${
+                  managerName ? `Approved by ${managerName} · ` : ''
+                }update your progress every week`
+              : undefined
+          }>
+          {goals.length === 0 ? (
+            <p className={styles.muted}>No approved goals yet.</p>
+          ) : (
+            <ul className={styles.list}>
+              {goals.map((goal) => (
+                <GoalRow
+                  key={goal.id}
+                  goal={goal}
+                  staffId={staffId}
+                  request={completionRequests.find(
+                    (request) => request.itemId === goal.id,
+                  )}
+                  isSaving={pending === goal.id}
+                  onSave={(progress) => void saveProgress(goal, progress)}
+                  onRequestChanged={(request) =>
+                    void updateCache((current) => ({
+                      ...current,
+                      completionRequests: [
+                        ...(request ? [request] : []),
+                        ...current.completionRequests.filter(
+                          (existing) => existing.itemId !== goal.id,
+                        ),
+                      ],
+                    }))
+                  }
+                />
+              ))}
+            </ul>
+          )}
+        </PagePanel>
+      )}
 
       <PagePanel
         title="Weekly report"

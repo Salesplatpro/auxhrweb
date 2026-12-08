@@ -4,6 +4,7 @@ import { EmptyState } from '@/components/ui'
 import { Spinner } from '@/components/ui/Spinner'
 
 import { usePerformance } from '../../hooks/usePerformance'
+import { CycleGoalsCard } from '../goals/CycleGoalsCard'
 import { CompletionRequestsCard } from './CompletionRequestsCard'
 import { DevelopmentCard } from './DevelopmentCard'
 import { EfficiencyCard } from './EfficiencyCard'
@@ -59,6 +60,11 @@ export const PerformanceCards: React.FC<PerformanceCardsProps> = ({
         canReview={canReview}
         firstName={firstName}
         approveAll={showTasks}
+      />
+      <CycleGoalsCard
+        base={base}
+        ownerName={firstName ?? 'This person'}
+        readOnly={readOnly}
       />
       {showTasks && <TeamTasksCard base={base} />}
       <ReportsCard {...props} />

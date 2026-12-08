@@ -10,6 +10,7 @@ import { Button, EmptyState, Tabs } from '@/components/ui'
 import { Pill } from '@/components/ui/Pill'
 import { Spinner } from '@/components/ui/Spinner'
 import { VestingTimeline } from '@/features/people/components/VestingTimeline'
+import { useMyGoals } from '@/features/people/hooks/useGoals'
 import { useMyPay, useMyWork } from '@/features/people/hooks/useStaffData'
 import { myWorkDocumentPath } from '@/features/people/paths'
 import {
@@ -29,6 +30,8 @@ import { getErrorMessage } from '@/utils/getErrorMessage'
 import { notify } from '@/utils/toastNotifications'
 
 import { CompletionAction } from './CompletionAction'
+import { GoalsSummary } from './goals/GoalsSummary'
+import { MyGoals } from './goals/MyGoals'
 import { MyPerformance } from './MyPerformance'
 import { MyTeam } from './MyTeam'
 import styles from './MyWork.module.scss'
@@ -228,8 +231,10 @@ const Overview: React.FC<{
   record: MyWorkRecord
   firstName: string
   onOpenPay: () => void
-}> = ({ record, firstName, onOpenPay }) => {
+  onOpenGoals: () => void
+}> = ({ record, firstName, onOpenPay, onOpenGoals }) => {
   const { mutate } = useSWRConfig()
+  const { data: cycleGoals } = useMyGoals(record.staffId)
   const doneTasks = record.tasks.filter((task) => task.doneAt).length
 
   const updateTaskRequest = (
@@ -364,9 +369,12 @@ const Overview: React.FC<{
         )}
       </PagePanel>
 
+      <GoalsSummary staffId={record.staffId} onOpen={onOpenGoals} />
+
       <MyPerformance
         staffId={record.staffId}
         managerName={record.managerName}
+        hideGoalsWhenEmpty={!!cycleGoals?.cycle}
       />
 
       <PaySummary staffId={record.staffId} onOpen={onOpenPay} />
@@ -381,6 +389,7 @@ const RecordViews: React.FC<{ record: MyWorkRecord; firstName: string }> = ({
   const [view, setView] = useState('overview')
   const tabs = [
     { key: 'overview', label: 'Overview' },
+    { key: 'goals', label: 'Goals' },
     { key: 'pay', label: 'Pay & shares' },
     ...(record.hasTeam ? [{ key: 'team', label: 'My team' }] : []),
   ]
@@ -391,6 +400,8 @@ const RecordViews: React.FC<{ record: MyWorkRecord; firstName: string }> = ({
       <Tabs tabs={tabs} activeKey={activeView} onChange={setView} />
       {activeView === 'team' ? (
         <MyTeam managerStaffId={record.staffId} />
+      ) : activeView === 'goals' ? (
+        <MyGoals staffId={record.staffId} />
       ) : activeView === 'pay' ? (
         <PayAndShares staffId={record.staffId} firstName={firstName} />
       ) : (
@@ -398,6 +409,7 @@ const RecordViews: React.FC<{ record: MyWorkRecord; firstName: string }> = ({
           record={record}
           firstName={firstName}
           onOpenPay={() => setView('pay')}
+          onOpenGoals={() => setView('goals')}
         />
       )}
     </div>

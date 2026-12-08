@@ -222,6 +222,31 @@ const toItem = (
           activity.meta?.progress ?? 0
         }%`,
       }
+    case 'goal_submitted':
+      return {
+        ...base,
+        title: `Goal sent for approval by ${who}: ${
+          activity.meta?.title ?? ''
+        }`,
+      }
+    case 'goal_withdrawn':
+      return {
+        ...base,
+        title: `Goal withdrawn by ${who}: ${activity.meta?.title ?? ''}`,
+      }
+    case 'goal_returned':
+      return {
+        ...base,
+        title: `Changes asked for by ${who}: ${activity.meta?.title ?? ''}`,
+        tone: 'warning',
+      }
+    case 'goal_change_requested':
+      return {
+        ...base,
+        title: `${who} asked for a change to ${
+          activity.meta?.title ?? 'a goal'
+        }`,
+      }
     case 'weekly_report_submitted':
       return { ...base, title: `Weekly report sent by ${who}` }
     case 'completion_requested':

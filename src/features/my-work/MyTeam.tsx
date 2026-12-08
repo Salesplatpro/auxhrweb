@@ -6,10 +6,12 @@ import { PagePanel } from '@/components/layout/PagePanel'
 import { Button, EmptyState } from '@/components/ui'
 import { Avatar } from '@/components/ui/Avatar'
 import { StatusBadge } from '@/components/ui/Badge/StatusBadge'
+import { Pill } from '@/components/ui/Pill'
 import { Spinner } from '@/components/ui/Spinner'
 import { PerformanceCards } from '@/features/people/components/performance/PerformanceCards'
 import {
   useMyTeam,
+  usePerformance,
   useTeamMemberDetails,
 } from '@/features/people/hooks/usePerformance'
 import { teamPerformanceBase } from '@/features/people/services/peopleService'
@@ -18,6 +20,9 @@ import { formatDateOnly } from '@/features/people/utils/formatDate'
 
 import { GoalApprovals } from './goals/GoalApprovals'
 import styles from './MyWork.module.scss'
+import { NoTeamAccess, WorkloadTrend } from './report/MemberWorkload'
+import { ReceivedTeamReports } from './report/ReceivedTeamReports'
+import { TeamRollup } from './report/TeamRollup'
 
 const goalsLine = (waiting: number) =>
   waiting === 0
@@ -34,6 +39,12 @@ const peopleCount = (count: number) =>
 
 const isReport = (member: TeamMember) => member.relation !== 'department'
 const inDepartment = (member: TeamMember) => member.relation !== 'report'
+
+const RELATION_LABELS: Record<TeamMember['relation'], string> = {
+  report: 'Direct report',
+  department: 'In your department',
+  both: 'Direct report in your department',
+}
 
 const whyLine = (team: MyTeamData, reports: number) => {
   const parts = []
@@ -139,6 +150,54 @@ const MemberDetails: React.FC<{ managerStaffId: string; staffId: string }> = ({
   )
 }
 
+const MemberView: React.FC<{
+  managerStaffId: string
+  member: TeamMember
+  weekStart: string
+  onBack: () => void
+}> = ({ managerStaffId, member, weekStart, onBack }) => {
+  const base = teamPerformanceBase(managerStaffId, member.staffId)
+  const { performance, isNotFound } = usePerformance(base)
+  if (isNotFound) return <NoTeamAccess onBack={onBack} />
+  return (
+    <div className={styles.stack}>
+      <PagePanel
+        title={`${member.fullName} · ${goalsLine(member.goalsWaiting)}`}
+        hint="Read each goal. Change anything you want, then approve."
+        action={
+          <Button size="sm" variant="outline" onClick={onBack}>
+            Back to team
+          </Button>
+        }>
+        <p className={styles.muted}>
+          {member.jobTitle} · week of {formatDateOnly(weekStart)}
+        </p>
+        <Pill tone="neutral" size="sm">
+          {RELATION_LABELS[member.relation]}
+        </Pill>
+      </PagePanel>
+      {inDepartment(member) && (
+        <MemberDetails
+          managerStaffId={managerStaffId}
+          staffId={member.staffId}
+        />
+      )}
+      {performance && <WorkloadTrend reports={performance.reports.items} />}
+      <PerformanceCards
+        base={base}
+        firstName={member.fullName.split(' ')[0]}
+        readOnly={false}
+        showTasks
+      />
+      <div>
+        <Button variant="outline" onClick={onBack}>
+          Back to team
+        </Button>
+      </div>
+    </div>
+  )
+}
+
 export const MyTeam: React.FC<{ managerStaffId: string }> = ({
   managerStaffId,
 }) => {
@@ -159,37 +218,12 @@ export const MyTeam: React.FC<{ managerStaffId: string }> = ({
     const member =
       team.members.find((item) => item.staffId === open.staffId) ?? open
     return (
-      <div className={styles.stack}>
-        <PagePanel
-          title={`${member.fullName} · ${goalsLine(member.goalsWaiting)}`}
-          hint="Read each goal. Change anything you want, then approve."
-          action={
-            <Button size="sm" variant="outline" onClick={() => setOpen(null)}>
-              Back to team
-            </Button>
-          }>
-          <p className={styles.muted}>
-            {member.jobTitle} · week of {formatDateOnly(team.weekStart)}
-          </p>
-        </PagePanel>
-        {inDepartment(member) && (
-          <MemberDetails
-            managerStaffId={managerStaffId}
-            staffId={member.staffId}
-          />
-        )}
-        <PerformanceCards
-          base={teamPerformanceBase(managerStaffId, member.staffId)}
-          firstName={member.fullName.split(' ')[0]}
-          readOnly={false}
-          showTasks
-        />
-        <div>
-          <Button variant="outline" onClick={() => setOpen(null)}>
-            Back to team
-          </Button>
-        </div>
-      </div>
+      <MemberView
+        managerStaffId={managerStaffId}
+        member={member}
+        weekStart={team.weekStart}
+        onBack={() => setOpen(null)}
+      />
     )
   }
 
@@ -203,6 +237,16 @@ export const MyTeam: React.FC<{ managerStaffId: string }> = ({
           {why}
         </Alert>
       )}
+      {reports.length > 0 && (
+        <TeamRollup
+          managerStaffId={managerStaffId}
+          onOpen={(staffId) => {
+            const member = team.members.find((item) => item.staffId === staffId)
+            if (member) setOpen(member)
+          }}
+        />
+      )}
+      <ReceivedTeamReports managerStaffId={managerStaffId} />
       <GoalApprovals managerStaffId={managerStaffId} />
       {(reports.length > 0 || team.departments.length === 0) && (
         <PagePanel

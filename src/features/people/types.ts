@@ -657,6 +657,8 @@ export interface WeeklyReportText {
   nextWeek: string
 }
 
+export type Workload = 'light' | 'about_right' | 'heavy'
+
 export interface WeeklyReport extends WeeklyReportText {
   id: string
   weekStart: string
@@ -668,6 +670,7 @@ export interface WeeklyReport extends WeeklyReportText {
   noteVersion: number
   advice: string[] | null
   adviceAt: string | null
+  workload?: Workload | null
 }
 
 export interface DevelopmentPayload {

@@ -1,72 +1,28 @@
-import { Form } from 'formik'
 import React, { useState } from 'react'
-import * as Yup from 'yup'
 
-import { ValidatedForm } from '@/components/forms/ValidatedForm'
 import { PagePanel } from '@/components/layout/PagePanel'
 import { Button, EmptyState } from '@/components/ui'
-import { StatusBadge } from '@/components/ui/Badge/StatusBadge'
-import { Pill } from '@/components/ui/Pill'
 import { Spinner } from '@/components/ui/Spinner'
 import { RatingTrendChart } from '@/features/people/components/performance/RatingTrendChart'
-import { ReportBody } from '@/features/people/components/performance/ReportsCard'
-import { TextAreaField } from '@/features/people/components/performance/TextAreaField'
 import {
   useMyPerformance,
   usePerformanceChange,
 } from '@/features/people/hooks/usePerformance'
 import {
-  fetchMyReports,
   myPerformanceKey,
-  requestMyAdvice,
   setMyDevelopmentDone,
   setMyGoalProgress,
-  submitMyReport,
 } from '@/features/people/services/peopleService'
 import {
   CompletionRequest,
   Goal,
   MyPerformance as MyPerformanceData,
-  WeeklyReport,
 } from '@/features/people/types'
 import { formatDateOnly } from '@/features/people/utils/formatDate'
 
 import { CompletionAction } from './CompletionAction'
 import { GoalReportAction } from './GoalReportAction'
 import styles from './MyWork.module.scss'
-
-const MAX_FIELD = 5000
-
-const reportSchema = Yup.object({
-  did: Yup.string()
-    .trim()
-    .required('Write what you did')
-    .max(MAX_FIELD, `Keep it under ${MAX_FIELD} characters`),
-  blocked: Yup.string()
-    .trim()
-    .max(MAX_FIELD, `Keep it under ${MAX_FIELD} characters`),
-  nextWeek: Yup.string()
-    .trim()
-    .max(MAX_FIELD, `Keep it under ${MAX_FIELD} characters`),
-})
-
-const withReport = (
-  current: MyPerformanceData,
-  report: WeeklyReport,
-): MyPerformanceData => {
-  const exists = current.reports.items.some((item) => item.id === report.id)
-  return {
-    ...current,
-    reports: {
-      total: current.reports.total + (exists ? 0 : 1),
-      items: exists
-        ? current.reports.items.map((item) =>
-            item.id === report.id ? report : item,
-          )
-        : [report, ...current.reports.items],
-    },
-  }
-}
 
 const MAX_OWN_PROGRESS = 99
 
@@ -151,47 +107,12 @@ const GoalRow: React.FC<{
   )
 }
 
-const longDate = (iso: string) =>
-  new Date(iso).toLocaleDateString('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  })
-
-const AdvicePanel: React.FC<{
-  advice: string[]
-  isLoading: boolean
-  onAgain: () => void
-}> = ({ advice, isLoading, onAgain }) => (
-  <section className={styles.advice} aria-label="Advice for your week">
-    <header>
-      <h3>Advice for your week</h3>
-      <Pill tone="warning" size="sm">
-        AI suggestion
-      </Pill>
-    </header>
-    <ol>
-      {advice.map((tip, index) => (
-        <li key={index}>{tip}</li>
-      ))}
-    </ol>
-    <p className={styles.muted}>AI can be wrong. Use what helps you.</p>
-    <div>
-      <Button size="sm" variant="outline" loading={isLoading} onClick={onAgain}>
-        Get advice again
-      </Button>
-    </div>
-  </section>
-)
-
 export const MyPerformance: React.FC<{
   staffId: string
   managerName?: string | null
   /** Inside a goal cycle the goals live on the Goals tab, so an empty list is left out. */
   hideGoalsWhenEmpty?: boolean
 }> = ({ staffId, managerName, hideGoalsWhenEmpty = false }) => {
-  const [adviceFailed, setAdviceFailed] = useState(false)
-  const [openPast, setOpenPast] = useState<string | null>(null)
   const { performance, isLoading, hasError } = useMyPerformance(staffId)
   const { run, updateCache, pending } = usePerformanceChange<MyPerformanceData>(
     myPerformanceKey(staffId),
@@ -207,50 +128,7 @@ export const MyPerformance: React.FC<{
     )
   }
 
-  const {
-    currentWeek,
-    goals,
-    development,
-    feedback,
-    reports,
-    isExecutive,
-    completionRequests,
-  } = performance
-  const thisWeek = reports.items.find((item) => item.weekStart === currentWeek)
-  const past = reports.items.filter((item) => item.weekStart !== currentWeek)
-
-  const submit = async (values: {
-    did: string
-    blocked: string
-    nextWeek: string
-  }) => {
-    await run(
-      'report',
-      async () => {
-        const report = await submitMyReport(staffId, currentWeek, {
-          did: values.did.trim(),
-          blocked: values.blocked.trim(),
-          nextWeek: values.nextWeek.trim(),
-        })
-        await updateCache((current) => withReport(current, report))
-      },
-      'Could not submit your report.',
-    )
-  }
-
-  const askForAdvice = async (report: WeeklyReport) => {
-    setAdviceFailed(false)
-    const result = await run(
-      'advice',
-      async () => {
-        const updated = await requestMyAdvice(staffId, report.id)
-        await updateCache((current) => withReport(current, updated))
-        return true
-      },
-      'Could not get advice. Please try again.',
-    )
-    if (result === null) setAdviceFailed(true)
-  }
+  const { goals, development, feedback, completionRequests } = performance
 
   const saveProgress = (goal: Goal, progress: number) =>
     run(
@@ -280,22 +158,6 @@ export const MyPerformance: React.FC<{
         }))
       },
       'Could not update this item.',
-    )
-
-  const loadMore = () =>
-    run(
-      'more',
-      async () => {
-        const page = await fetchMyReports(staffId, reports.items.length)
-        await updateCache((current) => ({
-          ...current,
-          reports: {
-            total: page.total,
-            items: [...current.reports.items, ...page.items],
-          },
-        }))
-      },
-      'Could not load more reports.',
     )
 
   return (
@@ -339,146 +201,6 @@ export const MyPerformance: React.FC<{
               ))}
             </ul>
           )}
-        </PagePanel>
-      )}
-
-      <PagePanel
-        title="Weekly report"
-        hint={
-          thisWeek
-            ? `Week of ${formatDateOnly(currentWeek)} · sent${
-                managerName ? ` to ${managerName}` : ''
-              } on ${longDate(thisWeek.submittedAt)}`
-            : `Week of ${formatDateOnly(currentWeek)}${
-                managerName ? ` · goes to ${managerName}` : ''
-              }`
-        }
-        action={
-          thisWeek && (
-            <StatusBadge
-              status="Submitted"
-              backgroundColor="var(--color-positive-tint)"
-              color="var(--color-positive)"
-            />
-          )
-        }>
-        <div className={styles.stack}>
-          {thisWeek?.managerNote ? (
-            <ReportBody report={thisWeek} />
-          ) : (
-            <ValidatedForm
-              key={`${currentWeek}-${thisWeek?.textVersion ?? 0}`}
-              initialValues={{
-                did: thisWeek?.did ?? '',
-                blocked: thisWeek?.blocked ?? '',
-                nextWeek: thisWeek?.nextWeek ?? '',
-              }}
-              validationSchema={reportSchema}
-              onSubmit={submit}>
-              {({ isSubmitting, dirty }) => (
-                <Form className={styles.reportForm} noValidate>
-                  <TextAreaField name="did" label="What I did" />
-                  <TextAreaField name="blocked" label="What blocked me" />
-                  <TextAreaField name="nextWeek" label="Next week" />
-                  <div>
-                    <Button
-                      type="submit"
-                      loading={isSubmitting}
-                      disabled={!!thisWeek && !dirty}>
-                      {thisWeek ? 'Update report' : 'Submit'}
-                    </Button>
-                  </div>
-                </Form>
-              )}
-            </ValidatedForm>
-          )}
-          {thisWeek && !isExecutive && pending === 'advice' && (
-            <div className={styles.thinking}>
-              <Button variant="gradient" disabled>
-                Thinking…
-              </Button>
-              <span className={styles.muted}>This takes a few seconds.</span>
-            </div>
-          )}
-          {thisWeek &&
-            !isExecutive &&
-            pending !== 'advice' &&
-            !thisWeek.advice && (
-              <div className={styles.thinking}>
-                <Button
-                  variant="gradient"
-                  onClick={() => void askForAdvice(thisWeek)}>
-                  Get advice
-                </Button>
-                <span className={styles.muted}>
-                  Get 3 to 5 tips from AI on your week.
-                </span>
-              </div>
-            )}
-          {adviceFailed && thisWeek && pending !== 'advice' && (
-            <div className={styles.stack}>
-              <strong>We could not get advice</strong>
-              <p className={styles.muted}>
-                Your report was sent. Tap Get advice to try again.
-              </p>
-              <div>
-                <Pill tone="danger" size="sm">
-                  Error
-                </Pill>
-              </div>
-            </div>
-          )}
-          {thisWeek?.advice && pending !== 'advice' && (
-            <AdvicePanel
-              advice={thisWeek.advice}
-              isLoading={false}
-              onAgain={() => void askForAdvice(thisWeek)}
-            />
-          )}
-        </div>
-      </PagePanel>
-
-      {past.length > 0 && (
-        <PagePanel title="Past reports">
-          <div className={styles.stack}>
-            <ul className={styles.reportList}>
-              {past.map((report) => (
-                <li key={report.id}>
-                  <span className={styles.goalHead}>
-                    <strong>Week of {formatDateOnly(report.weekStart)}</strong>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() =>
-                        setOpenPast(openPast === report.id ? null : report.id)
-                      }>
-                      {openPast === report.id ? 'Close' : 'Open'}
-                    </Button>
-                  </span>
-                  <span className={styles.muted}>
-                    Submitted
-                    {report.managerNote
-                      ? ` · ${
-                          report.managerNoteByName ?? 'Your manager'
-                        } added a note`
-                      : ''}
-                  </span>
-                  {openPast === report.id && <ReportBody report={report} />}
-                </li>
-              ))}
-            </ul>
-            {reports.items.length < reports.total && (
-              <div>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  loading={pending === 'more'}
-                  onClick={() => void loadMore()}>
-                  Load more
-                </Button>
-              </div>
-            )}
-          </div>
         </PagePanel>
       )}
 

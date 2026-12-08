@@ -105,6 +105,11 @@ import { HeadcountCost } from '@/pages/RecruiterProfile/People/HeadcountCost'
 import { ImportStaff } from '@/pages/RecruiterProfile/People/ImportStaff'
 import { OrgChart } from '@/pages/RecruiterProfile/People/OrgChart'
 import { QuarterlyReview } from '@/pages/RecruiterProfile/People/QuarterlyReview'
+import { ReminderChannels } from '@/pages/RecruiterProfile/People/Reports/ReminderChannels'
+import { ReportDetail } from '@/pages/RecruiterProfile/People/Reports/ReportDetail'
+import { ReportQuestions } from '@/pages/RecruiterProfile/People/Reports/ReportQuestions'
+import { ReportSettings } from '@/pages/RecruiterProfile/People/Reports/ReportSettings'
+import { ReportStatus } from '@/pages/RecruiterProfile/People/Reports/ReportStatus'
 import { ImportOrganogram } from '@/pages/RecruiterProfile/People/Structure/ImportOrganogram'
 import { Levels } from '@/pages/RecruiterProfile/People/Structure/Levels'
 import { RoleAndLines } from '@/pages/RecruiterProfile/People/Structure/RoleAndLines'
@@ -660,6 +665,26 @@ export const routeConfig: RouteObject[] = [
                               {
                                 path: 'goal-cycles/:cycleId/tree',
                                 element: <GoalTree />,
+                              },
+                              {
+                                path: 'weekly-reports',
+                                element: <ReportStatus />,
+                              },
+                              {
+                                path: 'weekly-reports/settings',
+                                element: <ReportSettings />,
+                              },
+                              {
+                                path: 'weekly-reports/questions',
+                                element: <ReportQuestions />,
+                              },
+                              {
+                                path: 'weekly-reports/channels',
+                                element: <ReminderChannels />,
+                              },
+                              {
+                                path: 'weekly-reports/:staffId',
+                                element: <ReportDetail />,
                               },
                             ],
                           },

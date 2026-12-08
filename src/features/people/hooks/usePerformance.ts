@@ -15,6 +15,7 @@ import {
   quarterlyReviewKey,
   teamMemberDetailsKey,
 } from '../services/peopleService'
+import { isNotFound } from '../utils/isForbidden'
 
 /** Each of these reads writes an access log line, so focus and reconnect don't refetch. */
 const VIEW_LOGGED_OPTIONS = {
@@ -29,7 +30,12 @@ export const usePerformance = (base: string | null) => {
     (key: string) => fetchPerformance(key),
     VIEW_LOGGED_OPTIONS,
   )
-  return { performance: data ?? null, isLoading, hasError: !!error }
+  return {
+    performance: data ?? null,
+    isLoading,
+    hasError: !!error,
+    isNotFound: isNotFound(error),
+  }
 }
 
 export const useMyPerformance = (staffId: string) => {

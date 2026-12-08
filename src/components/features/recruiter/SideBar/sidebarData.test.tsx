@@ -38,7 +38,7 @@ describe('recruiterNavSections', () => {
     ])
   })
 
-  it('shows all nine People links to the owner and people managers', () => {
+  it('shows all ten People links to the owner and people managers', () => {
     const people = recruiterNavSections({}, true).find(
       (section) => section.label === 'People',
     )
@@ -51,6 +51,7 @@ describe('recruiterNavSections', () => {
       'Commission plans',
       'Headcount cost',
       'Goal cycles',
+      'Weekly reports',
       'Quarterly review',
       'Access log',
     ])

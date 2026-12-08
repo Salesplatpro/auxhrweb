@@ -70,7 +70,6 @@ import {
   TeamMemberDetails,
   UpdateStaffPayload,
   WeeklyReport,
-  WeeklyReportText,
 } from '../types'
 
 export const staffBase = (organizationId: string) =>
@@ -902,15 +901,6 @@ export const saveReportNote = (
       textVersion,
       noteVersion,
     }),
-  ).then((data) => data.report)
-
-export const submitMyReport = (
-  staffId: string,
-  weekStart: string,
-  text: WeeklyReportText,
-) =>
-  unwrap<{ report: WeeklyReport }>(
-    httpClient.put(`${MY_WORK_KEY}/${staffId}/reports/${weekStart}`, text),
   ).then((data) => data.report)
 
 export const requestMyAdvice = (staffId: string, reportId: string) =>

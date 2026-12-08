@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { HiOutlineBriefcase } from 'react-icons/hi2'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useSWRConfig } from 'swr'
 
 import { PageHero } from '@/components/layout/PageHero'
@@ -36,6 +36,7 @@ import { MyPerformance } from './MyPerformance'
 import { MyTeam } from './MyTeam'
 import styles from './MyWork.module.scss'
 import { PendingInvites } from './PendingInvites'
+import { WeeklyReportTab } from './report/WeeklyReportTab'
 
 const PER_PERIOD = { monthly: 'per month', yearly: 'per year' } as const
 
@@ -386,10 +387,12 @@ const RecordViews: React.FC<{ record: MyWorkRecord; firstName: string }> = ({
   record,
   firstName,
 }) => {
-  const [view, setView] = useState('overview')
+  const [searchParams] = useSearchParams()
+  const [view, setView] = useState(searchParams.get('tab') ?? 'overview')
   const tabs = [
     { key: 'overview', label: 'Overview' },
     { key: 'goals', label: 'Goals' },
+    { key: 'report', label: 'Weekly report' },
     { key: 'pay', label: 'Pay & shares' },
     ...(record.hasTeam ? [{ key: 'team', label: 'My team' }] : []),
   ]
@@ -402,6 +405,12 @@ const RecordViews: React.FC<{ record: MyWorkRecord; firstName: string }> = ({
         <MyTeam managerStaffId={record.staffId} />
       ) : activeView === 'goals' ? (
         <MyGoals staffId={record.staffId} />
+      ) : activeView === 'report' ? (
+        <WeeklyReportTab
+          staffId={record.staffId}
+          hasTeam={record.hasTeam}
+          onOpenGoals={() => setView('goals')}
+        />
       ) : activeView === 'pay' ? (
         <PayAndShares staffId={record.staffId} firstName={firstName} />
       ) : (

@@ -10,6 +10,7 @@ import {
   HiOutlineChartPie,
   HiOutlineChatBubbleLeftRight,
   HiOutlineClipboardDocumentCheck,
+  HiOutlineClipboardDocumentList,
   HiOutlineCog6Tooth,
   HiOutlineEye,
   HiOutlineFlag,
@@ -136,6 +137,12 @@ export const peopleItems: RecruiterNavItem[] = [
     name: 'Goal cycles',
     icon: <HiOutlineFlag size={ICON_SIZE} />,
     link: peoplePaths.goalCycles,
+    end: false,
+  },
+  {
+    name: 'Weekly reports',
+    icon: <HiOutlineClipboardDocumentList size={ICON_SIZE} />,
+    link: peoplePaths.weeklyReports,
     end: false,
   },
   {

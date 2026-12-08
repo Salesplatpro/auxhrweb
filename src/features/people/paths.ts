@@ -14,6 +14,7 @@ export const peoplePaths = {
     `/recruiterDashboard/people/commission-plans/${planId}`,
   headcountCost: '/recruiterDashboard/people/headcount-cost',
   companyProfile: '/recruiterDashboard/people/company-profile',
+  companyPriorities: '/recruiterDashboard/people/company-profile/priorities',
   orgChart: '/recruiterDashboard/people/org-chart',
   levels: '/recruiterDashboard/people/org-chart/levels',
   importOrganogram: '/recruiterDashboard/people/org-chart/import',

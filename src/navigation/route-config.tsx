@@ -92,6 +92,7 @@ import { AccessLog } from '@/pages/RecruiterProfile/People/AccessLog'
 import { Benefits } from '@/pages/RecruiterProfile/People/Benefits'
 import { CommissionPlanEditor } from '@/pages/RecruiterProfile/People/CommissionPlanEditor'
 import { CommissionPlans } from '@/pages/RecruiterProfile/People/CommissionPlans'
+import { CompanyPriorities } from '@/pages/RecruiterProfile/People/CompanyPriorities'
 import { CompanyProfile } from '@/pages/RecruiterProfile/People/CompanyProfile'
 import { DefaultChecklist } from '@/pages/RecruiterProfile/People/DefaultChecklist'
 import { DocumentPreviewPage } from '@/pages/RecruiterProfile/People/DocumentPreviewPage'
@@ -622,6 +623,10 @@ export const routeConfig: RouteObject[] = [
                               {
                                 path: 'company-profile',
                                 element: <CompanyProfile />,
+                              },
+                              {
+                                path: 'company-profile/priorities',
+                                element: <CompanyPriorities />,
                               },
                               { path: 'org-chart', element: <OrgChart /> },
                               { path: 'org-chart/levels', element: <Levels /> },

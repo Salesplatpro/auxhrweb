@@ -31,6 +31,7 @@ import {
   JobFeedCard,
   PlanCard,
 } from './CompanyCards'
+import { CompanyDocumentsCard } from './CompanyDocumentsCard'
 import { CompanyLogo } from './CompanyLogo'
 import { CompanyMembersPanel } from './CompanyMembersPanel'
 import { EditCompanyDrawer } from './EditCompanyDrawer'
@@ -164,6 +165,7 @@ const Company = () => {
                 onInvite={scrollToInvite}
               />
             )}
+            <CompanyDocumentsCard organizationId={activeOrg.id} />
           </div>
           <div className={styles.sideColumn}>
             <JobFeedCard

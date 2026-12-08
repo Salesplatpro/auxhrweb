@@ -32,6 +32,7 @@ import {
 import { formatDateOnly } from '@/features/people/utils/formatDate'
 import { plural } from '@/features/people/utils/ladder'
 import { nameParts } from '@/features/people/utils/nameParts'
+import { formatFileSize } from '@/utils/formatFileSize'
 import { getErrorMessage } from '@/utils/getErrorMessage'
 import { notify } from '@/utils/toastNotifications'
 
@@ -48,11 +49,6 @@ const STEPS = [
   { title: 'Review AI draft', description: '' },
   { title: 'Confirm and create chart', description: '' },
 ]
-
-export const fileSize = (bytes: number) =>
-  bytes >= 1024 * 1024
-    ? `${(bytes / (1024 * 1024)).toFixed(1)} MB`
-    : `${Math.max(1, Math.round(bytes / 1024))} KB`
 
 const fileBadge = (mimeType: string) =>
   mimeType === 'application/pdf'
@@ -352,7 +348,9 @@ export const ImportOrganogram = () => {
                 {fileBadge(draft.mimeType)}
               </Pill>
               <span className={styles.strong}>{draft.fileName}</span>
-              <span className={styles.muted}>{fileSize(draft.fileSize)}</span>
+              <span className={styles.muted}>
+                {formatFileSize(draft.fileSize)}
+              </span>
             </div>
             <Button
               variant="outline"

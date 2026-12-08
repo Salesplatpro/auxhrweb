@@ -42,7 +42,6 @@ import {
   JobDescription,
   JoinedStaff,
   ManagedPerformance,
-  MonthlyFeedback,
   MyPerformance,
   MyStaffInvite,
   MyTeamData,
@@ -950,15 +949,6 @@ export const setMyDevelopmentDone = (
       done,
     }),
   ).then((data) => data.item)
-
-export const saveFeedback = (
-  base: string,
-  month: string,
-  feedback: { rating: number; notes: string; version: number | null },
-) =>
-  unwrap<{ feedback: MonthlyFeedback }>(
-    httpClient.put(`${base}/feedback/${month}`, feedback),
-  ).then((data) => data.feedback)
 
 export const requestEfficiencyTip = (base: string) =>
   unwrap<{ tip: EfficiencyTip }>(

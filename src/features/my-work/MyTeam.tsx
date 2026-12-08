@@ -9,6 +9,8 @@ import { StatusBadge } from '@/components/ui/Badge/StatusBadge'
 import { Pill } from '@/components/ui/Pill'
 import { Spinner } from '@/components/ui/Spinner'
 import { PerformanceCards } from '@/features/people/components/performance/PerformanceCards'
+import { MonthlyFeedbackForm } from '@/features/people/components/reviews/MonthlyFeedbackForm'
+import { QuarterlyReviewForm } from '@/features/people/components/reviews/QuarterlyReviewForm'
 import {
   useMyTeam,
   usePerformance,
@@ -158,7 +160,28 @@ const MemberView: React.FC<{
 }> = ({ managerStaffId, member, weekStart, onBack }) => {
   const base = teamPerformanceBase(managerStaffId, member.staffId)
   const { performance, isNotFound } = usePerformance(base)
+  const [panel, setPanel] = useState<'overview' | 'review' | 'feedback'>(
+    'overview',
+  )
   if (isNotFound) return <NoTeamAccess onBack={onBack} />
+  if (panel === 'review') {
+    return (
+      <QuarterlyReviewForm
+        base={base}
+        fullName={member.fullName}
+        onBack={() => setPanel('overview')}
+      />
+    )
+  }
+  if (panel === 'feedback') {
+    return (
+      <MonthlyFeedbackForm
+        base={base}
+        fullName={member.fullName}
+        onBack={() => setPanel('overview')}
+      />
+    )
+  }
   return (
     <div className={styles.stack}>
       <PagePanel
@@ -172,9 +195,23 @@ const MemberView: React.FC<{
         <p className={styles.muted}>
           {member.jobTitle} · week of {formatDateOnly(weekStart)}
         </p>
-        <Pill tone="neutral" size="sm">
-          {RELATION_LABELS[member.relation]}
-        </Pill>
+        <div className={styles.memberActions}>
+          <Pill tone="neutral" size="sm">
+            {RELATION_LABELS[member.relation]}
+          </Pill>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => setPanel('review')}>
+            Open quarterly review
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => setPanel('feedback')}>
+            Give monthly feedback
+          </Button>
+        </div>
       </PagePanel>
       {inDepartment(member) && (
         <MemberDetails

@@ -686,11 +686,20 @@ export interface DevelopmentItem extends DevelopmentPayload {
   version: number
 }
 
+export interface FeedbackScores {
+  quality: number
+  teamwork: number
+  ownership: number
+}
+
 export interface MonthlyFeedback {
   id: string
   month: string
   rating: number
   notes: string
+  scores?: FeedbackScores | null
+  wentWell?: string | null
+  toImprove?: string | null
   byName: string
   version: number
   updatedAt: string

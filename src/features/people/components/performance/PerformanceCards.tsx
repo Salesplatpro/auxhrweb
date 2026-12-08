@@ -69,7 +69,7 @@ export const PerformanceCards: React.FC<PerformanceCardsProps> = ({
       {showTasks && <TeamTasksCard base={base} />}
       <ReportsCard {...props} />
       <DevelopmentCard {...props} />
-      <FeedbackCard {...props} />
+      <FeedbackCard performance={performance} />
     </div>
   )
 }

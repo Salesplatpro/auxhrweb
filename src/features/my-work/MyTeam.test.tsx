@@ -23,6 +23,14 @@ vi.mock('@/features/people/hooks/usePerformance', () => ({
   useTeamMemberDetails,
   usePerformance,
 }))
+vi.mock('@/features/people/components/reviews/MonthlyFeedbackForm', () => ({
+  MonthlyFeedbackForm: ({ base }: { base: string }) => (
+    <p>Feedback for {base}</p>
+  ),
+}))
+vi.mock('@/features/people/components/reviews/QuarterlyReviewForm', () => ({
+  QuarterlyReviewForm: ({ base }: { base: string }) => <p>Review for {base}</p>,
+}))
 vi.mock('@/features/people/hooks/useReports', () => ({
   useTeamRollup,
   useReceivedTeamReports,
@@ -373,5 +381,19 @@ describe('MyTeam', () => {
     expect(screen.getByText('Approve the extra designer')).toBeTruthy()
     expect(screen.getByText('Late')).toBeTruthy()
     expect(screen.queryByText('Risks')).toBeNull()
+  })
+
+  it('opens the quarterly review and monthly feedback for one person', () => {
+    useMyTeam.mockReturnValue({
+      team: { weekStart: '2026-11-23', members, departments: [] },
+      isLoading: false,
+    })
+    render(<MyTeam managerStaffId="m-1" />)
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Open' })[0]!)
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Open quarterly review' }),
+    )
+    expect(screen.getByText('Review for /my-work/m-1/team/s-2')).toBeTruthy()
   })
 })

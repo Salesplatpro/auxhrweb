@@ -38,6 +38,8 @@ export interface PipelineStep {
   interviewId: string | null
   refereeCount: number | null
   maxReferees: number | null
+  /** How many referees the job asks for; null when 1 to maxReferees can be named. */
+  requiredReferees?: number | null
   outcome: 'shortlisted' | 'not_proceeding' | null
   /** On company review only: the company asked to run background checks. */
   checks?: { requestedAt: string | null; answeredAt: string | null } | null

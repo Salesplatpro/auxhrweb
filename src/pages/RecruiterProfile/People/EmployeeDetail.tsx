@@ -33,8 +33,10 @@ export const EmployeeDetail = () => {
     organizationId,
     isOwner,
     canManagePeople: canEdit,
+    isDepartmentAdmin,
     isLoading: isLoadingAccess,
   } = usePeopleAccess()
+  const canManageCompany = canEdit && !isDepartmentAdmin
   const { staff, isLoading, hasError, isForbidden } = useStaffMember(
     organizationId,
     staffId,
@@ -99,7 +101,7 @@ export const EmployeeDetail = () => {
         meta={meta}
         actions={
           !isEnded &&
-          canEdit && (
+          canManageCompany && (
             <>
               {canSendInvite(staff) && (
                 <Button
@@ -123,7 +125,7 @@ export const EmployeeDetail = () => {
         }
       />
 
-      {canEdit && <InviteBanner staff={staff} />}
+      {canManageCompany && <InviteBanner staff={staff} />}
 
       <Tabs
         tabs={tabs.map(({ key, label }) => ({ key, label }))}
@@ -134,7 +136,11 @@ export const EmployeeDetail = () => {
       <activeTab.Component
         staff={staff}
         organizationId={organizationId}
-        canEdit={canEdit}
+        canEdit={
+          ['performance', 'onboarding'].includes(activeTab.key)
+            ? canEdit
+            : canManageCompany
+        }
         isOwner={isOwner}
       />
 

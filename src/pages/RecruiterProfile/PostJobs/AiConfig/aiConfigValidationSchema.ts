@@ -93,6 +93,14 @@ export const aiConfigValidationSchema = Yup.object({
     otherwise: (schema) => schema.notRequired(),
   }),
 
+  noOfReferees: Yup.number()
+    .transform(emptyToUndefined)
+    .typeError('Must be a number')
+    .integer('Must be a whole number')
+    .min(1, 'Ask for at least 1 referee')
+    .max(5, 'Ask for at most 5 referees')
+    .notRequired(),
+
   personalityEvaluation: Yup.string()
     .oneOf(['true', 'false'])
     .required('Required'),

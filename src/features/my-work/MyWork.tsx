@@ -1,7 +1,6 @@
 import React, { useState } from 'react'
 import { HiOutlineBriefcase } from 'react-icons/hi2'
-import { Link } from 'react-router-dom'
-import { useSWRConfig } from 'swr'
+import { Link, useSearchParams } from 'react-router-dom'
 
 import { PageHero } from '@/components/layout/PageHero'
 import { PagePanel, StatCard, StatGrid } from '@/components/layout/PagePanel'
@@ -10,13 +9,11 @@ import { Button, EmptyState, Tabs } from '@/components/ui'
 import { Pill } from '@/components/ui/Pill'
 import { Spinner } from '@/components/ui/Spinner'
 import { VestingTimeline } from '@/features/people/components/VestingTimeline'
+import { useMyGoals } from '@/features/people/hooks/useGoals'
 import { useMyPay, useMyWork } from '@/features/people/hooks/useStaffData'
 import { myWorkDocumentPath } from '@/features/people/paths'
-import {
-  downloadMySignedDocument,
-  MY_WORK_KEY,
-} from '@/features/people/services/peopleService'
-import { CompletionRequest, MyWorkRecord } from '@/features/people/types'
+import { downloadMySignedDocument } from '@/features/people/services/peopleService'
+import { MyWorkRecord } from '@/features/people/types'
 import {
   formatDateOnly,
   todayDateOnly,
@@ -28,11 +25,16 @@ import { downloadBlobResponse } from '@/utils/downloadBlob'
 import { getErrorMessage } from '@/utils/getErrorMessage'
 import { notify } from '@/utils/toastNotifications'
 
-import { CompletionAction } from './CompletionAction'
+import { MyData } from './data/MyData'
+import { GoalsSummary } from './goals/GoalsSummary'
+import { MyGoals } from './goals/MyGoals'
 import { MyPerformance } from './MyPerformance'
 import { MyTeam } from './MyTeam'
 import styles from './MyWork.module.scss'
+import { PlanCard } from './onboarding/PlanCard'
+import { SetupTasks } from './onboarding/SetupTasks'
 import { PendingInvites } from './PendingInvites'
+import { WeeklyReportTab } from './report/WeeklyReportTab'
 
 const PER_PERIOD = { monthly: 'per month', yearly: 'per year' } as const
 
@@ -228,32 +230,9 @@ const Overview: React.FC<{
   record: MyWorkRecord
   firstName: string
   onOpenPay: () => void
-}> = ({ record, firstName, onOpenPay }) => {
-  const { mutate } = useSWRConfig()
-  const doneTasks = record.tasks.filter((task) => task.doneAt).length
-
-  const updateTaskRequest = (
-    taskId: string,
-    request: CompletionRequest | null,
-  ) =>
-    mutate<MyWorkRecord[]>(
-      MY_WORK_KEY,
-      (records = []) =>
-        records.map((item) =>
-          item.staffId === record.staffId
-            ? {
-                ...item,
-                completionRequests: [
-                  ...(request ? [request] : []),
-                  ...item.completionRequests.filter(
-                    (existing) => existing.itemId !== taskId,
-                  ),
-                ],
-              }
-            : item,
-        ),
-      { revalidate: false },
-    )
+  onOpenGoals: () => void
+}> = ({ record, firstName, onOpenPay, onOpenGoals }) => {
+  const { data: cycleGoals } = useMyGoals(record.staffId)
 
   return (
     <div className={styles.stack}>
@@ -316,57 +295,18 @@ const Overview: React.FC<{
 
       <MyDocuments documents={record.signedDocuments} />
 
-      <PagePanel
-        title="First week"
-        hint={
-          record.tasks.length > 0
-            ? `${doneTasks} of ${record.tasks.length} done`
-            : undefined
-        }
-        action={
-          record.tasks.length > 0 ? (
-            <span className={styles.muted}>
-              {Math.round((doneTasks / record.tasks.length) * 100)}%
-            </span>
-          ) : undefined
-        }>
-        {record.tasks.length === 0 ? (
-          <p className={styles.muted}>No tasks yet.</p>
-        ) : (
-          <ul className={styles.list}>
-            {record.tasks.map((task) => (
-              <li key={task.id} data-done={!!task.doneAt || undefined}>
-                <span className={styles.goalText}>
-                  <strong>{task.title}</strong>
-                  {task.dueOn && !task.doneAt && (
-                    <span className={styles.muted}>
-                      Due {formatDateOnly(task.dueOn)}
-                    </span>
-                  )}
-                </span>
-                <CompletionAction
-                  staffId={record.staffId}
-                  itemType="task"
-                  itemId={task.id}
-                  title={task.title}
-                  request={record.completionRequests.find(
-                    (request) => request.itemId === task.id,
-                  )}
-                  isComplete={!!task.doneAt}
-                  completedByName={task.completedByName ?? null}
-                  onChanged={(request) =>
-                    void updateTaskRequest(task.id, request)
-                  }
-                />
-              </li>
-            ))}
-          </ul>
-        )}
-      </PagePanel>
+      {record.onboarding ? (
+        <PlanCard summary={record.onboarding} staffId={record.staffId} />
+      ) : (
+        <SetupTasks record={record} title="First week" />
+      )}
+
+      <GoalsSummary staffId={record.staffId} onOpen={onOpenGoals} />
 
       <MyPerformance
         staffId={record.staffId}
         managerName={record.managerName}
+        hideGoalsWhenEmpty={!!cycleGoals?.cycle}
       />
 
       <PaySummary staffId={record.staffId} onOpen={onOpenPay} />
@@ -378,11 +318,15 @@ const RecordViews: React.FC<{ record: MyWorkRecord; firstName: string }> = ({
   record,
   firstName,
 }) => {
-  const [view, setView] = useState('overview')
+  const [searchParams] = useSearchParams()
+  const [view, setView] = useState(searchParams.get('tab') ?? 'overview')
   const tabs = [
     { key: 'overview', label: 'Overview' },
+    { key: 'goals', label: 'Goals' },
+    { key: 'report', label: 'Weekly report' },
     { key: 'pay', label: 'Pay & shares' },
     ...(record.hasTeam ? [{ key: 'team', label: 'My team' }] : []),
+    { key: 'data', label: 'My data' },
   ]
   const activeView = tabs.some((tab) => tab.key === view) ? view : 'overview'
 
@@ -391,6 +335,21 @@ const RecordViews: React.FC<{ record: MyWorkRecord; firstName: string }> = ({
       <Tabs tabs={tabs} activeKey={activeView} onChange={setView} />
       {activeView === 'team' ? (
         <MyTeam managerStaffId={record.staffId} />
+      ) : activeView === 'goals' ? (
+        <MyGoals staffId={record.staffId} />
+      ) : activeView === 'report' ? (
+        <WeeklyReportTab
+          staffId={record.staffId}
+          hasTeam={record.hasTeam}
+          hasPlan={!!record.onboarding}
+          onOpenGoals={() => setView('goals')}
+        />
+      ) : activeView === 'data' ? (
+        <MyData
+          staffId={record.staffId}
+          companyName={record.companyName}
+          onOpenTab={setView}
+        />
       ) : activeView === 'pay' ? (
         <PayAndShares staffId={record.staffId} firstName={firstName} />
       ) : (
@@ -398,6 +357,7 @@ const RecordViews: React.FC<{ record: MyWorkRecord; firstName: string }> = ({
           record={record}
           firstName={firstName}
           onOpenPay={() => setView('pay')}
+          onOpenGoals={() => setView('goals')}
         />
       )}
     </div>

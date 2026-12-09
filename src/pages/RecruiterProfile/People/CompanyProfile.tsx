@@ -15,6 +15,7 @@ import { Spinner } from '@/components/ui/Spinner'
 import { usePeopleAccess } from '@/features/people/hooks/usePeopleAccess'
 import { useStaffActions } from '@/features/people/hooks/useStaffActions'
 import { useCompanyProfile } from '@/features/people/hooks/useStaffData'
+import { peoplePaths } from '@/features/people/paths'
 import { CompanyProfile as Profile } from '@/features/people/types'
 import { notify } from '@/utils/toastNotifications'
 
@@ -138,6 +139,17 @@ export const CompanyProfile = () => {
         </PagePanel>
       ) : (
         <>
+          {!draft && (
+            <PagePanel
+              title="Company priorities"
+              actionTo={peoplePaths.companyPriorities}
+              actionLabel="Review priorities">
+              <p className={styles.note}>
+                AuxHR reads the documents on your company page and proposes
+                priorities. Confirm them before they are used for goals.
+              </p>
+            </PagePanel>
+          )}
           {!draft && isEmpty(shown) && (
             <PagePanel
               title="Upload your company profile"

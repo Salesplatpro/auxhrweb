@@ -14,7 +14,6 @@ export type TaskFormValues = {
   description: string
   owner: TaskOwner | ''
   dueOn: string
-  dueInDays: string
 }
 
 export const EMPTY_TASK: TaskFormValues = {
@@ -22,12 +21,10 @@ export const EMPTY_TASK: TaskFormValues = {
   description: '',
   owner: '',
   dueOn: '',
-  dueInDays: '0',
 }
 
 type ChecklistTaskDrawerProps = {
   open: boolean
-  mode: 'employee' | 'default'
   initial?: TaskFormValues
   isSaving: boolean
   onSubmit: (values: TaskFormValues) => void | Promise<void>
@@ -36,7 +33,6 @@ type ChecklistTaskDrawerProps = {
 
 export const ChecklistTaskDrawer = ({
   open,
-  mode,
   initial = EMPTY_TASK,
   isSaving,
   onSubmit,
@@ -59,13 +55,6 @@ export const ChecklistTaskDrawer = ({
     if (!values.title.trim()) {
       setError('Name the task')
       return
-    }
-    if (mode === 'default') {
-      const days = Number(values.dueInDays)
-      if (!Number.isInteger(days) || days < 0 || days > 365) {
-        setError('Use a whole number of days from 0 to 365')
-        return
-      }
     }
     setError(null)
     await onSubmit(values)
@@ -117,26 +106,14 @@ export const ChecklistTaskDrawer = ({
           value={values.owner}
           onChange={(value) => set('owner', value)}
         />
-        {mode === 'employee' ? (
-          <TextInput
-            title="Due date"
-            name="dueOn"
-            label="Due date"
-            type="date"
-            value={values.dueOn}
-            onChange={(event) => set('dueOn', event.target.value)}
-          />
-        ) : (
-          <TextInput
-            title="Days after start"
-            name="dueInDays"
-            label="Days after start"
-            type="number"
-            value={values.dueInDays}
-            error={error && values.title.trim() ? error : undefined}
-            onChange={(event) => set('dueInDays', event.target.value)}
-          />
-        )}
+        <TextInput
+          title="Due date"
+          name="dueOn"
+          label="Due date"
+          type="date"
+          value={values.dueOn}
+          onChange={(event) => set('dueOn', event.target.value)}
+        />
       </div>
     </Drawer>
   )

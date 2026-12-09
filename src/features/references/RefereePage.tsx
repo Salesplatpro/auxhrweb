@@ -1,8 +1,9 @@
-import React, { useState } from 'react'
+import React, { useMemo, useState } from 'react'
 import { LuBriefcase, LuCheck, LuClock3, LuMail } from 'react-icons/lu'
 import { useParams } from 'react-router-dom'
 import useSWR from 'swr'
 
+import { Alert } from '@/components/feedback'
 import { TextArea } from '@/components/forms/TextArea'
 import { PublicShell } from '@/components/layout/PublicShell'
 import { Button } from '@/components/ui/Button'
@@ -21,17 +22,20 @@ import {
   LinkGoneDetails,
   LinkProblem,
   linkProblemFor,
+  visitIdFor,
 } from './referenceResponse'
 import { fetchRefereeRequest, submitRefereeAnswers } from './referencesService'
 import type { RefereeRequest } from './types'
 
 type Problem = { kind: LinkProblem; details: LinkGoneDetails | null }
 
-const statusOf = (error: unknown) =>
-  (error as { response?: { status?: number } })?.response?.status
-
 const toProblem = (error: unknown): Problem | null => {
-  const kind = linkProblemFor(statusOf(error))
+  const response = (
+    error as {
+      response?: { status?: number; data?: { error?: { code?: string } } }
+    }
+  )?.response
+  const kind = linkProblemFor(response?.status, response?.data?.error?.code)
   return kind ? { kind, details: goneDetailsFrom(error) } : null
 }
 
@@ -42,19 +46,26 @@ const LinkProblemMessage = ({ problem }: { problem: Problem }) => {
     companyName: details?.companyName,
     title: details?.jobTitle ? `Reference · ${details.jobTitle}` : 'Reference',
   }
-  const expired = problem.kind === 'expired'
+  const text: Record<LinkProblem, { title: string; body: string }> = {
+    expired: {
+      title: 'This link no longer works',
+      body: `It has expired or you already sent your answers. Ask ${company} to send it again.`,
+    },
+    used: {
+      title: 'This link no longer works',
+      body: `It has already been opened the allowed number of times. Ask ${company} to send you a new one.`,
+    },
+    missing: {
+      title: 'We cannot find this link',
+      body: 'Check the link in the email, or ask the person who sent it to send it again.',
+    },
+  }
   return (
     <PublicShell {...shell} width="narrow">
       <section className={styles.message}>
         <IconBadge icon={<LuClock3 />} tone="warning" size="lg" />
-        <h1>
-          {expired ? 'This link no longer works' : 'We cannot find this link'}
-        </h1>
-        <p>
-          {expired
-            ? `It has expired or you already sent your answers. Ask ${company} to send it again.`
-            : 'Check the link in the email, or ask the person who sent it to send it again.'}
-        </p>
+        <h1>{text[problem.kind].title}</h1>
+        <p>{text[problem.kind].body}</p>
         {details?.companyEmail && (
           <Button
             variant="outline"
@@ -102,10 +113,12 @@ const ThankYou = ({ request }: { request: RefereeRequest }) => (
 const RefereeForm = ({
   request,
   token,
+  visit,
   onProblem,
 }: {
   request: RefereeRequest
   token: string
+  visit: string
   onProblem: (problem: Problem) => void
 }) => {
   const [answers, setAnswers] = useState<Record<string, string>>({})
@@ -133,7 +146,7 @@ const RefereeForm = ({
     )
     setIsSubmitting(true)
     try {
-      await submitRefereeAnswers(token, payload)
+      await submitRefereeAnswers(token, visit, payload)
       setDone(true)
     } catch (error) {
       const problem = toProblem(error)
@@ -157,8 +170,18 @@ const RefereeForm = ({
       <p className={styles.lead}>
         {request.candidateName} applied for {request.jobTitle}
         {request.companyName ? ` at ${request.companyName}` : ''} and named you
-        as a referee. Six short questions, about 5 minutes. No login needed.
+        as a referee. {request.questions.length} short{' '}
+        {request.questions.length === 1 ? 'question' : 'questions'}, about 5
+        minutes. No account or login needed.
       </p>
+      {request.link && (
+        <Alert variant="warning">
+          Opened {request.link.opens} of {request.link.maxOpens} times. This
+          link stops opening after that.{' '}
+          {request.companyName ?? 'The hiring company'} can see when it was
+          opened and the device and IP address used.
+        </Alert>
+      )}
       <form className={styles.form} onSubmit={handleSubmit} noValidate>
         {request.questions.map((item, index) => (
           <section key={item.key} className={styles.card}>
@@ -221,9 +244,10 @@ const RefereeForm = ({
 export const RefereePage = () => {
   const { token = '' } = useParams<{ token: string }>()
   const [problem, setProblem] = useState<Problem | null>(null)
+  const visit = useMemo(() => visitIdFor(token), [token])
   const { data, error, isLoading } = useSWR(
     `/references/respond/${token}`,
-    () => fetchRefereeRequest(token),
+    () => fetchRefereeRequest(token, visit),
     {
       revalidateOnFocus: false,
       revalidateOnReconnect: false,
@@ -244,5 +268,12 @@ export const RefereePage = () => {
       </PublicShell>
     )
   }
-  return <RefereeForm request={data} token={token} onProblem={setProblem} />
+  return (
+    <RefereeForm
+      request={data}
+      token={token}
+      visit={visit}
+      onProblem={setProblem}
+    />
+  )
 }

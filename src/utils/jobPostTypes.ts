@@ -21,6 +21,8 @@ export interface FormValues {
   /** YYYY-MM-DD, or '' for no closing date. */
   closesAt: string
   shareOptions: boolean
+  /** GAP-10: the teammate who owns this job; left out until a job loads or someone picks one. */
+  hiringManagerUserId?: string
 }
 
 export type PostJobFormValues = Omit<FormValues, 'workMode'> & {

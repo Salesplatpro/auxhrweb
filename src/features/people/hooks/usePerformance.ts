@@ -8,18 +8,17 @@ import {
   fetchGoalReports,
   fetchMyPerformance,
   fetchMyTeam,
-  fetchOrgChart,
   fetchPerformance,
   fetchQuarterlyReview,
   fetchTeamMemberDetails,
   myPerformanceKey,
-  orgChartKey,
   quarterlyReviewKey,
   teamMemberDetailsKey,
 } from '../services/peopleService'
+import { isNotFound } from '../utils/isForbidden'
 
 /** Each of these reads writes an access log line, so focus and reconnect don't refetch. */
-const VIEW_LOGGED_OPTIONS = {
+export const VIEW_LOGGED_OPTIONS = {
   revalidateOnFocus: false,
   revalidateOnReconnect: false,
   shouldRetryOnError: false,
@@ -31,7 +30,12 @@ export const usePerformance = (base: string | null) => {
     (key: string) => fetchPerformance(key),
     VIEW_LOGGED_OPTIONS,
   )
-  return { performance: data ?? null, isLoading, hasError: !!error }
+  return {
+    performance: data ?? null,
+    isLoading,
+    hasError: !!error,
+    isNotFound: isNotFound(error),
+  }
 }
 
 export const useMyPerformance = (staffId: string) => {
@@ -72,14 +76,6 @@ export const useGoalReports = (key: string | null) => {
     VIEW_LOGGED_OPTIONS,
   )
   return { reports: data ?? null, isLoading, hasError: !!error, mutate }
-}
-
-export const useOrgChart = (organizationId: string | null) => {
-  const { data, error, isLoading, mutate } = useSWR(
-    organizationId ? orgChartKey(organizationId) : null,
-    () => (organizationId ? fetchOrgChart(organizationId) : null),
-  )
-  return { chart: data ?? null, isLoading, hasError: !!error, reload: mutate }
 }
 
 export const useQuarterlyReview = (

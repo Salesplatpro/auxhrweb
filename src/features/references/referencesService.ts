@@ -31,17 +31,20 @@ export const addReferees = (
     })
     .then((response) => response.data.data)
 
-export const fetchRefereeRequest = (token: string) =>
+export const fetchRefereeRequest = (token: string, visit: string) =>
   httpClient
-    .get<Envelope<RefereeRequest>>(`/references/respond/${token}`)
+    .get<Envelope<RefereeRequest>>(`/references/respond/${token}`, {
+      params: { visit },
+    })
     .then((response) => response.data.data)
 
 export const submitRefereeAnswers = (
   token: string,
+  visit: string,
   answers: Record<string, string>,
 ) =>
   httpClient
-    .post(`/references/respond/${token}`, { answers })
+    .post(`/references/respond/${token}`, { answers, visit })
     .then(() => undefined)
 
 export const companyReferencesKey = (applicationId: string) =>

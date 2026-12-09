@@ -39,7 +39,8 @@ type ScreeningCardProps = {
   step: ScreeningStepKey
   title: string
   description: string
-  switchName: string
+  /** Left out for a step every job runs. */
+  switchName?: string
   on: boolean
   locked?: boolean
   children?: React.ReactNode
@@ -77,7 +78,9 @@ const ScreeningCard = ({
             </h3>
             <p className={styles.cardWhat}>{description}</p>
           </div>
-          <SwitchField name={switchName} label={title} disabled={locked} />
+          {switchName && (
+            <SwitchField name={switchName} label={title} disabled={locked} />
+          )}
         </div>
         {on && children}
       </div>
@@ -291,6 +294,21 @@ export const AiConfigFields = ({
             <HiOutlineSparkles aria-hidden /> Scores are AI suggestions
           </li>
         </ul>
+      </ScreeningCard>
+
+      <ScreeningCard
+        step="references"
+        title="References"
+        description="Candidates name people who can speak about their work. You send them your reference questions."
+        on>
+        <NumberField
+          inline
+          name={fieldName('noOfReferees')}
+          label="Number of referees"
+          min={1}
+          max={5}
+          hint={values.noOfReferees === '' ? 'Left empty: 1 to 3' : '1 to 5'}
+        />
       </ScreeningCard>
 
       <details

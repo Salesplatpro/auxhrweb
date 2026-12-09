@@ -9,7 +9,6 @@ import {
   AccessLogQuery,
   Benefit,
   BenefitPayload,
-  ChecklistItem,
   ChecklistTask,
   CommissionPlan,
   CommissionPlanPayload,
@@ -42,14 +41,13 @@ import {
   JobDescription,
   JoinedStaff,
   ManagedPerformance,
-  MonthlyFeedback,
   MyPerformance,
   MyStaffInvite,
   MyTeamData,
   MyWorkRecord,
-  OrgChartData,
   PayData,
   PayPackagePayload,
+  PayPeriod,
   PeopleAccess,
   QuarterGoal,
   QuarterGoalPayload,
@@ -71,7 +69,6 @@ import {
   TeamMemberDetails,
   UpdateStaffPayload,
   WeeklyReport,
-  WeeklyReportText,
 } from '../types'
 
 export const staffBase = (organizationId: string) =>
@@ -178,16 +175,24 @@ export const updateStaff = (
     httpClient.patch(`${staffBase(organizationId)}/${staffId}`, payload),
   ).then((data) => data.staff)
 
+/** N7: the outcomes not met and HR's own words, recorded when a hire ends inside the window. */
+export interface EndRecord {
+  unmetOutcomeIds: string[]
+  note: string | null
+}
+
 export const endStaff = (
   organizationId: string,
   staffId: string,
   endDate: string,
   reason: EndReason | null,
+  record?: EndRecord,
 ) =>
   unwrap<{ staff: StaffMember }>(
     httpClient.post(`${staffBase(organizationId)}/${staffId}/end`, {
       endDate,
       reason,
+      ...record,
     }),
   ).then((data) => data.staff)
 
@@ -328,6 +333,25 @@ export const updateCommissionPlan = (
 
 export const deleteCommissionPlan = (organizationId: string, planId: string) =>
   httpClient.delete(`${staffBase(organizationId)}/commission-plans/${planId}`)
+
+export interface CompanyPayRow {
+  staffId: string
+  fullName: string
+  jobTitle: string
+  department: string | null
+  currency: string | null
+  period: PayPeriod | null
+  baseSalary: number | null
+  startsOn: string | null
+}
+
+export const payListKey = (organizationId: string) =>
+  `${staffBase(organizationId)}/pay`
+
+export const fetchPayList = (organizationId: string) =>
+  unwrap<{ rows: CompanyPayRow[] }>(
+    httpClient.get(payListKey(organizationId)),
+  ).then((data) => data.rows)
 
 export const fetchHeadcountCost = (
   organizationId: string,
@@ -478,21 +502,6 @@ export const signDocumentWithLink = (token: string, fullName: string) =>
       agree: true,
     }),
   ).then((data) => data.signed)
-
-export const fetchChecklistDefaults = (organizationId: string) =>
-  unwrap<{ items: ChecklistItem[] }>(
-    httpClient.get(`${staffBase(organizationId)}/checklist-defaults`),
-  ).then((data) => data.items)
-
-export const saveChecklistDefaults = (
-  organizationId: string,
-  items: ChecklistItem[],
-) =>
-  unwrap<{ items: ChecklistItem[] }>(
-    httpClient.put(`${staffBase(organizationId)}/checklist-defaults`, {
-      items,
-    }),
-  ).then((data) => data.items)
 
 export const fetchChecklist = (organizationId: string, staffId: string) =>
   unwrap<{ tasks: ChecklistTask[] }>(
@@ -905,15 +914,6 @@ export const saveReportNote = (
     }),
   ).then((data) => data.report)
 
-export const submitMyReport = (
-  staffId: string,
-  weekStart: string,
-  text: WeeklyReportText,
-) =>
-  unwrap<{ report: WeeklyReport }>(
-    httpClient.put(`${MY_WORK_KEY}/${staffId}/reports/${weekStart}`, text),
-  ).then((data) => data.report)
-
 export const requestMyAdvice = (staffId: string, reportId: string) =>
   unwrap<{ report: WeeklyReport }>(
     httpClient.post(
@@ -962,25 +962,10 @@ export const setMyDevelopmentDone = (
     }),
   ).then((data) => data.item)
 
-export const saveFeedback = (
-  base: string,
-  month: string,
-  feedback: { rating: number; notes: string; version: number | null },
-) =>
-  unwrap<{ feedback: MonthlyFeedback }>(
-    httpClient.put(`${base}/feedback/${month}`, feedback),
-  ).then((data) => data.feedback)
-
 export const requestEfficiencyTip = (base: string) =>
   unwrap<{ tip: EfficiencyTip }>(
     httpClient.post(`${base}/efficiency-tip`, undefined, AI_TIMEOUT),
   ).then((data) => data.tip)
-
-export const orgChartKey = (organizationId: string) =>
-  `${staffBase(organizationId)}/org-chart`
-
-export const fetchOrgChart = (organizationId: string) =>
-  unwrap<OrgChartData>(httpClient.get(orgChartKey(organizationId)))
 
 export const quarterlyReviewKey = (organizationId: string, quarter: string) =>
   `${staffBase(organizationId)}/quarterly-review?quarter=${quarter}`

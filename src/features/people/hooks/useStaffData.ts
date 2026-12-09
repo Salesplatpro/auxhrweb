@@ -4,7 +4,6 @@ import {
   fetchAccessLog,
   fetchBenefits,
   fetchChecklist,
-  fetchChecklistDefaults,
   fetchCommissionPlans,
   fetchCompanyProfile,
   fetchHeadcountCost,
@@ -53,9 +52,6 @@ export const staffDocumentsKey = (organizationId: string, staffId: string) =>
 
 export const checklistKey = (organizationId: string, staffId: string) =>
   `${staffBase(organizationId)}/${staffId}/checklist`
-
-export const checklistDefaultsKey = (organizationId: string) =>
-  `${staffBase(organizationId)}/checklist-defaults`
 
 export const companyProfileKey = (organizationId: string) =>
   `${staffBase(organizationId)}/company-profile`
@@ -264,18 +260,6 @@ export const useChecklist = (
   )
 
   return { tasks: data ?? [], isLoading, hasError: !!error, reload: mutate }
-}
-
-export const useChecklistDefaults = (
-  organizationId: string | null,
-  enabled: boolean,
-) => {
-  const { data, isLoading } = useSWR(
-    organizationId && enabled ? checklistDefaultsKey(organizationId) : null,
-    () => (organizationId ? fetchChecklistDefaults(organizationId) : null),
-  )
-
-  return { items: data ?? null, isLoading }
 }
 
 export const useCompanyProfile = (organizationId: string | null) => {

@@ -1,6 +1,90 @@
 @use '../../../styles/breakpoints' as bp;
 
-.flat {
+.headerActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.filters {
+  display: grid;
+  grid-template-columns:
+    minmax(200px, 2fr) minmax(160px, 1fr) minmax(160px, 1fr)
+    auto;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+
+  @include bp.below(bp.$bp-md) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.searchWrap {
+  position: relative;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-elevated);
+  color: var(--color-text-muted);
+
+  input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--color-text-body);
+    font: inherit;
+  }
+}
+
+.results {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + var(--space-1));
+  right: 0;
+  left: 0;
+  max-height: 320px;
+  margin: 0;
+  padding: var(--space-2);
+  overflow-y: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-elevated);
+  box-shadow: var(--shadow-md);
+  list-style: none;
+}
+
+.result {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--color-bg-subtle);
+  }
+}
+
+.dottedSwitch {
+  justify-self: end;
+}
+
+.roots,
+.tree {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
@@ -9,18 +93,10 @@
   list-style: none;
 }
 
-.node {
-  position: relative;
-}
-
 .tree {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  margin: var(--space-3) 0 0 var(--space-5);
-  padding: 0 0 0 var(--space-5);
+  margin: var(--space-3) 0 0 var(--space-6);
+  padding-left: var(--space-5);
   border-left: 1px solid var(--color-border);
-  list-style: none;
 
   > .node::before {
     content: '';
@@ -30,9 +106,17 @@
     width: var(--space-5);
     border-top: 1px solid var(--color-border);
   }
+
+  > .dottedNode::before {
+    border-top: 1px dashed var(--color-brand);
+  }
 }
 
-.person {
+.node {
+  position: relative;
+}
+
+.card {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -43,26 +127,38 @@
   background: var(--color-bg-elevated);
 }
 
-.who {
-  display: flex;
-  flex: 1 1 160px;
-  flex-direction: column;
-  gap: var(--space-1);
-  min-width: 0;
-
-  a {
-    font-weight: var(--weight-semibold);
-    color: var(--color-text-heading);
-    text-decoration: none;
-  }
+.dottedCard {
+  border-style: dashed;
+  border-color: var(--color-brand);
 }
 
-.reportsTo {
-  flex: 0 0 260px;
+.vacant {
+  border-style: dashed;
+  background: var(--color-bg-subtle);
+}
 
-  @include bp.below(bp.$bp-md) {
-    flex: 1 1 100%;
-  }
+.focused {
+  box-shadow: 0 0 0 2px var(--color-focus-ring);
+}
+
+.who {
+  display: flex;
+  flex: 1 1 180px;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.name {
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-heading);
+  text-decoration: none;
+}
+
+.meta {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  white-space: nowrap;
 }
 
 .muted {
@@ -70,7 +166,10 @@
   color: var(--color-text-muted);
 }
 
-.toggle {
+.iconButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 28px;
   height: 28px;
   border: 1px solid var(--color-border);
@@ -78,4 +177,48 @@
   background: transparent;
   color: var(--color-text-body);
   cursor: pointer;
+}
+
+.spacer {
+  width: 28px;
+}
+
+.linkButton {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-brand);
+  font: inherit;
+  cursor: pointer;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.solidLine,
+.dashedLine {
+  display: inline-block;
+  width: 28px;
+}
+
+.solidLine {
+  border-top: 2px solid var(--color-border-strong, var(--color-border));
+}
+
+.dashedLine {
+  border-top: 2px dashed var(--color-brand);
 }

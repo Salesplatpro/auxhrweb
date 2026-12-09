@@ -1,12 +1,14 @@
 import React, { useState } from 'react'
 
 import { FieldLabel } from '@/components/forms/FieldLabel'
+import { Select } from '@/components/forms/Select'
 import { PagePanel } from '@/components/layout/PagePanel'
 import { Button } from '@/components/ui/Button'
 import { Spinner } from '@/components/ui/Spinner'
 import { MAX_COMPANY_TEAMMATES } from '@/features/organizations/constants/team'
 import { useOrganizationInvites } from '@/features/organizations/hooks/useOrganizationInvites'
 import { useOrganizationMembers } from '@/features/organizations/hooks/useOrganizationMembers'
+import { useOrgRoles } from '@/features/organizations/hooks/useOrgRoles'
 import { Organization } from '@/features/organizations/types'
 
 import styles from './InviteTeamPanel.module.scss'
@@ -19,6 +21,11 @@ export const InviteTeamPanel: React.FC<InviteTeamPanelProps> = ({
   organization,
 }) => {
   const [email, setEmail] = useState('')
+  const [role, setRole] = useState('recruiter')
+  const { roles } = useOrgRoles(organization.id)
+  const roleOptions = roles
+    .filter((option) => option.key !== 'owner')
+    .map((option) => ({ value: option.key, label: option.name }))
   const {
     invites,
     isLoading,
@@ -46,7 +53,7 @@ export const InviteTeamPanel: React.FC<InviteTeamPanelProps> = ({
     event.preventDefault()
     const trimmed = email.trim()
     if (!trimmed || isFull) return
-    const sent = await sendInvite(trimmed)
+    const sent = await sendInvite(trimmed, roleOptions.length ? role : null)
     if (sent) {
       setEmail('')
     }
@@ -78,6 +85,16 @@ export const InviteTeamPanel: React.FC<InviteTeamPanelProps> = ({
             Send invite
           </Button>
         </div>
+        {roleOptions.length > 0 && (
+          <Select
+            label="Role"
+            name="invite-role"
+            value={role}
+            options={roleOptions}
+            onChange={setRole}
+            disabled={isSending || isFull}
+          />
+        )}
       </form>
 
       {isLoading ? (

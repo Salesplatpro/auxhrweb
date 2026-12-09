@@ -2,9 +2,9 @@ import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import { Spinner } from '@/components/ui/Spinner'
+import { useCheckout } from '@/features/billing/hooks/useCheckout'
 import { useDisplayCurrency } from '@/features/pricing/hooks/useDisplayCurrency'
 import { usePricingCatalog } from '@/features/pricing/hooks/usePricingCatalog'
-import { usePublicPlanSelect } from '@/features/pricing/hooks/usePublicPlanSelect'
 import { BillingInterval } from '@/features/pricing/types'
 import { paths } from '@/paths'
 
@@ -20,7 +20,7 @@ import styles from './PricingPage.module.scss'
 export const PricingPage = () => {
   const { catalog, isLoading, error } = usePricingCatalog()
   const { currency, isLoading: isFindingCurrency } = useDisplayCurrency()
-  const { selectPlan, checkingOutPlanKey } = usePublicPlanSelect()
+  const { selectPlan, checkingOutPlanKey } = useCheckout()
   const [audience, setAudience] = useState<Audience>('recruiter')
   const [interval, setInterval] = useState<BillingInterval>('monthly')
   const navigate = useNavigate()

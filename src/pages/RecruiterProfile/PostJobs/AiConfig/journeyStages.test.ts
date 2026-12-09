@@ -15,12 +15,14 @@ describe('candidateJourney', () => {
     expect(stages.map((stage) => stage.key)).toEqual([
       'apply',
       'skillsTest',
+      'references',
       'review',
     ])
     expect(stages[1].detail).toMatch(/50% or more/)
     expect(stages.map((stage) => stage.timeLabel)).toEqual([
       '2 min',
       '10 min',
+      '',
       '',
     ])
     expect(totalMinutes).toBe(12)
@@ -53,6 +55,7 @@ describe('candidateJourney', () => {
       ['cultureFit', '6 min', '5 questions'],
       ['personality', '6 min', '8 questions'],
       ['aiInterview', 'About 15 min', '5 questions'],
+      ['references', '', '2 referees'],
       ['review', '', 'Ranked and ready in your job post'],
     ])
     expect(totalMinutes).toBe(2 + 10 + 8 + 8 + 6 + 6 + 15)

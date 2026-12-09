@@ -6,8 +6,30 @@ export const AUDIO_BITS_PER_SECOND = 64_000
 
 export const MAX_QUESTION_REPLAYS = 2
 
-/** The first load plus one retry, before the question is shown as text instead. */
-export const AUDIO_FAILURES_BEFORE_TEXT = 2
+/** How long the browser's own voice has to start before the question is shown as text. */
+export const SPEECH_START_MS = 4000
+
+/** A generous upper bound, because some browser voices never say they finished. */
+export const speechLimitMs = (text: string): number =>
+  10_000 + text.length * 150
+
+type Voice = { lang: string; localService: boolean }
+
+const languageOf = (voice: Voice) => voice.lang.replace('_', '-').toLowerCase()
+
+/** Nigerian English first, then British, then any English; voices on the device before online ones. */
+export const pickVoice = <T extends Voice>(voices: T[]): T | undefined => {
+  const ordered = [...voices].sort(
+    (a, b) => Number(b.localService) - Number(a.localService),
+  )
+  for (const language of ['en-ng', 'en-gb', 'en']) {
+    const match = ordered.find((voice) =>
+      languageOf(voice).startsWith(language),
+    )
+    if (match) return match
+  }
+  return undefined
+}
 
 export const replaysLeft = (used: number): number =>
   Math.max(0, MAX_QUESTION_REPLAYS - used)

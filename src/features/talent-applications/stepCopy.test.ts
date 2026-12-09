@@ -74,6 +74,12 @@ describe('step descriptions', () => {
       stepDescription(step({ key: 'references', maxReferees: 3 }), 'Kosana'),
     ).toBe("You'll add up to 3 referees later")
     expect(
+      stepDescription(
+        step({ key: 'references', state: 'current', requiredReferees: 2 }),
+        'Kosana',
+      ),
+    ).toBe('Add 2 people who can vouch for you')
+    expect(
       stepDescription(step({ key: 'company_review' }), 'Kosana Tech Ltd'),
     ).toBe('Kosana Tech Ltd decides')
   })

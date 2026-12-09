@@ -8,6 +8,7 @@ import {
   isRecordingLimitReached,
   mediaErrorMessage,
   nextUnansweredIndex,
+  pickVoice,
   RECORDING_LIMIT_SECONDS,
   replaysLeft,
   secondsLeft,
@@ -33,6 +34,22 @@ describe('interviewFlow', () => {
     expect(nextUnansweredIndex([true, true])).toBe(-1)
     expect(nextUnansweredIndex([true, false, true])).toBe(1)
     expect(nextUnansweredIndex([false, true])).toBe(0)
+  })
+
+  it('picks a Nigerian voice, then a British one, then any English one', () => {
+    const voice = (lang: string, localService = true) => ({
+      lang,
+      localService,
+    })
+    const us = voice('en-US')
+    const gb = voice('en_GB')
+    const onlineGb = voice('en-GB', false)
+    const ng = voice('en-NG', false)
+
+    expect(pickVoice([us, onlineGb, gb, ng])).toBe(ng)
+    expect(pickVoice([us, onlineGb, gb])).toBe(gb)
+    expect(pickVoice([voice('fr-FR'), us])).toBe(us)
+    expect(pickVoice([voice('fr-FR')])).toBeUndefined()
   })
 
   it('formats seconds as a clock', () => {

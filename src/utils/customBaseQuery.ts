@@ -6,6 +6,7 @@ import {
 } from '@reduxjs/toolkit/query/react'
 
 import { useAuthStore } from '@/features/auth/store/useAuthStore'
+import { reportPlanLimit } from '@/features/billing/planLimit'
 
 import { getToken } from './authUtils'
 import { baseUrl } from './baseConfig'
@@ -28,6 +29,7 @@ export const customBaseQuery: BaseQueryFn<
   })
 
   const result = await baseQuery(args, api, extraOptions)
+  reportPlanLimit(result.error?.status, result.error?.data)
 
   // Only treat this as a session expiry if the failing request carried the
   // CURRENT session's token. Comparing against the live store token (not

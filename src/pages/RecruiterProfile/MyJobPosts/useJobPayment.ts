@@ -1,5 +1,6 @@
 import { useState } from 'react'
 
+import { goToCheckout } from '@/features/billing/hooks/useCheckout'
 import { useActivateJobPaymentMutation } from '@/redux/api/recruiter'
 import { getErrorMessage } from '@/utils/getErrorMessage'
 import { notify } from '@/utils/toastNotifications'
@@ -17,11 +18,7 @@ export const useJobPayment = () => {
         setPayingJobId(null)
         return
       }
-      const link = response?.data?.link
-      if (!link) {
-        throw new Error('No payment link returned')
-      }
-      window.location.assign(link)
+      goToCheckout(response?.data?.link)
     } catch (err) {
       notify(
         'error',

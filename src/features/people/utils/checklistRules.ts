@@ -8,7 +8,9 @@ export const OWNER_OPTIONS: { value: TaskOwner; label: string }[] = [
 ]
 
 export const ownerLabel = (owner: TaskOwner | null | undefined) =>
-  OWNER_OPTIONS.find((option) => option.value === owner)?.label ?? '—'
+  owner === 'system'
+    ? 'AuxHR'
+    : OWNER_OPTIONS.find((option) => option.value === owner)?.label ?? '—'
 
 export const TASK_STATUS: Record<
   TaskStatus,

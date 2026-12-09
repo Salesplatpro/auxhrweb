@@ -34,6 +34,7 @@ export type RefereeRequest = {
   jobTitle: string
   companyName: string | null
   expiresAt: string
+  link?: { opens: number; maxOpens: number }
   questions: RefereeQuestion[]
 }
 
@@ -43,8 +44,22 @@ export type RefereeAnswer = {
   answer: string
 }
 
+export type ReferenceLink = {
+  opens: number
+  maxOpens: number
+  revoked: boolean
+  /** Every open, earlier links included. */
+  history: {
+    at: string
+    ip: string
+    userAgent: string
+    currentLink: boolean
+  }[]
+}
+
 export type RefereeWithAnswers = Referee & {
   answers: RefereeAnswer[] | null
+  link?: ReferenceLink
 }
 
 export type CompanyReferences = {

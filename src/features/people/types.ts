@@ -1,3 +1,9 @@
+import type {
+  FeedbackOutcomeResult,
+  PlanSummary,
+  TeamOnboarding,
+} from './onboardingTypes'
+
 export type StaffStatus = 'invited' | 'active' | 'ended'
 
 export type StaffInviteState = 'none' | 'pending' | 'expired' | 'accepted'
@@ -17,6 +23,10 @@ export type EndReason =
   | 'redundancy'
   | 'retired'
   | 'mutual_agreement'
+  | 'outcomes_not_met'
+  | 'role_changed'
+  | 'conduct'
+  | 'business_reason'
   | 'other'
 
 export const END_REASONS: { value: EndReason; label: string }[] = [
@@ -26,6 +36,10 @@ export const END_REASONS: { value: EndReason; label: string }[] = [
   { value: 'redundancy', label: 'Redundancy' },
   { value: 'retired', label: 'Retired' },
   { value: 'mutual_agreement', label: 'Mutual agreement' },
+  { value: 'outcomes_not_met', label: 'Outcomes not met' },
+  { value: 'role_changed', label: 'Role changed' },
+  { value: 'conduct', label: 'Conduct' },
+  { value: 'business_reason', label: 'Business reason' },
   { value: 'other', label: 'Other' },
 ]
 
@@ -50,6 +64,16 @@ export interface StaffMember {
   hasAccount: boolean
   invite: StaffInvite
   createdAt: string
+  role?: StaffRoleSummary | null
+  dottedManager?: { id: string; fullName: string } | null
+}
+
+export interface StaffRoleSummary {
+  id: string
+  title: string
+  levelId: string
+  levelName: string
+  levelRank: number
 }
 
 export interface PeopleAccess {
@@ -115,6 +139,10 @@ export type StaffActivityType =
   | 'goal_approved'
   | 'goal_removed'
   | 'goal_progress_updated'
+  | 'goal_submitted'
+  | 'goal_withdrawn'
+  | 'goal_returned'
+  | 'goal_change_requested'
   | 'weekly_report_submitted'
   | 'report_note_added'
   | 'development_item_added'
@@ -156,6 +184,10 @@ export interface AccessLogEntry {
   resource: string
   description: string
   ip: string | null
+  whose?: string
+  actorRole?: string | null
+  detail?: string | null
+  source?: string | null
 }
 
 export interface AccessLogQuery {
@@ -479,14 +511,7 @@ export interface SignedCopy {
   copyPending: boolean
 }
 
-export type TaskOwner = 'it' | 'new_hire' | 'manager' | 'hr'
-
-export interface ChecklistItem {
-  title: string
-  dueInDays: number
-  description?: string | null
-  owner?: TaskOwner | null
-}
+export type TaskOwner = 'it' | 'new_hire' | 'manager' | 'hr' | 'system'
 
 export type TaskStatus = 'done' | 'late' | 'not_done'
 
@@ -535,6 +560,8 @@ export interface MyWorkRecord {
   hasTeam: boolean
   tasks: ChecklistTask[]
   completionRequests: CompletionRequest[]
+  /** E2: present once the plan is sent and until the first 90 days end. */
+  onboarding?: PlanSummary
 }
 
 export interface ImportStaffRow {
@@ -643,6 +670,8 @@ export interface WeeklyReportText {
   nextWeek: string
 }
 
+export type Workload = 'light' | 'about_right' | 'heavy'
+
 export interface WeeklyReport extends WeeklyReportText {
   id: string
   weekStart: string
@@ -654,6 +683,7 @@ export interface WeeklyReport extends WeeklyReportText {
   noteVersion: number
   advice: string[] | null
   adviceAt: string | null
+  workload?: Workload | null
 }
 
 export interface DevelopmentPayload {
@@ -669,11 +699,21 @@ export interface DevelopmentItem extends DevelopmentPayload {
   version: number
 }
 
+export interface FeedbackScores {
+  quality: number
+  teamwork: number
+  ownership: number
+}
+
 export interface MonthlyFeedback {
   id: string
   month: string
   rating: number
   notes: string
+  scores?: FeedbackScores | null
+  wentWell?: string | null
+  toImprove?: string | null
+  outcomeResults?: FeedbackOutcomeResult[] | null
   byName: string
   version: number
   updatedAt: string
@@ -734,6 +774,8 @@ export interface TeamMember {
   departmentName: string | null
   /** Goal reports from the last 30 days that nobody has replied to. */
   goalReportsToRead: number
+  /** E3: present while the person is in their first 90 days. */
+  onboarding?: TeamOnboarding
 }
 
 export interface MyTeamData {
@@ -755,20 +797,6 @@ export interface TeamMemberDetails {
   startDate: string
   status: StaffStatus
   joinedAt: string | null
-}
-
-export interface OrgChartPerson {
-  id: string
-  fullName: string
-  jobTitle: string
-  department: string | null
-  managerId: string | null
-  managerLeft: boolean
-}
-
-export interface OrgChartData {
-  people: OrgChartPerson[]
-  truncated: boolean
 }
 
 export type Capacity = 'not_enough_data' | 'low' | 'medium' | 'high'
@@ -809,4 +837,5 @@ export interface QuarterlyReviewData {
   teamProgress: number | null
   people: QuarterlyReviewPerson[]
   truncated: boolean
+  summaryOnly?: boolean
 }

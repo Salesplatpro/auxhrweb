@@ -20,6 +20,8 @@ import RequireActiveCompany from '@/components/routing/RequireActiveCompany'
 import RequireEmailVerified from '@/components/routing/RequireEmailVerified'
 import RequireOnboarded from '@/components/routing/RequireOnboarded'
 import RequirePeopleAccess from '@/components/routing/RequirePeopleAccess'
+import RequirePermission from '@/components/routing/RequirePermission'
+import RoleHome from '@/components/routing/RoleHome'
 import ApplicationTestPage from '@/features/application-tests/ApplicationTestPage'
 import ApplyWizardEntry from '@/features/apply-wizard/ApplyWizardEntry'
 import ApplyWizardLayout from '@/features/apply-wizard/ApplyWizardLayout'
@@ -42,6 +44,8 @@ import AccountEmailVerification from '@/features/email-verification/pages/Accoun
 import JoinStaffPage from '@/features/join-staff/JoinStaffPage'
 import { MyWork } from '@/features/my-work/MyWork'
 import { MyWorkDocument } from '@/features/my-work/MyWorkDocument'
+import { MyFirst90Days } from '@/features/my-work/onboarding/MyFirst90Days'
+import { WhatChanged } from '@/features/my-work/onboarding/WhatChanged'
 import CompanyDonePage from '@/features/onboarding/company/CompanyDonePage'
 import CompanySetupPage from '@/features/onboarding/company/CompanySetupPage'
 import { ONBOARDING_PATHS } from '@/features/onboarding/paths'
@@ -82,6 +86,7 @@ import {
 import { ComingSoonPage } from '@/pages/RecruiterProfile/ComingSoon/ComingSoonPage'
 import { ActivityLog } from '@/pages/RecruiterProfile/Company/ActivityLog'
 import Company from '@/pages/RecruiterProfile/Company/Company'
+import { TeamRoles } from '@/pages/RecruiterProfile/Company/TeamRoles'
 import AllApplications from '@/pages/RecruiterProfile/Dashboard/AllApplications'
 import Dashboard from '@/pages/RecruiterProfile/Dashboard/Dashboard'
 import { EditJobTab } from '@/pages/RecruiterProfile/EditJob'
@@ -92,15 +97,33 @@ import { AccessLog } from '@/pages/RecruiterProfile/People/AccessLog'
 import { Benefits } from '@/pages/RecruiterProfile/People/Benefits'
 import { CommissionPlanEditor } from '@/pages/RecruiterProfile/People/CommissionPlanEditor'
 import { CommissionPlans } from '@/pages/RecruiterProfile/People/CommissionPlans'
+import { CompanyPriorities } from '@/pages/RecruiterProfile/People/CompanyPriorities'
 import { CompanyProfile } from '@/pages/RecruiterProfile/People/CompanyProfile'
-import { DefaultChecklist } from '@/pages/RecruiterProfile/People/DefaultChecklist'
 import { DocumentPreviewPage } from '@/pages/RecruiterProfile/People/DocumentPreviewPage'
 import { EmployeeDetail } from '@/pages/RecruiterProfile/People/EmployeeDetail'
 import { Employees } from '@/pages/RecruiterProfile/People/Employees'
+import { CycleSetup } from '@/pages/RecruiterProfile/People/Goals/CycleSetup'
+import { GoalCycles } from '@/pages/RecruiterProfile/People/Goals/GoalCycles'
+import { GoalTree } from '@/pages/RecruiterProfile/People/Goals/GoalTree'
 import { HeadcountCost } from '@/pages/RecruiterProfile/People/HeadcountCost'
+import { HrAdmins } from '@/pages/RecruiterProfile/People/HrAdmins'
 import { ImportStaff } from '@/pages/RecruiterProfile/People/ImportStaff'
+import { EndEmploymentRecord } from '@/pages/RecruiterProfile/People/Onboarding/EndEmploymentRecord'
+import { OnboardingList } from '@/pages/RecruiterProfile/People/Onboarding/OnboardingList'
+import { OnboardingPlanPage } from '@/pages/RecruiterProfile/People/Onboarding/OnboardingPlanPage'
+import { OnboardingReviewPage } from '@/pages/RecruiterProfile/People/Onboarding/OnboardingReviewPage'
+import { OnboardingTemplates } from '@/pages/RecruiterProfile/People/Onboarding/OnboardingTemplates'
 import { OrgChart } from '@/pages/RecruiterProfile/People/OrgChart'
+import { PayList } from '@/pages/RecruiterProfile/People/PayList'
 import { QuarterlyReview } from '@/pages/RecruiterProfile/People/QuarterlyReview'
+import { ReminderChannels } from '@/pages/RecruiterProfile/People/Reports/ReminderChannels'
+import { ReportDetail } from '@/pages/RecruiterProfile/People/Reports/ReportDetail'
+import { ReportQuestions } from '@/pages/RecruiterProfile/People/Reports/ReportQuestions'
+import { ReportSettings } from '@/pages/RecruiterProfile/People/Reports/ReportSettings'
+import { ReportStatus } from '@/pages/RecruiterProfile/People/Reports/ReportStatus'
+import { ImportOrganogram } from '@/pages/RecruiterProfile/People/Structure/ImportOrganogram'
+import { Levels } from '@/pages/RecruiterProfile/People/Structure/Levels'
+import { RoleAndLines } from '@/pages/RecruiterProfile/People/Structure/RoleAndLines'
 import RecruiterPlanPage from '@/pages/RecruiterProfile/Plan/RecruiterPlanPage'
 import { JobLive } from '@/pages/RecruiterProfile/PostJobs/JobLive/JobLive'
 import PostJobTab from '@/pages/RecruiterProfile/PostJobs/PostJobTab'
@@ -345,6 +368,14 @@ export const routeConfig: RouteObject[] = [
                     element: <MyWork />,
                   },
                   {
+                    path: 'my-work/first-90-days',
+                    element: <MyFirst90Days />,
+                  },
+                  {
+                    path: 'my-work/first-90-days/changes',
+                    element: <WhatChanged />,
+                  },
+                  {
                     path: 'my-work/documents/:documentId',
                     element: <MyWorkDocument />,
                   },
@@ -455,7 +486,10 @@ export const routeConfig: RouteObject[] = [
                   },
                   {
                     path: 'dashboard',
-                    element: <Dashboard />,
+                    element: (
+                      <RequirePermission area="jobs" fallback={<RoleHome />} />
+                    ),
+                    children: [{ index: true, element: <Dashboard /> }],
                   },
                   {
                     path: 'guide',
@@ -496,6 +530,10 @@ export const routeConfig: RouteObject[] = [
                     element: <ActivityLog />,
                   },
                   {
+                    path: 'company/roles',
+                    element: <TeamRoles />,
+                  },
+                  {
                     path: 'company/new',
                     element: <Navigate to={ONBOARDING_PATHS.company} replace />,
                   },
@@ -509,79 +547,101 @@ export const routeConfig: RouteObject[] = [
                     element: <RequireActiveCompany />,
                     children: [
                       {
-                        path: 'dashboard/allapplications',
-                        element: <AllApplications />,
-                      },
-                      {
-                        path: 'postjob',
-                        element: <PostJobTab />,
-                      },
-                      {
-                        path: 'postjob/:jobId',
-                        element: <PostJobTab step="screening" />,
-                      },
-                      {
-                        path: 'postjob/:jobId/details',
-                        element: <PostJobTab step="details" />,
-                      },
-                      {
-                        path: 'postjob/:jobId/review',
-                        element: <PostJobTab step="review" />,
-                      },
-                      {
-                        path: 'postjob/:jobId/live',
-                        element: <JobLive />,
-                      },
-                      {
-                        path: 'myJobPosts',
-                        element: <MyJobPosts />,
-                      },
-                      {
-                        path: 'scout',
+                        element: <RequirePermission area="jobs" />,
                         children: [
-                          { index: true, element: <ScoutCampaigns /> },
-                          { path: 'new', element: <CampaignForm /> },
                           {
-                            path: ':campaignId',
-                            element: <CampaignDetail />,
+                            path: 'dashboard/allapplications',
+                            element: <AllApplications />,
                           },
                           {
-                            path: ':campaignId/edit',
-                            element: <CampaignForm />,
+                            path: 'postjob',
+                            element: <PostJobTab />,
                           },
                           {
-                            path: ':campaignId/upload',
-                            element: <UploadStep />,
+                            path: 'postjob/:jobId',
+                            element: <PostJobTab step="screening" />,
                           },
                           {
-                            path: ':campaignId/runs/:runId',
-                            element: <RunResults />,
+                            path: 'postjob/:jobId/details',
+                            element: <PostJobTab step="details" />,
+                          },
+                          {
+                            path: 'postjob/:jobId/review',
+                            element: <PostJobTab step="review" />,
+                          },
+                          {
+                            path: 'postjob/:jobId/live',
+                            element: <JobLive />,
+                          },
+                          {
+                            path: 'myJobPosts',
+                            element: <MyJobPosts />,
+                          },
+                          {
+                            path: 'scout',
+                            children: [
+                              { index: true, element: <ScoutCampaigns /> },
+                              { path: 'new', element: <CampaignForm /> },
+                              {
+                                path: ':campaignId',
+                                element: <CampaignDetail />,
+                              },
+                              {
+                                path: ':campaignId/edit',
+                                element: <CampaignForm />,
+                              },
+                              {
+                                path: ':campaignId/upload',
+                                element: <UploadStep />,
+                              },
+                              {
+                                path: ':campaignId/runs/:runId',
+                                element: <RunResults />,
+                              },
+                            ],
+                          },
+                          {
+                            path: 'talent-search',
+                            element: <TalentSearch />,
+                          },
+                          {
+                            path: 'singleJobPost/:jobId',
+                            element: <ApplicantsRedirect />,
+                          },
+                          {
+                            path: 'editJob/:jobId',
+                            element: <EditJobTab />,
+                          },
+                          {
+                            path: 'jobdetail/:jobId',
+                            element: <JobDetail />,
+                          },
+                          {
+                            path: 'shortlist',
+                            element: <Shortlist />,
+                          },
+                          {
+                            path: 'chat',
+                            element: <Chat />,
                           },
                         ],
                       },
                       {
-                        path: 'talent-search',
-                        element: <TalentSearch />,
+                        path: 'people/pay',
+                        element: <RequirePermission area="pay" />,
+                        children: [{ index: true, element: <PayList /> }],
                       },
                       {
-                        path: 'singleJobPost/:jobId',
-                        element: <ApplicantsRedirect />,
-                      },
-                      {
-                        path: 'editJob/:jobId',
-                        element: <EditJobTab />,
-                      },
-                      {
-                        path: 'jobdetail/:jobId',
-                        element: <JobDetail />,
-                      },
-                      {
-                        path: 'shortlist',
-                        element: <Shortlist />,
-                      },
-                      {
-                        path: 'chat',
-                        element: <Chat />,
+                        path: 'people/quarterly-review',
+                        element: (
+                          <RequirePermission
+                            area="performance"
+                            levels={['all', 'summary']}
+                          />
+                        ),
+                        children: [
+                          { index: true, element: <QuarterlyReview /> },
+                        ],
                       },
                       {
                         path: 'people',
@@ -596,8 +656,8 @@ export const routeConfig: RouteObject[] = [
                             element: <RequirePeopleAccess level="manage" />,
                             children: [
                               {
-                                path: 'employees/default-checklist',
-                                element: <DefaultChecklist />,
+                                path: 'onboarding/templates',
+                                element: <OnboardingTemplates />,
                               },
                               {
                                 path: 'employees/import',
@@ -610,6 +670,27 @@ export const routeConfig: RouteObject[] = [
                             element: <EmployeeDetail />,
                           },
                           {
+                            path: 'employees/:staffId/onboarding',
+                            element: <OnboardingPlanPage />,
+                          },
+                          {
+                            path: 'employees/:staffId/onboarding/reviews/:day',
+                            element: <OnboardingReviewPage />,
+                          },
+                          {
+                            element: <RequirePeopleAccess level="scoped" />,
+                            children: [
+                              {
+                                path: 'onboarding',
+                                element: <OnboardingList />,
+                              },
+                              {
+                                path: 'employees/:staffId/end',
+                                element: <EndEmploymentRecord />,
+                              },
+                            ],
+                          },
+                          {
                             path: 'employees/:staffId/documents/:documentId',
                             element: <DocumentPreviewPage />,
                           },
@@ -620,10 +701,95 @@ export const routeConfig: RouteObject[] = [
                                 path: 'company-profile',
                                 element: <CompanyProfile />,
                               },
-                              { path: 'org-chart', element: <OrgChart /> },
                               {
-                                path: 'quarterly-review',
-                                element: <QuarterlyReview />,
+                                path: 'company-profile/priorities',
+                                element: <CompanyPriorities />,
+                              },
+                              { path: 'org-chart', element: <OrgChart /> },
+                              { path: 'org-chart/levels', element: <Levels /> },
+                              {
+                                path: 'org-chart/import',
+                                element: <ImportOrganogram />,
+                              },
+                              {
+                                path: 'employees/:staffId/role-and-reporting-line',
+                                element: <RoleAndLines />,
+                              },
+                            ],
+                          },
+                          {
+                            element: (
+                              <RequirePeopleAccess
+                                level="manage"
+                                capability="goals"
+                              />
+                            ),
+                            children: [
+                              {
+                                path: 'goal-cycles',
+                                element: <GoalCycles />,
+                              },
+                              {
+                                path: 'goal-cycles/new',
+                                element: <CycleSetup />,
+                              },
+                              {
+                                path: 'goal-cycles/:cycleId/edit',
+                                element: <CycleSetup />,
+                              },
+                              {
+                                path: 'goal-cycles/:cycleId/tree',
+                                element: <GoalTree />,
+                              },
+                            ],
+                          },
+                          {
+                            element: (
+                              <RequirePeopleAccess
+                                level="manage"
+                                capability="reports"
+                              />
+                            ),
+                            children: [
+                              {
+                                path: 'weekly-reports/settings',
+                                element: <ReportSettings />,
+                              },
+                              {
+                                path: 'weekly-reports/questions',
+                                element: <ReportQuestions />,
+                              },
+                            ],
+                          },
+                          {
+                            element: (
+                              <RequirePeopleAccess
+                                level="manage"
+                                capability="reminders"
+                              />
+                            ),
+                            children: [
+                              {
+                                path: 'weekly-reports/channels',
+                                element: <ReminderChannels />,
+                              },
+                            ],
+                          },
+                          {
+                            element: (
+                              <RequirePeopleAccess
+                                level="scoped"
+                                capability="reports"
+                              />
+                            ),
+                            children: [
+                              {
+                                path: 'weekly-reports',
+                                element: <ReportStatus />,
+                              },
+                              {
+                                path: 'weekly-reports/:staffId',
+                                element: <ReportDetail />,
                               },
                             ],
                           },
@@ -648,6 +814,7 @@ export const routeConfig: RouteObject[] = [
                                 element: <HeadcountCost />,
                               },
                               { path: 'access-log', element: <AccessLog /> },
+                              { path: 'hr-admins', element: <HrAdmins /> },
                             ],
                           },
                         ],

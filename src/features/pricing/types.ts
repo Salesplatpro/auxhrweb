@@ -8,14 +8,7 @@ export interface PricingFeature {
   period?: 'concurrent' | 'monthly'
 }
 
-export type SubscriptionPlanKey = 'sme_basic' | 'pro' | 'advance' | 'enterprise'
-
-export type PricingPlanKey =
-  | 'free'
-  | 'paid'
-  | 'pay_per_use'
-  | SubscriptionPlanKey
-  | string
+export type PricingPlanKey = string
 
 export interface PricingPlan {
   key: PricingPlanKey

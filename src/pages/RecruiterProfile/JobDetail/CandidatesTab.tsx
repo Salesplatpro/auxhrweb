@@ -19,6 +19,9 @@ import {
   JobApplicationsQuery,
   retryMissingVerdicts,
 } from '@/features/applications/services/applicationService'
+import { PlanSwitchHint } from '@/features/billing/components/PlanSwitchHint'
+import { BULK_FLAG } from '@/features/billing/featureKeys'
+import { useEntitlements } from '@/features/billing/hooks/useEntitlements'
 import { useProfile } from '@/features/profile/hooks/useProfile'
 import { useDebouncedValue } from '@/hooks'
 import { getErrorMessage } from '@/utils/getErrorMessage'
@@ -109,6 +112,7 @@ export const CandidatesTab = ({
   jobTitle,
   onOpenCandidate,
 }: CandidatesTabProps) => {
+  const noBulkActions = useEntitlements().lacks(BULK_FLAG)
   const [view, setView] = useState<View>('list')
   const [search, setSearch] = useState('')
   const [moreFilters, setMoreFilters] = useState(DEFAULT_MORE_FILTERS)
@@ -328,13 +332,16 @@ export const CandidatesTab = ({
             variant="outline"
             size="sm"
             loading={isBulkUpdating}
+            disabled={noBulkActions}
             onClick={() => void handleBulkStatus('rejected')}>
             Reject
           </Button>
           <Button
             size="sm"
             loading={isBulkUpdating}
-            disabled={!selectedRows.some((row) => row.readyForReview)}
+            disabled={
+              noBulkActions || !selectedRows.some((row) => row.readyForReview)
+            }
             title={
               selectedRows.some((row) => row.readyForReview)
                 ? undefined
@@ -343,6 +350,9 @@ export const CandidatesTab = ({
             onClick={() => setShortlisting(true)}>
             Shortlist
           </Button>
+          <PlanSwitchHint flag={BULK_FLAG}>
+            Changing several candidates at once is not part of your plan.
+          </PlanSwitchHint>
           <Button
             variant="outline"
             size="sm"

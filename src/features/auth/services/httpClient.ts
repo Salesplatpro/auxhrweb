@@ -1,5 +1,6 @@
 import axios from 'axios'
 
+import { reportPlanLimit } from '@/features/billing/planLimit'
 import { baseUrl } from '@/utils/baseConfig'
 import { notify } from '@/utils/toastNotifications'
 
@@ -35,6 +36,7 @@ httpClient.interceptors.request.use((config) => {
 httpClient.interceptors.response.use(
   (response) => response,
   (error) => {
+    reportPlanLimit(error.response?.status, error.response?.data)
     const sentAuthHeader = error.config?.headers?.Authorization
     const currentToken = useAuthStore.getState().token
     const isCurrentSession =

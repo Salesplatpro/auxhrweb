@@ -4,21 +4,21 @@ import { useSearchParams } from 'react-router-dom'
 import { PageHero } from '@/components/layout/PageHero'
 import { PageShell } from '@/components/layout/PageShell'
 import { Spinner } from '@/components/ui/Spinner'
+import { useCheckout } from '@/features/billing/hooks/useCheckout'
+import { useEntitlements } from '@/features/billing/hooks/useEntitlements'
 import { PlanHistory } from '@/features/pricing/components/PlanHistory'
 import { PlanUsage } from '@/features/pricing/components/PlanUsage'
 import { PricingContent } from '@/features/pricing/components/PricingContent'
-import { usePaidCheckout } from '@/features/pricing/hooks/usePaidCheckout'
 import {
   BillingInterval,
   isSubscriptionPlanKey,
 } from '@/features/pricing/types'
-import { getActiveOrganizationBilling } from '@/features/pricing/utils/getActiveOrganizationBilling'
 import { useProfile } from '@/features/profile/hooks/useProfile'
 
 const RecruiterPlanPage: React.FC = () => {
   const { profile, isLoading } = useProfile()
   const [params] = useSearchParams()
-  const { startCheckout, checkingOutPlanKey } = usePaidCheckout()
+  const { startCheckout, checkingOutPlanKey } = useCheckout()
   const startedRef = useRef(false)
 
   const checkout = params.get('checkout')
@@ -26,7 +26,7 @@ const RecruiterPlanPage: React.FC = () => {
     params.get('interval') === 'annually' ? 'annually' : 'monthly'
   ) as BillingInterval
 
-  const billing = getActiveOrganizationBilling(profile)
+  const billing = useEntitlements()
   const currentPlan = billing.billingPlan
 
   useEffect(() => {

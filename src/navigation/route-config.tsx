@@ -20,6 +20,8 @@ import RequireActiveCompany from '@/components/routing/RequireActiveCompany'
 import RequireEmailVerified from '@/components/routing/RequireEmailVerified'
 import RequireOnboarded from '@/components/routing/RequireOnboarded'
 import RequirePeopleAccess from '@/components/routing/RequirePeopleAccess'
+import RequirePermission from '@/components/routing/RequirePermission'
+import RoleHome from '@/components/routing/RoleHome'
 import ApplicationTestPage from '@/features/application-tests/ApplicationTestPage'
 import ApplyWizardEntry from '@/features/apply-wizard/ApplyWizardEntry'
 import ApplyWizardLayout from '@/features/apply-wizard/ApplyWizardLayout'
@@ -84,6 +86,7 @@ import {
 import { ComingSoonPage } from '@/pages/RecruiterProfile/ComingSoon/ComingSoonPage'
 import { ActivityLog } from '@/pages/RecruiterProfile/Company/ActivityLog'
 import Company from '@/pages/RecruiterProfile/Company/Company'
+import { TeamRoles } from '@/pages/RecruiterProfile/Company/TeamRoles'
 import AllApplications from '@/pages/RecruiterProfile/Dashboard/AllApplications'
 import Dashboard from '@/pages/RecruiterProfile/Dashboard/Dashboard'
 import { EditJobTab } from '@/pages/RecruiterProfile/EditJob'
@@ -111,6 +114,7 @@ import { OnboardingPlanPage } from '@/pages/RecruiterProfile/People/Onboarding/O
 import { OnboardingReviewPage } from '@/pages/RecruiterProfile/People/Onboarding/OnboardingReviewPage'
 import { OnboardingTemplates } from '@/pages/RecruiterProfile/People/Onboarding/OnboardingTemplates'
 import { OrgChart } from '@/pages/RecruiterProfile/People/OrgChart'
+import { PayList } from '@/pages/RecruiterProfile/People/PayList'
 import { QuarterlyReview } from '@/pages/RecruiterProfile/People/QuarterlyReview'
 import { ReminderChannels } from '@/pages/RecruiterProfile/People/Reports/ReminderChannels'
 import { ReportDetail } from '@/pages/RecruiterProfile/People/Reports/ReportDetail'
@@ -482,7 +486,10 @@ export const routeConfig: RouteObject[] = [
                   },
                   {
                     path: 'dashboard',
-                    element: <Dashboard />,
+                    element: (
+                      <RequirePermission area="jobs" fallback={<RoleHome />} />
+                    ),
+                    children: [{ index: true, element: <Dashboard /> }],
                   },
                   {
                     path: 'guide',
@@ -523,6 +530,10 @@ export const routeConfig: RouteObject[] = [
                     element: <ActivityLog />,
                   },
                   {
+                    path: 'company/roles',
+                    element: <TeamRoles />,
+                  },
+                  {
                     path: 'company/new',
                     element: <Navigate to={ONBOARDING_PATHS.company} replace />,
                   },
@@ -536,79 +547,101 @@ export const routeConfig: RouteObject[] = [
                     element: <RequireActiveCompany />,
                     children: [
                       {
-                        path: 'dashboard/allapplications',
-                        element: <AllApplications />,
-                      },
-                      {
-                        path: 'postjob',
-                        element: <PostJobTab />,
-                      },
-                      {
-                        path: 'postjob/:jobId',
-                        element: <PostJobTab step="screening" />,
-                      },
-                      {
-                        path: 'postjob/:jobId/details',
-                        element: <PostJobTab step="details" />,
-                      },
-                      {
-                        path: 'postjob/:jobId/review',
-                        element: <PostJobTab step="review" />,
-                      },
-                      {
-                        path: 'postjob/:jobId/live',
-                        element: <JobLive />,
-                      },
-                      {
-                        path: 'myJobPosts',
-                        element: <MyJobPosts />,
-                      },
-                      {
-                        path: 'scout',
+                        element: <RequirePermission area="jobs" />,
                         children: [
-                          { index: true, element: <ScoutCampaigns /> },
-                          { path: 'new', element: <CampaignForm /> },
                           {
-                            path: ':campaignId',
-                            element: <CampaignDetail />,
+                            path: 'dashboard/allapplications',
+                            element: <AllApplications />,
                           },
                           {
-                            path: ':campaignId/edit',
-                            element: <CampaignForm />,
+                            path: 'postjob',
+                            element: <PostJobTab />,
                           },
                           {
-                            path: ':campaignId/upload',
-                            element: <UploadStep />,
+                            path: 'postjob/:jobId',
+                            element: <PostJobTab step="screening" />,
                           },
                           {
-                            path: ':campaignId/runs/:runId',
-                            element: <RunResults />,
+                            path: 'postjob/:jobId/details',
+                            element: <PostJobTab step="details" />,
+                          },
+                          {
+                            path: 'postjob/:jobId/review',
+                            element: <PostJobTab step="review" />,
+                          },
+                          {
+                            path: 'postjob/:jobId/live',
+                            element: <JobLive />,
+                          },
+                          {
+                            path: 'myJobPosts',
+                            element: <MyJobPosts />,
+                          },
+                          {
+                            path: 'scout',
+                            children: [
+                              { index: true, element: <ScoutCampaigns /> },
+                              { path: 'new', element: <CampaignForm /> },
+                              {
+                                path: ':campaignId',
+                                element: <CampaignDetail />,
+                              },
+                              {
+                                path: ':campaignId/edit',
+                                element: <CampaignForm />,
+                              },
+                              {
+                                path: ':campaignId/upload',
+                                element: <UploadStep />,
+                              },
+                              {
+                                path: ':campaignId/runs/:runId',
+                                element: <RunResults />,
+                              },
+                            ],
+                          },
+                          {
+                            path: 'talent-search',
+                            element: <TalentSearch />,
+                          },
+                          {
+                            path: 'singleJobPost/:jobId',
+                            element: <ApplicantsRedirect />,
+                          },
+                          {
+                            path: 'editJob/:jobId',
+                            element: <EditJobTab />,
+                          },
+                          {
+                            path: 'jobdetail/:jobId',
+                            element: <JobDetail />,
+                          },
+                          {
+                            path: 'shortlist',
+                            element: <Shortlist />,
+                          },
+                          {
+                            path: 'chat',
+                            element: <Chat />,
                           },
                         ],
                       },
                       {
-                        path: 'talent-search',
-                        element: <TalentSearch />,
+                        path: 'people/pay',
+                        element: <RequirePermission area="pay" />,
+                        children: [{ index: true, element: <PayList /> }],
                       },
                       {
-                        path: 'singleJobPost/:jobId',
-                        element: <ApplicantsRedirect />,
-                      },
-                      {
-                        path: 'editJob/:jobId',
-                        element: <EditJobTab />,
-                      },
-                      {
-                        path: 'jobdetail/:jobId',
-                        element: <JobDetail />,
-                      },
-                      {
-                        path: 'shortlist',
-                        element: <Shortlist />,
-                      },
-                      {
-                        path: 'chat',
-                        element: <Chat />,
+                        path: 'people/quarterly-review',
+                        element: (
+                          <RequirePermission
+                            area="performance"
+                            levels={['all', 'summary']}
+                          />
+                        ),
+                        children: [
+                          { index: true, element: <QuarterlyReview /> },
+                        ],
                       },
                       {
                         path: 'people',
@@ -681,10 +714,6 @@ export const routeConfig: RouteObject[] = [
                               {
                                 path: 'employees/:staffId/role-and-reporting-line',
                                 element: <RoleAndLines />,
-                              },
-                              {
-                                path: 'quarterly-review',
-                                element: <QuarterlyReview />,
                               },
                             ],
                           },

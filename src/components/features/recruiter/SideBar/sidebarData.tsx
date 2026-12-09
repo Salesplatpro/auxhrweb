@@ -1,6 +1,7 @@
 import React from 'react'
 import {
   HiOutlineAdjustmentsHorizontal,
+  HiOutlineBanknotes,
   HiOutlineBell,
   HiOutlineBookOpen,
   HiOutlineBriefcase,
@@ -163,6 +164,25 @@ export const peopleItems: RecruiterNavItem[] = [
   },
 ]
 
+/** GAP-10: what a finance viewer or an executive opens instead of the full People section. */
+const payListItem: RecruiterNavItem = {
+  name: 'Pay',
+  icon: <HiOutlineBanknotes size={ICON_SIZE} />,
+  link: peoplePaths.payList,
+}
+
+const summaryItem: RecruiterNavItem = {
+  name: 'Quarterly review',
+  icon: <HiOutlineChartBar size={ICON_SIZE} />,
+  link: peoplePaths.quarterlyReview,
+}
+
+export interface RoleNavAccess {
+  hiring: boolean
+  payList: boolean
+  summary: boolean
+}
+
 /** PMS-53: a department HR admin only has the pages they can use inside their departments. */
 const DEPARTMENT_ADMIN_LINKS = new Set([
   peoplePaths.employees,
@@ -219,22 +239,33 @@ export const recruiterNavSections = (
   counts: Partial<Record<RecruiterNavCountKey, number>>,
   showPeople: boolean,
   isDepartmentAdmin = false,
-): SideBarSection[] => [
-  { label: 'Hiring', items: withCounts(hiringItems, counts) },
-  ...(showPeople
-    ? [
-        {
-          label: 'People',
-          items: withCounts(
-            isDepartmentAdmin
-              ? peopleItems.filter((item) =>
-                  DEPARTMENT_ADMIN_LINKS.has(item.link ?? ''),
-                )
-              : peopleItems,
-            counts,
-          ),
-        },
-      ]
-    : []),
-  { label: 'Workspace', items: withCounts(workspaceItems, counts) },
-]
+  access: RoleNavAccess = { hiring: true, payList: false, summary: false },
+): SideBarSection[] => {
+  const roleItems = [
+    ...(access.payList ? [payListItem] : []),
+    ...(access.summary ? [summaryItem] : []),
+  ]
+  return [
+    ...(access.hiring
+      ? [{ label: 'Hiring', items: withCounts(hiringItems, counts) }]
+      : []),
+    ...(showPeople
+      ? [
+          {
+            label: 'People',
+            items: withCounts(
+              isDepartmentAdmin
+                ? peopleItems.filter((item) =>
+                    DEPARTMENT_ADMIN_LINKS.has(item.link ?? ''),
+                  )
+                : peopleItems,
+              counts,
+            ),
+          },
+        ]
+      : roleItems.length > 0
+      ? [{ label: 'People', items: withCounts(roleItems, counts) }]
+      : []),
+    { label: 'Workspace', items: withCounts(workspaceItems, counts) },
+  ]
+}

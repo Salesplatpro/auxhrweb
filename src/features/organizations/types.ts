@@ -178,6 +178,8 @@ export interface OrganizationMember {
   role: string
   canManagePeople: boolean
   title: string | null
+  accessRole?: string
+  roleName?: string
   createdAt: string
   user: {
     id: string
@@ -195,6 +197,48 @@ export interface MembersApiResponse {
 
 export interface SendOrganizationInvitePayload {
   email: string
+  role?: string | null
+}
+
+export type AccessArea =
+  | 'jobs'
+  | 'candidates'
+  | 'peopleData'
+  | 'pay'
+  | 'performance'
+  | 'billing'
+
+export type AccessLevel =
+  | 'all'
+  | 'own'
+  | 'department'
+  | 'team'
+  | 'read'
+  | 'summary'
+  | 'none'
+
+export type RolePermissions = Record<AccessArea, AccessLevel>
+
+export interface MemberPermissions {
+  organizationId: string
+  userId: string
+  isOwner: boolean
+  role: { key: string; name: string; custom: boolean }
+  permissions: RolePermissions
+}
+
+export interface OrgRoleView {
+  key: string
+  name: string
+  description: string | null
+  custom: boolean
+  permissions: RolePermissions
+  people: number
+}
+
+export interface OrgRolesResponse {
+  roles: OrgRoleView[]
+  levels: Record<AccessArea, AccessLevel[]>
 }
 
 export interface InvitesApiResponse {

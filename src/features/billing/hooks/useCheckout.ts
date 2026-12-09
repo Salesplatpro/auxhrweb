@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import { useAuthStore } from '@/features/auth/store/useAuthStore'
+import { usePermissions } from '@/features/organizations/hooks/usePermissions'
 import { initiatePaidCheckout } from '@/features/pricing/services/checkoutService'
 import {
   BillingInterval,
@@ -14,6 +15,9 @@ import { getErrorMessage } from '@/utils/getErrorMessage'
 import { notify } from '@/utils/toastNotifications'
 
 const MY_JOB_POSTS_PATH = '/recruiterDashboard/myJobPosts'
+
+export const NO_BILLING_ACCESS =
+  'Only people with billing access can change the plan. Ask your company owner.'
 
 const loginPathForCheckout = (planKey: string, interval: BillingInterval) =>
   `/login?next=${encodeURIComponent(
@@ -38,11 +42,17 @@ export const useCheckout = () => {
   const isLoggedIn = useAuthStore((state) => state.isLoggedIn)
   const userRole = useAuthStore((state) => state.user?.userRole)
   const isRecruiter = isLoggedIn && userRole === 'recruiter'
+  const { can } = usePermissions()
+  const canBuy = can('billing')
 
   const startCheckout = useCallback(
     async (planKey: string, interval: BillingInterval) => {
       if (!isRecruiter) {
         navigate(loginPathForCheckout(planKey, interval))
+        return
+      }
+      if (!canBuy) {
+        notify('error', NO_BILLING_ACCESS)
         return
       }
       setCheckingOutPlanKey(planKey)
@@ -57,7 +67,7 @@ export const useCheckout = () => {
         setCheckingOutPlanKey(null)
       }
     },
-    [isRecruiter, navigate],
+    [isRecruiter, canBuy, navigate],
   )
 
   const selectPlan = async (
@@ -90,5 +100,5 @@ export const useCheckout = () => {
     await startCheckout(plan.key, checkoutInterval)
   }
 
-  return { startCheckout, selectPlan, checkingOutPlanKey }
+  return { startCheckout, selectPlan, checkingOutPlanKey, canBuy }
 }

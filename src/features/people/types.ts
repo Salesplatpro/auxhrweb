@@ -837,4 +837,5 @@ export interface QuarterlyReviewData {
   teamProgress: number | null
   people: QuarterlyReviewPerson[]
   truncated: boolean
+  summaryOnly?: boolean
 }

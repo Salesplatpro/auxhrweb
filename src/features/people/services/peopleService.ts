@@ -47,6 +47,7 @@ import {
   MyWorkRecord,
   PayData,
   PayPackagePayload,
+  PayPeriod,
   PeopleAccess,
   QuarterGoal,
   QuarterGoalPayload,
@@ -332,6 +333,25 @@ export const updateCommissionPlan = (
 
 export const deleteCommissionPlan = (organizationId: string, planId: string) =>
   httpClient.delete(`${staffBase(organizationId)}/commission-plans/${planId}`)
+
+export interface CompanyPayRow {
+  staffId: string
+  fullName: string
+  jobTitle: string
+  department: string | null
+  currency: string | null
+  period: PayPeriod | null
+  baseSalary: number | null
+  startsOn: string | null
+}
+
+export const payListKey = (organizationId: string) =>
+  `${staffBase(organizationId)}/pay`
+
+export const fetchPayList = (organizationId: string) =>
+  unwrap<{ rows: CompanyPayRow[] }>(
+    httpClient.get(payListKey(organizationId)),
+  ).then((data) => data.rows)
 
 export const fetchHeadcountCost = (
   organizationId: string,

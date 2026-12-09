@@ -1,8 +1,8 @@
-import React, { useMemo, useRef, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { AiOutlinePlus } from 'react-icons/ai'
 import { BsBuilding } from 'react-icons/bs'
 import { FiEdit2, FiTrash2 } from 'react-icons/fi'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 
 import { ConfirmDialog } from '@/components/feedback/ConfirmDialog'
 import { PageHero } from '@/components/layout/PageHero'
@@ -103,6 +103,11 @@ const Company = () => {
   const inviteRef = useRef<HTMLDivElement>(null)
   const scrollToInvite = () =>
     inviteRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  const { hash } = useLocation()
+  const canInvite = isCompanyCreator && !!teamOrg
+  useEffect(() => {
+    if (hash === '#invite' && canInvite) scrollToInvite()
+  }, [hash, canInvite])
 
   const companyActions = (
     <div className={styles.companyActions}>
@@ -172,6 +177,17 @@ const Company = () => {
               organization={activeOrg}
               canEdit={activeOrg.ownerId === profile?.id}
             />
+            {activeOrg.ownerId === profile?.id && (
+              <PagePanel
+                title="Team roles"
+                hint="Decide who can see and change what."
+                actionTo="/recruiterDashboard/company/roles"
+                actionLabel="Open">
+                <p className={styles.muted}>
+                  Each person has one role. Only you can change roles.
+                </p>
+              </PagePanel>
+            )}
             {activeOrg.ownerId === profile?.id && (
               <PagePanel
                 title="Activity log"

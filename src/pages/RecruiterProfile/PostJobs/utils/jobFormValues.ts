@@ -25,6 +25,7 @@ export interface JobApiRecord {
   employmentType?: string | null
   closesAt?: string | null
   shareOptions?: boolean | null
+  hiringManagerUserId?: string | null
 }
 
 export const EMPTY_JOB_FORM: PostJobFormValues = {
@@ -74,17 +75,28 @@ export const jobToFormValues = (job: JobApiRecord): PostJobFormValues => {
     employmentType: job.employmentType || 'full_time',
     closesAt: job.closesAt?.slice(0, 10) || '',
     shareOptions: !!job.shareOptions,
+    hiringManagerUserId: job.hiringManagerUserId ?? '',
   }
 }
 
 export const jobFormToPayload = (values: PostJobFormValues) => {
-  const { location, maxSalary, workMode, department, closesAt, ...rest } =
-    values
+  const {
+    location,
+    maxSalary,
+    workMode,
+    department,
+    closesAt,
+    hiringManagerUserId,
+    ...rest
+  } = values
   return {
     ...rest,
     workMode,
     department: department.trim() || null,
     closesAt: closesAt || null,
+    ...(hiringManagerUserId !== undefined
+      ? { hiringManagerUserId: hiringManagerUserId || null }
+      : {}),
     ...(maxSalary ? { maxSalary } : {}),
     ...locationFieldsFromWorkMode(location, workMode),
   }

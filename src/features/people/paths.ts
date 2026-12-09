@@ -21,6 +21,7 @@ export const peoplePaths = {
   commissionPlan: (planId: string) =>
     `/recruiterDashboard/people/commission-plans/${planId}`,
   headcountCost: '/recruiterDashboard/people/headcount-cost',
+  payList: '/recruiterDashboard/people/pay',
   companyProfile: '/recruiterDashboard/people/company-profile',
   companyPriorities: '/recruiterDashboard/people/company-profile/priorities',
   orgChart: '/recruiterDashboard/people/org-chart',

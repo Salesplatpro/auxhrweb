@@ -1,10 +1,14 @@
 import React, { useEffect, useRef } from 'react'
 import { useSearchParams } from 'react-router-dom'
 
+import { Alert } from '@/components/feedback/Alert'
 import { PageHero } from '@/components/layout/PageHero'
 import { PageShell } from '@/components/layout/PageShell'
 import { Spinner } from '@/components/ui/Spinner'
-import { useCheckout } from '@/features/billing/hooks/useCheckout'
+import {
+  NO_BILLING_ACCESS,
+  useCheckout,
+} from '@/features/billing/hooks/useCheckout'
 import { useEntitlements } from '@/features/billing/hooks/useEntitlements'
 import { PlanHistory } from '@/features/pricing/components/PlanHistory'
 import { PlanUsage } from '@/features/pricing/components/PlanUsage'
@@ -18,7 +22,7 @@ import { useProfile } from '@/features/profile/hooks/useProfile'
 const RecruiterPlanPage: React.FC = () => {
   const { profile, isLoading } = useProfile()
   const [params] = useSearchParams()
-  const { startCheckout, checkingOutPlanKey } = useCheckout()
+  const { startCheckout, checkingOutPlanKey, canBuy } = useCheckout()
   const startedRef = useRef(false)
 
   const checkout = params.get('checkout')
@@ -53,6 +57,7 @@ const RecruiterPlanPage: React.FC = () => {
         billingPeriodEnd={billing.billingPeriodEnd}
       />
       <PlanHistory />
+      {!canBuy && <Alert variant="info">{NO_BILLING_ACCESS}</Alert>}
       <PricingContent variant="dashboard" currentPlan={currentPlan} />
     </PageShell>
   )

@@ -9,7 +9,6 @@ import {
   AccessLogQuery,
   Benefit,
   BenefitPayload,
-  ChecklistItem,
   ChecklistTask,
   CommissionPlan,
   CommissionPlanPayload,
@@ -175,16 +174,24 @@ export const updateStaff = (
     httpClient.patch(`${staffBase(organizationId)}/${staffId}`, payload),
   ).then((data) => data.staff)
 
+/** N7: the outcomes not met and HR's own words, recorded when a hire ends inside the window. */
+export interface EndRecord {
+  unmetOutcomeIds: string[]
+  note: string | null
+}
+
 export const endStaff = (
   organizationId: string,
   staffId: string,
   endDate: string,
   reason: EndReason | null,
+  record?: EndRecord,
 ) =>
   unwrap<{ staff: StaffMember }>(
     httpClient.post(`${staffBase(organizationId)}/${staffId}/end`, {
       endDate,
       reason,
+      ...record,
     }),
   ).then((data) => data.staff)
 
@@ -475,21 +482,6 @@ export const signDocumentWithLink = (token: string, fullName: string) =>
       agree: true,
     }),
   ).then((data) => data.signed)
-
-export const fetchChecklistDefaults = (organizationId: string) =>
-  unwrap<{ items: ChecklistItem[] }>(
-    httpClient.get(`${staffBase(organizationId)}/checklist-defaults`),
-  ).then((data) => data.items)
-
-export const saveChecklistDefaults = (
-  organizationId: string,
-  items: ChecklistItem[],
-) =>
-  unwrap<{ items: ChecklistItem[] }>(
-    httpClient.put(`${staffBase(organizationId)}/checklist-defaults`, {
-      items,
-    }),
-  ).then((data) => data.items)
 
 export const fetchChecklist = (organizationId: string, staffId: string) =>
   unwrap<{ tasks: ChecklistTask[] }>(

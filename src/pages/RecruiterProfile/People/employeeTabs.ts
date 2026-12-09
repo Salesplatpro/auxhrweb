@@ -3,9 +3,9 @@ import type { ComponentType } from 'react'
 import type { StaffMember } from '@/features/people/types'
 
 import { ActivityTab } from './ActivityTab'
-import { ChecklistTab } from './ChecklistTab'
 import { DetailsTab } from './DetailsTab'
 import { DocumentsTab } from './DocumentsTab'
+import { OnboardingTab } from './Onboarding/OnboardingTab'
 import { PayTab } from './PayTab'
 import { PerformanceTab } from './PerformanceTab'
 
@@ -33,7 +33,7 @@ const EMPLOYEE_TABS: EmployeeTab[] = [
     access: 'owner',
     Component: DocumentsTab,
   },
-  { key: 'checklist', label: 'Checklist', Component: ChecklistTab },
+  { key: 'onboarding', label: 'Onboarding', Component: OnboardingTab },
   { key: 'performance', label: 'Performance', Component: PerformanceTab },
   { key: 'activity', label: 'Activity', Component: ActivityTab },
 ]

@@ -7,12 +7,17 @@ import { Button, EmptyState } from '@/components/ui'
 import { SegmentedControl } from '@/components/ui/SegmentedControl/SegmentedControl'
 import { Spinner } from '@/components/ui/Spinner'
 import { useFeedbackForm } from '@/features/people/hooks/useReviews'
+import { LineResult } from '@/features/people/onboardingTypes'
 import { FeedbackForm, FeedbackInput } from '@/features/people/reviewTypes'
 import {
   saveFeedbackDraft,
   sendFeedback,
 } from '@/features/people/services/reviewService'
 import { FeedbackScores } from '@/features/people/types'
+import {
+  RESULT,
+  RESULT_OPTIONS,
+} from '@/features/people/utils/onboardingLabels'
 import { formatTimeAgo } from '@/utils/calculateDaysFromCreation'
 import { getErrorMessage } from '@/utils/getErrorMessage'
 import { notify } from '@/utils/toastNotifications'
@@ -32,12 +37,25 @@ const monthLabel = (month: string, style: 'long' | 'short' = 'long') =>
     timeZone: 'UTC',
   })
 
-const emptyInput = (form: FeedbackForm): FeedbackInput =>
-  form.draft?.content ?? {
+const emptyInput = (form: FeedbackForm): FeedbackInput => {
+  const input = form.draft?.content ?? {
     scores: { quality: null, teamwork: null, ownership: null },
     wentWell: '',
     toImprove: '',
   }
+  const outcomes = form.outcomes ?? []
+  if (outcomes.length === 0) return input
+  return {
+    ...input,
+    outcomeResults: outcomes.map((outcome) => ({
+      outcomeId: outcome.outcomeId,
+      result:
+        input.outcomeResults?.find(
+          (item) => item.outcomeId === outcome.outcomeId,
+        )?.result ?? null,
+    })),
+  }
+}
 
 const Trend: React.FC<{ trend: FeedbackForm['trend'] }> = ({ trend }) => {
   if (trend.length === 0) {
@@ -149,6 +167,40 @@ const Editor: React.FC<{
             onChange={([value]) => setScore(question.key, value)}
           />
         ))}
+        {(form.outcomes ?? []).length > 0 && (
+          <div className={styles.stack}>
+            <strong>Outcomes for this period</strong>
+            {form.outcomes!.map((outcome) => {
+              const result = input.outcomeResults?.find(
+                (item) => item.outcomeId === outcome.outcomeId,
+              )?.result
+              return (
+                <div key={outcome.outcomeId} className={styles.stack}>
+                  <span className={styles.muted}>{outcome.title}</span>
+                  <SegmentedControl
+                    label={outcome.title}
+                    options={RESULT_OPTIONS}
+                    value={result ? [result] : []}
+                    onChange={([value]) =>
+                      setInput({
+                        ...input,
+                        outcomeResults: (input.outcomeResults ?? []).map(
+                          (item) =>
+                            item.outcomeId === outcome.outcomeId
+                              ? {
+                                  ...item,
+                                  result: (value as LineResult) ?? null,
+                                }
+                              : item,
+                        ),
+                      })
+                    }
+                  />
+                </div>
+              )
+            })}
+          </div>
+        )}
         <TextArea
           title="What went well"
           name="wentWell"
@@ -217,6 +269,12 @@ const SentFeedback: React.FC<{ form: FeedbackForm }> = ({ form }) => {
             <dd>{entry.rating} out of 5</dd>
           </div>
         )}
+        {entry.outcomeResults?.map((item) => (
+          <div key={item.outcomeId}>
+            <dt>{item.title}</dt>
+            <dd>{RESULT[item.result].label}</dd>
+          </div>
+        ))}
         {entry.wentWell || entry.toImprove ? (
           <>
             {entry.wentWell && (

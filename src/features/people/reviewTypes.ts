@@ -1,3 +1,4 @@
+import type { LineResult, PeriodOutcome } from './onboardingTypes'
 import { FeedbackScores, MonthlyFeedback } from './types'
 
 export interface Draft<T> {
@@ -10,6 +11,8 @@ export interface FeedbackInput {
   scores: Partial<Record<keyof FeedbackScores, number | null>>
   wentWell: string
   toImprove: string
+  /** E4: optional results for the onboarding outcomes due this period. */
+  outcomeResults?: Array<{ outcomeId: string; result: LineResult | null }>
 }
 
 export interface FeedbackForm {
@@ -19,6 +22,8 @@ export interface FeedbackForm {
   entry: MonthlyFeedback | null
   draft: Draft<FeedbackInput> | null
   trend: Array<{ month: string; average: number }>
+  /** E4: confirmed onboarding outcomes due next, which this feedback may rate. */
+  outcomes?: PeriodOutcome[]
 }
 
 export interface ReviewedGoal {

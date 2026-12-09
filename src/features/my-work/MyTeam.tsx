@@ -6,8 +6,11 @@ import { PagePanel } from '@/components/layout/PagePanel'
 import { Button, EmptyState } from '@/components/ui'
 import { Avatar } from '@/components/ui/Avatar'
 import { StatusBadge } from '@/components/ui/Badge/StatusBadge'
+import { FilterChip } from '@/components/ui/FilterChip/FilterChip'
 import { Pill } from '@/components/ui/Pill'
 import { Spinner } from '@/components/ui/Spinner'
+import { CheckinReview } from '@/features/people/components/onboarding/CheckinReview'
+import { PlanBuilder } from '@/features/people/components/onboarding/PlanBuilder'
 import { PerformanceCards } from '@/features/people/components/performance/PerformanceCards'
 import { MonthlyFeedbackForm } from '@/features/people/components/reviews/MonthlyFeedbackForm'
 import { QuarterlyReviewForm } from '@/features/people/components/reviews/QuarterlyReviewForm'
@@ -16,12 +19,17 @@ import {
   usePerformance,
   useTeamMemberDetails,
 } from '@/features/people/hooks/usePerformance'
+import { teamOnboardingBase } from '@/features/people/services/onboardingService'
 import { teamPerformanceBase } from '@/features/people/services/peopleService'
 import { MyTeamData, TeamMember } from '@/features/people/types'
 import { formatDateOnly } from '@/features/people/utils/formatDate'
 
 import { GoalApprovals } from './goals/GoalApprovals'
 import styles from './MyWork.module.scss'
+import {
+  OnboardingChip,
+  TeamOnboardingPanel,
+} from './onboarding/TeamOnboarding'
 import { NoTeamAccess, WorkloadTrend } from './report/MemberWorkload'
 import { ReceivedTeamReports } from './report/ReceivedTeamReports'
 import { TeamRollup } from './report/TeamRollup'
@@ -85,6 +93,9 @@ const MemberList: React.FC<{
           <span>
             <strong>{member.fullName}</strong>
             <span className={styles.muted}>{member.jobTitle}</span>
+            {member.onboarding && (
+              <OnboardingChip onboarding={member.onboarding} />
+            )}
           </span>
         </span>
         <span className={styles.teamStatus}>
@@ -160,10 +171,44 @@ const MemberView: React.FC<{
 }> = ({ managerStaffId, member, weekStart, onBack }) => {
   const base = teamPerformanceBase(managerStaffId, member.staffId)
   const { performance, isNotFound } = usePerformance(base)
-  const [panel, setPanel] = useState<'overview' | 'review' | 'feedback'>(
-    'overview',
-  )
+  const [panel, setPanel] = useState<
+    'overview' | 'review' | 'feedback' | 'plan' | 'checkin'
+  >('overview')
+  const [checkinDay, setCheckinDay] = useState(0)
+  const onboardingBase = teamOnboardingBase(managerStaffId, member.staffId)
   if (isNotFound) return <NoTeamAccess onBack={onBack} />
+  const backButton = (
+    <div>
+      <Button variant="outline" onClick={() => setPanel('overview')}>
+        Back to {member.fullName}
+      </Button>
+    </div>
+  )
+  if (panel === 'plan') {
+    return (
+      <div className={styles.stack}>
+        <PlanBuilder
+          base={onboardingBase}
+          onDone={() => setPanel('overview')}
+        />
+        {backButton}
+      </div>
+    )
+  }
+  if (panel === 'checkin') {
+    return (
+      <div className={styles.stack}>
+        <CheckinReview
+          key={checkinDay}
+          base={onboardingBase}
+          day={checkinDay}
+          onDayChange={setCheckinDay}
+          onDone={() => setPanel('overview')}
+        />
+        {backButton}
+      </div>
+    )
+  }
   if (panel === 'review') {
     return (
       <QuarterlyReviewForm
@@ -213,6 +258,16 @@ const MemberView: React.FC<{
           </Button>
         </div>
       </PagePanel>
+      {member.onboarding && (
+        <TeamOnboardingPanel
+          base={onboardingBase}
+          onEditPlan={() => setPanel('plan')}
+          onOpenReview={(day) => {
+            setCheckinDay(day)
+            setPanel('checkin')
+          }}
+        />
+      )}
       {inDepartment(member) && (
         <MemberDetails
           managerStaffId={managerStaffId}
@@ -240,6 +295,7 @@ export const MyTeam: React.FC<{ managerStaffId: string }> = ({
 }) => {
   const { team, isLoading, hasError } = useMyTeam(managerStaffId)
   const [open, setOpen] = useState<TeamMember | null>(null)
+  const [onlyOnboarding, setOnlyOnboarding] = useState(false)
 
   if (isLoading) return <Spinner />
   if (hasError || !team) {
@@ -264,6 +320,9 @@ export const MyTeam: React.FC<{ managerStaffId: string }> = ({
     )
   }
 
+  const onboardingCount = team.members.filter((m) => m.onboarding).length
+  const shown = (members: TeamMember[]) =>
+    onlyOnboarding ? members.filter((member) => member.onboarding) : members
   const reports = team.members.filter(isReport)
   const why = whyLine(team, reports.length)
 
@@ -285,6 +344,20 @@ export const MyTeam: React.FC<{ managerStaffId: string }> = ({
       )}
       <ReceivedTeamReports managerStaffId={managerStaffId} />
       <GoalApprovals managerStaffId={managerStaffId} />
+      {onboardingCount > 0 && (
+        <div className={styles.memberActions}>
+          <FilterChip
+            active={!onlyOnboarding}
+            onClick={() => setOnlyOnboarding(false)}>
+            All
+          </FilterChip>
+          <FilterChip
+            active={onlyOnboarding}
+            onClick={() => setOnlyOnboarding(true)}>
+            In onboarding {onboardingCount}
+          </FilterChip>
+        </div>
+      )}
       {(reports.length > 0 || team.departments.length === 0) && (
         <PagePanel
           title="Your direct reports"
@@ -294,7 +367,7 @@ export const MyTeam: React.FC<{ managerStaffId: string }> = ({
           {reports.length === 0 ? (
             <p className={styles.muted}>Nobody reports to you right now.</p>
           ) : (
-            <MemberList members={reports} onOpen={setOpen} />
+            <MemberList members={shown(reports)} onOpen={setOpen} />
           )}
         </PagePanel>
       )}
@@ -313,7 +386,7 @@ export const MyTeam: React.FC<{ managerStaffId: string }> = ({
                 No one is in {department.name} yet.
               </p>
             ) : (
-              <MemberList members={members} onOpen={setOpen} />
+              <MemberList members={shown(members)} onOpen={setOpen} />
             )}
           </PagePanel>
         )

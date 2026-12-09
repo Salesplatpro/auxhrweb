@@ -268,8 +268,8 @@ export const Employees = () => {
               <HeroGhost onClick={() => void exportStaffCsv()}>
                 Export
               </HeroGhost>
-              <HeroGhost onClick={() => navigate(peoplePaths.defaultChecklist)}>
-                Default checklist
+              <HeroGhost onClick={() => navigate(peoplePaths.onboarding)}>
+                Onboarding
               </HeroGhost>
             </>
           )

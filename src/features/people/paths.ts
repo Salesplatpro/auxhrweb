@@ -3,9 +3,16 @@ export const peoplePaths = {
   employee: (staffId: string) =>
     `/recruiterDashboard/people/employees/${staffId}`,
   importStaff: '/recruiterDashboard/people/employees/import',
-  defaultChecklist: '/recruiterDashboard/people/employees/default-checklist',
   employeeDocument: (staffId: string, documentId: string) =>
     `/recruiterDashboard/people/employees/${staffId}/documents/${documentId}`,
+  onboardingPlan: (staffId: string) =>
+    `/recruiterDashboard/people/employees/${staffId}/onboarding`,
+  onboardingReview: (staffId: string, day: number) =>
+    `/recruiterDashboard/people/employees/${staffId}/onboarding/reviews/${day}`,
+  endEmployment: (staffId: string) =>
+    `/recruiterDashboard/people/employees/${staffId}/end`,
+  onboarding: '/recruiterDashboard/people/onboarding',
+  onboardingTemplates: '/recruiterDashboard/people/onboarding/templates',
   accessLog: '/recruiterDashboard/people/access-log',
   hrAdmins: '/recruiterDashboard/people/hr-admins',
   benefits: '/recruiterDashboard/people/benefits',
@@ -37,6 +44,10 @@ export const peoplePaths = {
 }
 
 export const myWorkPath = '/talentDashboard/my-work'
+
+export const myPlanPath = `${myWorkPath}/first-90-days`
+
+export const myPlanChangesPath = `${myPlanPath}/changes`
 
 export const myWorkDocumentPath = (documentId: string) =>
   `${myWorkPath}/documents/${documentId}`

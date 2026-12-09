@@ -42,6 +42,8 @@ import AccountEmailVerification from '@/features/email-verification/pages/Accoun
 import JoinStaffPage from '@/features/join-staff/JoinStaffPage'
 import { MyWork } from '@/features/my-work/MyWork'
 import { MyWorkDocument } from '@/features/my-work/MyWorkDocument'
+import { MyFirst90Days } from '@/features/my-work/onboarding/MyFirst90Days'
+import { WhatChanged } from '@/features/my-work/onboarding/WhatChanged'
 import CompanyDonePage from '@/features/onboarding/company/CompanyDonePage'
 import CompanySetupPage from '@/features/onboarding/company/CompanySetupPage'
 import { ONBOARDING_PATHS } from '@/features/onboarding/paths'
@@ -94,7 +96,6 @@ import { CommissionPlanEditor } from '@/pages/RecruiterProfile/People/Commission
 import { CommissionPlans } from '@/pages/RecruiterProfile/People/CommissionPlans'
 import { CompanyPriorities } from '@/pages/RecruiterProfile/People/CompanyPriorities'
 import { CompanyProfile } from '@/pages/RecruiterProfile/People/CompanyProfile'
-import { DefaultChecklist } from '@/pages/RecruiterProfile/People/DefaultChecklist'
 import { DocumentPreviewPage } from '@/pages/RecruiterProfile/People/DocumentPreviewPage'
 import { EmployeeDetail } from '@/pages/RecruiterProfile/People/EmployeeDetail'
 import { Employees } from '@/pages/RecruiterProfile/People/Employees'
@@ -104,6 +105,11 @@ import { GoalTree } from '@/pages/RecruiterProfile/People/Goals/GoalTree'
 import { HeadcountCost } from '@/pages/RecruiterProfile/People/HeadcountCost'
 import { HrAdmins } from '@/pages/RecruiterProfile/People/HrAdmins'
 import { ImportStaff } from '@/pages/RecruiterProfile/People/ImportStaff'
+import { EndEmploymentRecord } from '@/pages/RecruiterProfile/People/Onboarding/EndEmploymentRecord'
+import { OnboardingList } from '@/pages/RecruiterProfile/People/Onboarding/OnboardingList'
+import { OnboardingPlanPage } from '@/pages/RecruiterProfile/People/Onboarding/OnboardingPlanPage'
+import { OnboardingReviewPage } from '@/pages/RecruiterProfile/People/Onboarding/OnboardingReviewPage'
+import { OnboardingTemplates } from '@/pages/RecruiterProfile/People/Onboarding/OnboardingTemplates'
 import { OrgChart } from '@/pages/RecruiterProfile/People/OrgChart'
 import { QuarterlyReview } from '@/pages/RecruiterProfile/People/QuarterlyReview'
 import { ReminderChannels } from '@/pages/RecruiterProfile/People/Reports/ReminderChannels'
@@ -358,6 +364,14 @@ export const routeConfig: RouteObject[] = [
                     element: <MyWork />,
                   },
                   {
+                    path: 'my-work/first-90-days',
+                    element: <MyFirst90Days />,
+                  },
+                  {
+                    path: 'my-work/first-90-days/changes',
+                    element: <WhatChanged />,
+                  },
+                  {
                     path: 'my-work/documents/:documentId',
                     element: <MyWorkDocument />,
                   },
@@ -609,8 +623,8 @@ export const routeConfig: RouteObject[] = [
                             element: <RequirePeopleAccess level="manage" />,
                             children: [
                               {
-                                path: 'employees/default-checklist',
-                                element: <DefaultChecklist />,
+                                path: 'onboarding/templates',
+                                element: <OnboardingTemplates />,
                               },
                               {
                                 path: 'employees/import',
@@ -621,6 +635,27 @@ export const routeConfig: RouteObject[] = [
                           {
                             path: 'employees/:staffId',
                             element: <EmployeeDetail />,
+                          },
+                          {
+                            path: 'employees/:staffId/onboarding',
+                            element: <OnboardingPlanPage />,
+                          },
+                          {
+                            path: 'employees/:staffId/onboarding/reviews/:day',
+                            element: <OnboardingReviewPage />,
+                          },
+                          {
+                            element: <RequirePeopleAccess level="scoped" />,
+                            children: [
+                              {
+                                path: 'onboarding',
+                                element: <OnboardingList />,
+                              },
+                              {
+                                path: 'employees/:staffId/end',
+                                element: <EndEmploymentRecord />,
+                              },
+                            ],
                           },
                           {
                             path: 'employees/:staffId/documents/:documentId',

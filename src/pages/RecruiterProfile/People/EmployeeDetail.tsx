@@ -136,7 +136,11 @@ export const EmployeeDetail = () => {
       <activeTab.Component
         staff={staff}
         organizationId={organizationId}
-        canEdit={activeTab.key === 'performance' ? canEdit : canManageCompany}
+        canEdit={
+          ['performance', 'onboarding'].includes(activeTab.key)
+            ? canEdit
+            : canManageCompany
+        }
         isOwner={isOwner}
       />
 

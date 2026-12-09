@@ -1,3 +1,9 @@
+import type {
+  FeedbackOutcomeResult,
+  PlanSummary,
+  TeamOnboarding,
+} from './onboardingTypes'
+
 export type StaffStatus = 'invited' | 'active' | 'ended'
 
 export type StaffInviteState = 'none' | 'pending' | 'expired' | 'accepted'
@@ -17,6 +23,10 @@ export type EndReason =
   | 'redundancy'
   | 'retired'
   | 'mutual_agreement'
+  | 'outcomes_not_met'
+  | 'role_changed'
+  | 'conduct'
+  | 'business_reason'
   | 'other'
 
 export const END_REASONS: { value: EndReason; label: string }[] = [
@@ -26,6 +36,10 @@ export const END_REASONS: { value: EndReason; label: string }[] = [
   { value: 'redundancy', label: 'Redundancy' },
   { value: 'retired', label: 'Retired' },
   { value: 'mutual_agreement', label: 'Mutual agreement' },
+  { value: 'outcomes_not_met', label: 'Outcomes not met' },
+  { value: 'role_changed', label: 'Role changed' },
+  { value: 'conduct', label: 'Conduct' },
+  { value: 'business_reason', label: 'Business reason' },
   { value: 'other', label: 'Other' },
 ]
 
@@ -497,14 +511,7 @@ export interface SignedCopy {
   copyPending: boolean
 }
 
-export type TaskOwner = 'it' | 'new_hire' | 'manager' | 'hr'
-
-export interface ChecklistItem {
-  title: string
-  dueInDays: number
-  description?: string | null
-  owner?: TaskOwner | null
-}
+export type TaskOwner = 'it' | 'new_hire' | 'manager' | 'hr' | 'system'
 
 export type TaskStatus = 'done' | 'late' | 'not_done'
 
@@ -553,6 +560,8 @@ export interface MyWorkRecord {
   hasTeam: boolean
   tasks: ChecklistTask[]
   completionRequests: CompletionRequest[]
+  /** E2: present once the plan is sent and until the first 90 days end. */
+  onboarding?: PlanSummary
 }
 
 export interface ImportStaffRow {
@@ -704,6 +713,7 @@ export interface MonthlyFeedback {
   scores?: FeedbackScores | null
   wentWell?: string | null
   toImprove?: string | null
+  outcomeResults?: FeedbackOutcomeResult[] | null
   byName: string
   version: number
   updatedAt: string
@@ -764,6 +774,8 @@ export interface TeamMember {
   departmentName: string | null
   /** Goal reports from the last 30 days that nobody has replied to. */
   goalReportsToRead: number
+  /** E3: present while the person is in their first 90 days. */
+  onboarding?: TeamOnboarding
 }
 
 export interface MyTeamData {

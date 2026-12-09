@@ -19,6 +19,7 @@ import {
   HiOutlineQuestionMarkCircle,
   HiOutlineReceiptPercent,
   HiOutlineRectangleGroup,
+  HiOutlineShieldCheck,
   HiOutlineSquares2X2,
   HiOutlineStar,
   HiOutlineUserGroup,
@@ -155,7 +156,18 @@ export const peopleItems: RecruiterNavItem[] = [
     icon: <HiOutlineEye size={ICON_SIZE} />,
     link: peoplePaths.accessLog,
   },
+  {
+    name: 'HR admins',
+    icon: <HiOutlineShieldCheck size={ICON_SIZE} />,
+    link: peoplePaths.hrAdmins,
+  },
 ]
+
+/** PMS-53: a department HR admin only has the pages they can use inside their departments. */
+const DEPARTMENT_ADMIN_LINKS = new Set([
+  peoplePaths.employees,
+  peoplePaths.weeklyReports,
+])
 
 export const workspaceItems: RecruiterNavItem[] = [
   {
@@ -206,10 +218,23 @@ const withCounts = (
 export const recruiterNavSections = (
   counts: Partial<Record<RecruiterNavCountKey, number>>,
   showPeople: boolean,
+  isDepartmentAdmin = false,
 ): SideBarSection[] => [
   { label: 'Hiring', items: withCounts(hiringItems, counts) },
   ...(showPeople
-    ? [{ label: 'People', items: withCounts(peopleItems, counts) }]
+    ? [
+        {
+          label: 'People',
+          items: withCounts(
+            isDepartmentAdmin
+              ? peopleItems.filter((item) =>
+                  DEPARTMENT_ADMIN_LINKS.has(item.link ?? ''),
+                )
+              : peopleItems,
+            counts,
+          ),
+        },
+      ]
     : []),
   { label: 'Workspace', items: withCounts(workspaceItems, counts) },
 ]

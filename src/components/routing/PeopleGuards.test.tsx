@@ -13,11 +13,17 @@ vi.mock('@/features/people/hooks/usePeopleAccess', () => ({
   usePeopleAccess: usePeopleAccessMock,
 }))
 
-const renderGuard = (level?: 'any' | 'manage' | 'creator') =>
+const renderGuard = (
+  level?: 'any' | 'scoped' | 'manage' | 'creator',
+  capability?: 'reports' | 'goals' | 'reminders',
+) =>
   render(
     <MemoryRouter>
       <Routes>
-        <Route element={<RequirePeopleAccess level={level} />}>
+        <Route
+          element={
+            <RequirePeopleAccess level={level} capability={capability} />
+          }>
           <Route index element={<p>People content</p>} />
         </Route>
       </Routes>
@@ -107,5 +113,32 @@ describe('RequirePeopleAccess levels', () => {
     renderGuard('creator')
 
     expect(screen.getByText('People content')).toBeTruthy()
+  })
+
+  it('keeps a department HR admin out of company-wide pages but not their own', () => {
+    access({
+      canManagePeople: true,
+      hasPeopleAccess: true,
+      isDepartmentAdmin: true,
+      capabilities: ['reports'],
+    })
+    const { unmount } = renderGuard('manage')
+    expect(screen.queryByText('People content')).toBeNull()
+    unmount()
+
+    renderGuard('scoped', 'reports')
+    expect(screen.getByText('People content')).toBeTruthy()
+  })
+
+  it('needs the right the page asks for', () => {
+    access({
+      canManagePeople: true,
+      hasPeopleAccess: true,
+      isDepartmentAdmin: false,
+      capabilities: ['reports'],
+    })
+    renderGuard('manage', 'goals')
+
+    expect(screen.queryByText('People content')).toBeNull()
   })
 })

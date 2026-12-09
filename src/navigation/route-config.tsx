@@ -102,6 +102,7 @@ import { CycleSetup } from '@/pages/RecruiterProfile/People/Goals/CycleSetup'
 import { GoalCycles } from '@/pages/RecruiterProfile/People/Goals/GoalCycles'
 import { GoalTree } from '@/pages/RecruiterProfile/People/Goals/GoalTree'
 import { HeadcountCost } from '@/pages/RecruiterProfile/People/HeadcountCost'
+import { HrAdmins } from '@/pages/RecruiterProfile/People/HrAdmins'
 import { ImportStaff } from '@/pages/RecruiterProfile/People/ImportStaff'
 import { OrgChart } from '@/pages/RecruiterProfile/People/OrgChart'
 import { QuarterlyReview } from '@/pages/RecruiterProfile/People/QuarterlyReview'
@@ -650,6 +651,16 @@ export const routeConfig: RouteObject[] = [
                                 path: 'quarterly-review',
                                 element: <QuarterlyReview />,
                               },
+                            ],
+                          },
+                          {
+                            element: (
+                              <RequirePeopleAccess
+                                level="manage"
+                                capability="goals"
+                              />
+                            ),
+                            children: [
                               {
                                 path: 'goal-cycles',
                                 element: <GoalCycles />,
@@ -666,10 +677,16 @@ export const routeConfig: RouteObject[] = [
                                 path: 'goal-cycles/:cycleId/tree',
                                 element: <GoalTree />,
                               },
-                              {
-                                path: 'weekly-reports',
-                                element: <ReportStatus />,
-                              },
+                            ],
+                          },
+                          {
+                            element: (
+                              <RequirePeopleAccess
+                                level="manage"
+                                capability="reports"
+                              />
+                            ),
+                            children: [
                               {
                                 path: 'weekly-reports/settings',
                                 element: <ReportSettings />,
@@ -678,9 +695,33 @@ export const routeConfig: RouteObject[] = [
                                 path: 'weekly-reports/questions',
                                 element: <ReportQuestions />,
                               },
+                            ],
+                          },
+                          {
+                            element: (
+                              <RequirePeopleAccess
+                                level="manage"
+                                capability="reminders"
+                              />
+                            ),
+                            children: [
                               {
                                 path: 'weekly-reports/channels',
                                 element: <ReminderChannels />,
+                              },
+                            ],
+                          },
+                          {
+                            element: (
+                              <RequirePeopleAccess
+                                level="scoped"
+                                capability="reports"
+                              />
+                            ),
+                            children: [
+                              {
+                                path: 'weekly-reports',
+                                element: <ReportStatus />,
                               },
                               {
                                 path: 'weekly-reports/:staffId',
@@ -709,6 +750,7 @@ export const routeConfig: RouteObject[] = [
                                 element: <HeadcountCost />,
                               },
                               { path: 'access-log', element: <AccessLog /> },
+                              { path: 'hr-admins', element: <HrAdmins /> },
                             ],
                           },
                         ],

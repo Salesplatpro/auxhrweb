@@ -18,6 +18,7 @@ import { useDepartmentList } from '@/features/organizations/hooks/useCompanyDeta
 import { usePeopleAccess } from '@/features/people/hooks/usePeopleAccess'
 import { useReportStatus } from '@/features/people/hooks/useReports'
 import { useStaffOptions } from '@/features/people/hooks/useStaffData'
+import { PEOPLE_CAPABILITIES } from '@/features/people/hrAdminTypes'
 import { peoplePaths } from '@/features/people/paths'
 import {
   ReportStatus as Status,
@@ -107,7 +108,12 @@ const toQuery = (filters: Filters): StatusFilters => ({
 /** PMS-14 and PMS-41: who has sent this week's report, paged for large companies. */
 export const ReportStatus = () => {
   const navigate = useNavigate()
-  const { organizationId } = usePeopleAccess()
+  const {
+    organizationId,
+    isDepartmentAdmin,
+    capabilities = PEOPLE_CAPABILITIES,
+  } = usePeopleAccess()
+  const canRemind = capabilities.includes('reminders')
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS)
   const [page, setPage] = useState(1)
   const [reminding, setReminding] = useState(false)
@@ -300,36 +306,42 @@ export const ReportStatus = () => {
               onClick={() => void download()}>
               Export CSV
             </Button>
-            <Button
-              variant="ink"
-              pill
-              disabled={!status}
-              onClick={() => setReminding(true)}>
-              Remind people
-            </Button>
+            {canRemind && (
+              <Button
+                variant="ink"
+                pill
+                disabled={!status}
+                onClick={() => setReminding(true)}>
+                Remind people
+              </Button>
+            )}
           </>
         }
       />
-      <div className={styles.row}>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => navigate(peoplePaths.reportSettings)}>
-          Settings
-        </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => navigate(peoplePaths.reportQuestions)}>
-          Report questions
-        </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => navigate(peoplePaths.reminderChannels)}>
-          Reminder channels
-        </Button>
-      </div>
+      {!isDepartmentAdmin && (
+        <div className={styles.row}>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => navigate(peoplePaths.reportSettings)}>
+            Settings
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => navigate(peoplePaths.reportQuestions)}>
+            Report questions
+          </Button>
+          {canRemind && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => navigate(peoplePaths.reminderChannels)}>
+              Reminder channels
+            </Button>
+          )}
+        </div>
+      )}
       {hasError && !status ? (
         <EmptyState
           title="We could not load report status"

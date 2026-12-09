@@ -7,6 +7,7 @@ export const peoplePaths = {
   employeeDocument: (staffId: string, documentId: string) =>
     `/recruiterDashboard/people/employees/${staffId}/documents/${documentId}`,
   accessLog: '/recruiterDashboard/people/access-log',
+  hrAdmins: '/recruiterDashboard/people/hr-admins',
   benefits: '/recruiterDashboard/people/benefits',
   commissionPlans: '/recruiterDashboard/people/commission-plans',
   newCommissionPlan: '/recruiterDashboard/people/commission-plans/new',

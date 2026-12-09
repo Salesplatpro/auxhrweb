@@ -13,7 +13,7 @@ import { SidebarUserCard } from '../LoggedInUserBadge'
 import { CompanyBanner } from './CompanyBanner/CompanyBanner'
 
 const RecruiterProfileSidebar = () => {
-  const { counts, showPeople } = useRecruiterNavCounts()
+  const { counts, showPeople, isDepartmentAdmin } = useRecruiterNavCounts()
 
   return (
     <ThemeProvider>
@@ -21,7 +21,11 @@ const RecruiterProfileSidebar = () => {
         header={<DashboardHeader audience="recruiter" />}
         sidebar={(close) => (
           <SideBar
-            sections={recruiterNavSections(counts, showPeople)}
+            sections={recruiterNavSections(
+              counts,
+              showPeople,
+              isDepartmentAdmin,
+            )}
             handleClick={close}
             topSlot={<CompanyBanner onNavigate={close} />}
             promoSlot={<PlanPromoCard onNavigate={close} />}

@@ -22,7 +22,7 @@ const STAFF_COUNT_QUERY = {
 export const useRecruiterNavCounts = () => {
   const { profile } = useProfile()
   const organizationId = profile?.activeOrganizationId ?? null
-  const { isOwner, canManagePeople } = usePeopleAccess()
+  const { isOwner, canManagePeople, isDepartmentAdmin } = usePeopleAccess()
   const showPeople = isOwner || canManagePeople
 
   const { data: counts } = useSWR(
@@ -50,6 +50,7 @@ export const useRecruiterNavCounts = () => {
 
   return {
     showPeople,
+    isDepartmentAdmin,
     counts: {
       jobPosts: usage?.meters.find((meter) => meter.key === 'job_listings')
         ?.used,

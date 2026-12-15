@@ -61,11 +61,6 @@ export const fetchChecks = (applicationId: string) =>
     .get<Envelope<ChecksOverview>>(checksKey(applicationId))
     .then((response) => response.data.data)
 
-export const orderCheck = (applicationId: string, type: CheckType) =>
-  httpClient
-    .post<Envelope<OpenCheck>>(applicationChecksPath(applicationId), { type })
-    .then((response) => response.data.data)
-
 export const orderOptionsKey = (applicationId: string) =>
   `${applicationChecksPath(applicationId)}/order`
 

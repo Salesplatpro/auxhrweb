@@ -1,15 +1,19 @@
 import { httpClient } from '@/features/auth/services/httpClient'
+import { downloadBlobResponse } from '@/utils/downloadBlob'
 
 import { CONSENT_VERSION } from './consentRules'
 import type {
   CheckHistory,
+  CheckoutStart,
   CheckResultInput,
   ChecksOverview,
   CheckType,
   Consent,
   Envelope,
+  IdentitySource,
   IdKind,
   OpenCheck,
+  OrderOptions,
 } from './types'
 
 const applicationChecksPath = (applicationId: string) =>
@@ -61,6 +65,38 @@ export const orderCheck = (applicationId: string, type: CheckType) =>
   httpClient
     .post<Envelope<OpenCheck>>(applicationChecksPath(applicationId), { type })
     .then((response) => response.data.data)
+
+export const orderOptionsKey = (applicationId: string) =>
+  `${applicationChecksPath(applicationId)}/order`
+
+export const fetchOrderOptions = (applicationId: string) =>
+  httpClient
+    .get<Envelope<OrderOptions>>(orderOptionsKey(applicationId))
+    .then((response) => response.data.data)
+
+export const payAndOrderChecks = (
+  applicationId: string,
+  types: CheckType[],
+  source: IdentitySource,
+) =>
+  httpClient
+    .post<Envelope<CheckoutStart>>(orderOptionsKey(applicationId), {
+      types,
+      source,
+    })
+    .then((response) => response.data.data)
+
+export const downloadVerificationRecord = async (applicationId: string) => {
+  const response = await httpClient.get(
+    `${applicationChecksPath(applicationId)}/record`,
+    { responseType: 'blob' },
+  )
+  downloadBlobResponse(
+    response.data as Blob,
+    response.headers['content-disposition'] as string | undefined,
+    'verification-record.pdf',
+  )
+}
 
 export const saveCheckResult = (checkId: string, input: CheckResultInput) =>
   httpClient

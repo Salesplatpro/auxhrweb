@@ -1,0 +1,22 @@
+@use '../../styles/breakpoints' as bp;
+
+.actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+
+  @include bp.below(bp.$bp-md) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.muted {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}

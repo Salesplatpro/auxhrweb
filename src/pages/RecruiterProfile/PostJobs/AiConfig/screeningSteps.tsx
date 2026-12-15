@@ -3,6 +3,7 @@ import {
   HiOutlineChatBubbleLeft,
   HiOutlineDocumentText,
   HiOutlineHeart,
+  HiOutlineUserGroup,
   HiOutlineVideoCamera,
 } from 'react-icons/hi2'
 import { LuBrain, LuPuzzle, LuSquareCheck } from 'react-icons/lu'
@@ -17,6 +18,7 @@ export type ScreeningStepKey =
   | 'cultureFit'
   | 'personality'
   | 'aiInterview'
+  | 'references'
 
 export const SCREENING_STEP_ICON: Record<
   ScreeningStepKey,
@@ -29,6 +31,7 @@ export const SCREENING_STEP_ICON: Record<
   cultureFit: { icon: <HiOutlineHeart />, tone: 'danger' },
   personality: { icon: <LuBrain />, tone: 'violet' },
   aiInterview: { icon: <HiOutlineVideoCamera />, tone: 'violet' },
+  references: { icon: <HiOutlineUserGroup />, tone: 'brand' },
 }
 
 /** Steps shown with a "New" badge. */

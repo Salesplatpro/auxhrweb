@@ -172,10 +172,10 @@ const ReportForm: React.FC<{
 }
 
 /** The employee's reports on one goal: send the open period's report and read past ones. */
-export const GoalReportAction: React.FC<{ staffId: string; goal: Goal }> = ({
-  staffId,
-  goal,
-}) => {
+export const GoalReportAction: React.FC<{
+  staffId: string
+  goal: Pick<Goal, 'id' | 'title' | 'reportFrequency'>
+}> = ({ staffId, goal }) => {
   const [isOpen, setIsOpen] = useState(false)
   const key = myGoalReportsKey(staffId, goal.id)
   const { reports, isLoading, hasError, mutate } = useGoalReports(

@@ -14,6 +14,7 @@ export const STAGE_LABELS: Record<PipelineStageId | 'completed', string> = {
 
 const EXTRA_STAGE_LABELS: Record<string, string> = {
   problem_solving: 'Problem-solving test',
+  role_fit: 'Role-fit test',
   culture_fit: 'Culture-fit test',
   ai_interview: 'AI interview',
 }

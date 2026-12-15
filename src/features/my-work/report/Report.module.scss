@@ -1,0 +1,256 @@
+@use '../../../styles/breakpoints' as bp;
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.rowBetween {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+
+  @include bp.below(bp.$bp-sm) {
+    flex-direction: column-reverse;
+  }
+}
+
+.muted {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.goals {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  legend {
+    margin-bottom: var(--space-2);
+    font-weight: var(--weight-semibold);
+    color: var(--color-text-heading);
+  }
+}
+
+.goalLine {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+
+  @include bp.below(bp.$bp-sm) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+.goalName {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.goalInput {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+
+  input {
+    width: 96px;
+    padding: var(--space-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-bg-elevated);
+    color: var(--color-text-body);
+  }
+}
+
+.answers {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+
+  dt {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  dd {
+    margin: 0;
+    white-space: pre-wrap;
+    color: var(--color-text-body);
+  }
+}
+
+.comment {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-subtle);
+
+  p {
+    margin: 0;
+  }
+}
+
+.sent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-8) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-bg-elevated);
+  text-align: center;
+
+  h2,
+  p {
+    margin: 0;
+  }
+}
+
+.tick {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--color-positive-tint);
+  color: var(--color-positive);
+  font-size: var(--text-xl);
+}
+
+.advice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+
+  header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  h3,
+  ol {
+    margin: 0;
+  }
+}
+
+.reportList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+}
+
+.consent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.consentIcon {
+  font-size: var(--text-xl);
+  color: var(--color-positive);
+}
+
+.trend {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-2);
+    border-radius: var(--radius-sm);
+    background: var(--color-bg-subtle);
+  }
+}
+
+.noAccess {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-8) var(--space-4);
+  text-align: center;
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  > span {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &:hover strong {
+    color: var(--color-primary);
+  }
+}
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+
+.heading {
+  margin: 0;
+  font-size: var(--text-base);
+  color: var(--color-text-heading);
+}

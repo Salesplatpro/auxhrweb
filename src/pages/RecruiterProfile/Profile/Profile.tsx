@@ -19,11 +19,11 @@ import { PagePanel, StatCard, StatGrid } from '@/components/layout/PagePanel'
 import { PageShell } from '@/components/layout/PageShell'
 import { StatusBadge } from '@/components/ui/Badge'
 import { Spinner } from '@/components/ui/Spinner'
+import { useEntitlements } from '@/features/billing/hooks/useEntitlements'
 import { getEmailVerificationBadge } from '@/features/email-verification/utils/getEmailVerificationBadge'
 import { useMyOrganizations } from '@/features/organizations/hooks/useMyOrganizations'
 import { getOrganizationStatusBadge } from '@/features/organizations/utils/getOrganizationStatusBadge'
 import { isPayPerUsePlan } from '@/features/pricing/types'
-import { getActiveOrganizationBilling } from '@/features/pricing/utils/getActiveOrganizationBilling'
 import { getBillingPlanBadge } from '@/features/pricing/utils/getBillingPlanBadge'
 import ProfilePic from '@/features/profile/components/ProfilePic'
 import { useProfile } from '@/features/profile/hooks/useProfile'
@@ -83,7 +83,7 @@ export const Profile = () => {
     profile?.activeOrganization ??
     null
   const verificationBadge = getEmailVerificationBadge(profile?.emailVerifiedAt)
-  const billing = getActiveOrganizationBilling(profile)
+  const billing = useEntitlements()
   const planBadge = getBillingPlanBadge(billing.billingPlan)
   const isPaid = !isPayPerUsePlan(billing.billingPlan)
   const orgBadge = activeOrg

@@ -21,6 +21,7 @@ import {
   deleteStaffDocumentDraft,
   downloadNotarizedScan,
   downloadStaffDocument,
+  EndRecord,
   endStaff,
   fetchAccessLogRows,
   fetchStaffExport,
@@ -29,7 +30,6 @@ import {
   requestPeopleAccess,
   resendStaffDocument,
   retryDocumentCopy,
-  saveChecklistDefaults,
   saveCompanyProfile,
   savePay,
   saveStaffDocumentDraft,
@@ -45,7 +45,6 @@ import {
   AccessLogQuery,
   Benefit,
   BenefitPayload,
-  ChecklistItem,
   ChecklistTask,
   CommissionPlan,
   CommissionPlanPayload,
@@ -64,11 +63,10 @@ import {
   TaskOwner,
   UpdateStaffPayload,
 } from '../types'
-import { accessLabel } from '../utils/accessLog'
+import { accessRoleLabel, accessWhat, accessWhose } from '../utils/accessLog'
 import { formatDateOnly, todayDateOnly } from '../utils/formatDate'
 import {
   benefitsKey,
-  checklistDefaultsKey,
   checklistKey,
   commissionPlansKey,
   companyProfileKey,
@@ -157,9 +155,12 @@ export const useStaffActions = (organizationId: string | null) => {
     staffId: string,
     endDate: string,
     reason: EndReason | null,
+    record?: EndRecord,
   ) => {
     const staff = await run(async (orgId) => {
-      const ended = await endStaff(orgId, staffId, endDate, reason)
+      const ended = await (record
+        ? endStaff(orgId, staffId, endDate, reason, record)
+        : endStaff(orgId, staffId, endDate, reason))
       await cacheChange(orgId, ended)
       return ended
     }, 'Could not end employment')
@@ -496,16 +497,6 @@ export const useStaffActions = (organizationId: string | null) => {
       return true
     }, 'Could not remove this task')
 
-  const saveDefaultChecklist = async (items: ChecklistItem[]) => {
-    const saved = await run(async (orgId) => {
-      const result = await saveChecklistDefaults(orgId, items)
-      await mutate(checklistDefaultsKey(orgId), result, { revalidate: false })
-      return result
-    }, 'Could not save the default checklist')
-    if (saved) notify('success', 'Default checklist saved')
-    return saved
-  }
-
   const setNotarization = (
     staffId: string,
     documentId: string,
@@ -566,12 +557,22 @@ export const useStaffActions = (organizationId: string | null) => {
     run(async (orgId) => {
       const rows = await fetchAccessLogRows(orgId, query)
       exportRowsToCsv(
-        ['Who', 'Whose record', 'What they opened', 'When', 'IP address'],
+        [
+          'When',
+          'Who opened it',
+          'Role',
+          'Whose data',
+          'What was opened',
+          'From',
+          'IP address',
+        ],
         rows.map((entry) => [
-          entry.actorName,
-          entry.staffName,
-          accessLabel(entry.resource),
           entry.createdAt,
+          entry.actorName,
+          accessRoleLabel(entry.actorRole) ?? '',
+          accessWhose(entry),
+          accessWhat(entry),
+          entry.source ?? '',
           entry.ip ?? '',
         ]),
         `access-log-${todayDateOnly()}.csv`,
@@ -645,7 +646,6 @@ export const useStaffActions = (organizationId: string | null) => {
     downloadDocument,
     addTask,
     removeTask,
-    saveDefaultChecklist,
     setNotarization,
     attachNotarizedScan,
     downloadScan,

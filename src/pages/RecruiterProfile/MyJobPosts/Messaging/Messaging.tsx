@@ -4,6 +4,8 @@ import RichTextEditor from '@/components/forms/RichTextEditor'
 import { Button } from '@/components/ui/Button'
 import { Spinner } from '@/components/ui/Spinner'
 import { draftApplicantMessages } from '@/features/applications/services/applicationService'
+import { BULK_FLAG } from '@/features/billing/featureKeys'
+import { useEntitlements } from '@/features/billing/hooks/useEntitlements'
 import { useBroadcastMessage } from '@/features/messaging/hooks/useBroadcastMessage'
 import { useMessaging } from '@/features/messaging/hooks/useMessaging'
 import { getErrorMessage } from '@/utils/getErrorMessage'
@@ -34,6 +36,7 @@ export const Messaging = ({
     talentId,
   )
   const { sendBroadcast, isBroadcasting } = useBroadcastMessage()
+  const noBroadcast = useEntitlements().lacks(BULK_FLAG)
 
   const busy = isSending || isBroadcasting
 
@@ -125,7 +128,7 @@ export const Messaging = ({
               size="wide"
               onClick={handleBroadcast}
               loading={isBroadcasting}
-              disabled={isSending}>
+              disabled={isSending || noBroadcast}>
               Broadcast
             </Button>
             <Button

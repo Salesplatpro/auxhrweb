@@ -13,11 +13,15 @@ import {
   JoinOrganizationRequestPayload,
   JoinRequestsApiResponse,
   JoinWithAccessCodeApiResponse,
+  MemberPermissions,
   MembersApiResponse,
   OrganizationApiResponse,
   OrganizationMember,
   OrganizationsApiResponse,
   OrganizationUsageApiResponse,
+  OrgRolesResponse,
+  OrgRoleView,
+  RolePermissions,
   SendOrganizationInvitePayload,
   UpdateOrganizationPayload,
 } from '../types'
@@ -239,3 +243,70 @@ export const joinOrganizationWithAccessCode = (code: string) =>
       code,
     })
     .then((response) => response.data)
+
+export const rolesKey = (organizationId: string) =>
+  `/organizations/${organizationId}/roles`
+
+export const fetchRoles = (organizationId: string) =>
+  httpClient
+    .get<{ data: OrgRolesResponse }>(rolesKey(organizationId))
+    .then((response) => response.data.data)
+
+export const createRole = (
+  organizationId: string,
+  input: { name: string; permissions: RolePermissions },
+) =>
+  httpClient
+    .post<{ data: { role: OrgRoleView } }>(rolesKey(organizationId), input)
+    .then((response) => response.data.data.role)
+
+export const updateRole = (
+  organizationId: string,
+  roleId: string,
+  input: { name?: string; permissions?: RolePermissions },
+) =>
+  httpClient
+    .patch<{ data: { role: OrgRoleView } }>(
+      `${rolesKey(organizationId)}/${roleId}`,
+      input,
+    )
+    .then((response) => response.data.data.role)
+
+export const deleteRole = (organizationId: string, roleId: string) =>
+  httpClient.delete(`${rolesKey(organizationId)}/${roleId}`)
+
+export const setMemberRole = (
+  organizationId: string,
+  memberId: string,
+  role: string,
+) =>
+  httpClient.patch(
+    `/organizations/${organizationId}/members/${memberId}/role`,
+    { role },
+  )
+
+export const permissionsKey = (organizationId: string) =>
+  `/organizations/${organizationId}/permissions/me`
+
+export const fetchMyPermissions = (organizationId: string) =>
+  httpClient
+    .get<{ data: { permissions: MemberPermissions } }>(
+      permissionsKey(organizationId),
+    )
+    .then((response) => response.data.data.permissions)
+
+export interface HiringManagerOption {
+  userId: string
+  name: string
+  roleName: string
+}
+
+export const hiringManagersKey = (organizationId: string) =>
+  `/organizations/${organizationId}/hiring-managers`
+
+export const fetchHiringManagers = (organizationId: string) =>
+  httpClient
+    .get<{ data: { options: HiringManagerOption[] } }>(
+      hiringManagersKey(organizationId),
+    )
+    .then((response) => response.data.data.options)

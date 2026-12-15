@@ -15,8 +15,8 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { Avatar } from '@/components/ui/Avatar'
 import { useAuthStore } from '@/features/auth/store/useAuthStore'
 import { changePasswordPathForRole } from '@/features/auth/utils/dashboardPath'
+import { useEntitlements } from '@/features/billing/hooks/useEntitlements'
 import { getEmailVerificationBadge } from '@/features/email-verification/utils/getEmailVerificationBadge'
-import { getActiveOrganizationBilling } from '@/features/pricing/utils/getActiveOrganizationBilling'
 import { getBillingPlanBadge } from '@/features/pricing/utils/getBillingPlanBadge'
 import { pageTourFor, useTourStore } from '@/features/product-tour'
 import { ThemeMode, useTheme } from '@/features/theme/ThemeProvider'
@@ -58,9 +58,7 @@ export const UserMenu = ({ placement = 'below', onClose }: UserMenuProps) => {
   const changePasswordRoute = changePasswordPathForRole(role)
   const isVerified = !!profile?.emailVerifiedAt
   const verificationBadge = getEmailVerificationBadge(profile?.emailVerifiedAt)
-  const planBadge = getBillingPlanBadge(
-    getActiveOrganizationBilling(profile).billingPlan,
-  )
+  const planBadge = getBillingPlanBadge(useEntitlements().billingPlan)
 
   const tourRole = role === 'talent' || role === 'recruiter' ? role : null
   const hasPageTour = !!tourRole && !!pageTourFor(tourRole, pathname)

@@ -2,7 +2,8 @@ import * as Yup from 'yup'
 
 export type ReferenceStatus = 'not_sent' | 'sent' | 'answered' | 'expired'
 
-export const MAX_REFEREES = 3
+/** The most a candidate can name on a job that does not say how many. */
+export const DEFAULT_MAX_REFEREES = 3
 
 export const REFERENCE_STATUS_LABEL: Record<ReferenceStatus, string> = {
   not_sent: 'Waiting for company questions',
@@ -21,7 +22,8 @@ export const REFEREE_RELATIONSHIPS = [
 export const relationshipLabel = (value: string) =>
   REFEREE_RELATIONSHIPS.find((item) => item.value === value)?.label ?? value
 
-export const canNameAnotherReferee = (count: number) => count < MAX_REFEREES
+export const refereeCountLabel = (count: number) =>
+  `${count} ${count === 1 ? 'person' : 'people'}`
 
 export type RefereeFormValues = {
   name: string
@@ -53,12 +55,15 @@ export const refereeSchema = Yup.object({
     ),
 })
 
-export const refereesSchema = (maxNew: number) =>
+export const refereesSchema = (minNew: number, maxNew: number) =>
   Yup.object({
     referees: Yup.array()
       .of(refereeSchema)
-      .min(1, 'Add at least one referee')
-      .max(maxNew, `You can name at most ${MAX_REFEREES} referees`)
+      .min(
+        minNew,
+        minNew === 1 ? 'Add at least one referee' : `Add ${minNew} referees`,
+      )
+      .max(maxNew, `You can add at most ${maxNew} more`)
       .test(
         'unique-emails',
         'Each referee needs a different email address',

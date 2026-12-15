@@ -26,7 +26,7 @@ export interface DecisionEmail {
 
 export const updateApplicationStatus = (
   applicationId: string,
-  status: ApplicationDecision,
+  status: ApplicationDecision | 'awaiting_decision',
   email?: DecisionEmail,
 ) =>
   httpClient
@@ -45,10 +45,12 @@ export interface AdvanceResult {
 export const advanceApplication = (
   applicationId: string,
   sendInterviewInvite: boolean,
+  email?: DecisionEmail,
 ) =>
   httpClient
     .post<{ data: AdvanceResult }>(`${applicationKey(applicationId)}/advance`, {
       sendInterviewInvite,
+      email,
     })
     .then((response) => response.data.data)
 
@@ -61,11 +63,13 @@ export interface BulkStatusResult {
 export const bulkUpdateApplicationStatus = (
   applicationIds: string[],
   status: ApplicationDecision,
+  email?: DecisionEmail,
 ) =>
   httpClient
     .patch<{ data: BulkStatusResult }>('/applications/status', {
       applicationIds,
       status,
+      email,
     })
     .then((response) => response.data)
 

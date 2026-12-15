@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { LuPause, LuPlay } from 'react-icons/lu'
 
 import { Avatar } from '@/components/ui/Avatar'
+import { Button } from '@/components/ui/Button'
 import { fetchInterviewRecording } from '@/features/applications/services/applicationService'
 import { getErrorMessage } from '@/utils/getErrorMessage'
 import type { RecruiterInterview } from '@/utils/recruiterJobPostsTypes'
@@ -31,6 +32,7 @@ type InterviewPlayerProps = {
   jump: JumpRequest | null
   candidate: { firstName: string; lastName: string }
   onClipChange: (index: number) => void
+  onLengthLearned: (id: string, seconds: number) => void
 }
 
 /** Plays each recorded answer in turn on one timeline. */
@@ -42,6 +44,7 @@ export const InterviewPlayer = ({
   jump,
   candidate,
   onClipChange,
+  onLengthLearned,
 }: InterviewPlayerProps) => {
   const mediaRef = useRef<HTMLVideoElement | null>(null)
   const urls = useRef(new Map<string, string>())
@@ -51,9 +54,12 @@ export const InterviewPlayer = ({
   const [playing, setPlaying] = useState(false)
   const [speed, setSpeed] = useState(SPEEDS[0]!)
   const [error, setError] = useState<string | null>(null)
+  const [attempt, setAttempt] = useState(0)
   const autoplay = useRef(false)
+  const measuring = useRef(false)
   const total = clips.reduce((sum, clip) => sum + clip.length, 0)
   const clip = clips[index]
+  const clipId = clip?.id
 
   useEffect(
     () => () => {
@@ -63,19 +69,20 @@ export const InterviewPlayer = ({
   )
 
   useEffect(() => {
-    if (!clip) return
+    if (!clipId) return
     setError(null)
-    const cached = urls.current.get(clip.id)
+    measuring.current = false
+    const cached = urls.current.get(clipId)
     if (cached) {
       setSrc(cached)
       return
     }
     let cancelled = false
     setSrc(null)
-    fetchInterviewRecording(interviewId, clip.id)
+    fetchInterviewRecording(interviewId, clipId)
       .then((blob) => {
         const url = URL.createObjectURL(blob)
-        urls.current.set(clip.id, url)
+        urls.current.set(clipId, url)
         if (!cancelled) setSrc(url)
       })
       .catch((err) => {
@@ -85,7 +92,7 @@ export const InterviewPlayer = ({
     return () => {
       cancelled = true
     }
-  }, [clip, interviewId])
+  }, [clipId, interviewId, attempt])
 
   useEffect(() => {
     if (!jump) return
@@ -137,6 +144,21 @@ export const InterviewPlayer = ({
 
   const now = (clip?.start ?? 0) + offset
 
+  const tryAgain = () => {
+    const url = clipId && urls.current.get(clipId)
+    if (url) {
+      URL.revokeObjectURL(url)
+      urls.current.delete(clipId)
+    }
+    autoplay.current = true
+    setAttempt((count) => count + 1)
+  }
+
+  const learnLength = (media: HTMLVideoElement) => {
+    if (!clip || clip.length > 0 || !Number.isFinite(media.duration)) return
+    onLengthLearned(clip.id, media.duration)
+  }
+
   return (
     <div className={styles.player}>
       {/* eslint-disable-next-line jsx-a11y/media-has-caption -- each answer's transcript is shown in the Questions list below */}
@@ -146,12 +168,38 @@ export const InterviewPlayer = ({
         src={src ?? undefined}
         playsInline
         onLoadedMetadata={(event) => {
-          if (offset > 0) event.currentTarget.currentTime = offset
+          const media = event.currentTarget
+          // Browsers record without a length; jumping past the end makes them work it out.
+          if (clip?.length === 0 && !Number.isFinite(media.duration)) {
+            measuring.current = true
+            media.currentTime = Number.MAX_SAFE_INTEGER
+            return
+          }
+          learnLength(media)
+          if (offset > 0) media.currentTime = offset
         }}
-        onTimeUpdate={(event) => setOffset(event.currentTarget.currentTime)}
+        onDurationChange={(event) => {
+          const media = event.currentTarget
+          if (!measuring.current || !Number.isFinite(media.duration)) return
+          learnLength(media)
+          media.currentTime = offset
+        }}
+        onSeeked={(event) => {
+          const media = event.currentTarget
+          if (!measuring.current || media.currentTime > offset + 1) return
+          measuring.current = false
+          if (autoplay.current) void media.play().catch(() => setPlaying(false))
+        }}
+        onTimeUpdate={(event) => {
+          if (!measuring.current) setOffset(event.currentTarget.currentTime)
+        }}
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
+        onError={() => {
+          if (src) setError("This answer couldn't be played")
+        }}
         onEnded={() => {
+          if (measuring.current) return
           if (index < clips.length - 1) {
             autoplay.current = true
             setIndex(index + 1)
@@ -174,7 +222,14 @@ export const InterviewPlayer = ({
           Question {clip.label} · {clock(now)}
         </span>
       )}
-      {error && <p className={styles.playerError}>{error}</p>}
+      {error && (
+        <p className={styles.playerError} role="alert">
+          {error}{' '}
+          <Button variant="secondary" size="sm" onClick={tryAgain}>
+            Try again
+          </Button>
+        </p>
+      )}
       <div className={styles.controls}>
         <button
           type="button"

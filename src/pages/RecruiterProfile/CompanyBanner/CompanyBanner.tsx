@@ -9,10 +9,9 @@ import {
 import { useNavigate } from 'react-router-dom'
 
 import { Text } from '@/components/ui/Typography'
+import { useEntitlements } from '@/features/billing/hooks/useEntitlements'
 import { ONBOARDING_PATHS } from '@/features/onboarding/paths'
-import { useOrganizationUsage } from '@/features/organizations/hooks/useOrganizationUsage'
 import { usePricingCatalog } from '@/features/pricing/hooks/usePricingCatalog'
-import { getActiveOrganizationBilling } from '@/features/pricing/utils/getActiveOrganizationBilling'
 import { getPlanDisplayName } from '@/features/pricing/utils/getPlanDisplayName'
 import { useProfile } from '@/features/profile/hooks/useProfile'
 
@@ -56,12 +55,9 @@ export const CompanyBanner: React.FC<CompanyBannerProps> = ({ onNavigate }) => {
   const { profile } = useProfile()
   const { catalog } = usePricingCatalog()
   const activeOrganization = profile?.activeOrganization
-  const { usage } = useOrganizationUsage(activeOrganization?.id ?? null)
-  const { billingPlan } = getActiveOrganizationBilling(profile)
+  const { billingPlan, meter } = useEntitlements()
 
-  const members = usage?.meters.find(
-    (meter) => meter.key === 'team_members',
-  )?.used
+  const members = meter('team_members')?.used
   const meta = [
     `${getPlanDisplayName(billingPlan, catalog)} plan`,
     members ? `${members} member${members === 1 ? '' : 's'}` : null,

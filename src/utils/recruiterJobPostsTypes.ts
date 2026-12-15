@@ -166,6 +166,12 @@ export type SingleJobDetails = {
   canStartInterview?: boolean
   /** Company only: the CV match score is below the job's minimum CV score. */
   belowCvMinimum?: boolean
+  /** Company only: null until the candidate finishes every step. */
+  cultureFitAi?: {
+    status: 'pending' | 'ready' | 'failed'
+    score: number | null
+    reason: string | null
+  } | null
 }
 
 export type WaitingFor =
@@ -173,6 +179,7 @@ export type WaitingFor =
   | 'cv_similarity'
   | 'personalized'
   | 'problem_solving'
+  | 'role_fit'
   | 'culture_fit'
   | 'personality'
   | 'ai_interview'

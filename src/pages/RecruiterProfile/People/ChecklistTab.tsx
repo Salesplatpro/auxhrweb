@@ -230,7 +230,6 @@ export const ChecklistTab: React.FC<EmployeeTabProps> = ({
       )}
       <ChecklistTaskDrawer
         open={isAdding}
-        mode="employee"
         isSaving={isSaving}
         onSubmit={handleAdd}
         onClose={() => setIsAdding(false)}

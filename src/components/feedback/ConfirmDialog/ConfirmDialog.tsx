@@ -20,6 +20,7 @@ type ConfirmDialogProps = {
   cancelLabel?: string
   variant?: 'danger' | 'default' | 'ink' | 'gradient'
   isConfirming?: boolean
+  confirmDisabled?: boolean
   onConfirm: () => void
   onCancel: () => void
 }
@@ -35,6 +36,7 @@ export const ConfirmDialog = ({
   cancelLabel = 'Cancel',
   variant = 'default',
   isConfirming = false,
+  confirmDisabled = false,
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) => (
@@ -74,6 +76,7 @@ export const ConfirmDialog = ({
           }
           className={variant === 'danger' ? styles.dangerButton : undefined}
           onClick={onConfirm}
+          disabled={confirmDisabled}
           loading={isConfirming}>
           {confirmLabel}
         </Button>

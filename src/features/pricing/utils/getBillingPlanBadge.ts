@@ -1,24 +1,17 @@
-import { DEFAULT_BILLING_PLAN_KEY, isPayPerUsePlan } from '../types'
-
-const TITLE_CASE = (value: string) =>
-  value
-    .split(/[_-]/)
-    .filter(Boolean)
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join(' ')
+import { isPayPerUsePlan } from '../types'
+import { getPlanDisplayName } from './getPlanDisplayName'
 
 export const getBillingPlanBadge = (billingPlan?: string | null) => {
-  // Pay per Use is the default for every company — there is no "Free" tier to show.
   if (isPayPerUsePlan(billingPlan)) {
     return {
-      status: 'Pay per Use',
+      status: getPlanDisplayName(billingPlan),
       backgroundColor: '#f1f6fd',
       color: '#4279cb',
     }
   }
 
   return {
-    status: TITLE_CASE(billingPlan ?? DEFAULT_BILLING_PLAN_KEY),
+    status: getPlanDisplayName(billingPlan),
     backgroundColor: '#e8f1fc',
     color: '#2441ab',
   }

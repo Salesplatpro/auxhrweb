@@ -2,19 +2,15 @@ import cn from 'classnames'
 import React, { useEffect, useRef, useState } from 'react'
 import { FiArrowRight, FiShield } from 'react-icons/fi'
 import { HiOutlineRocketLaunch, HiOutlineSparkles } from 'react-icons/hi2'
-import { useNavigate } from 'react-router-dom'
 
 import { Spinner } from '@/components/ui/Spinner'
-import { useAuthStore } from '@/features/auth/store/useAuthStore'
-import { notify } from '@/utils/toastNotifications'
+import { useCheckout } from '@/features/billing/hooks/useCheckout'
 
 import { useDisplayCurrency } from '../hooks/useDisplayCurrency'
-import { usePaidCheckout } from '../hooks/usePaidCheckout'
 import { usePricingCatalog } from '../hooks/usePricingCatalog'
 import {
   BillingInterval,
   DEFAULT_BILLING_PLAN_KEY,
-  isSubscriptionPlan,
   PricingPlan,
 } from '../types'
 import { PricingCard } from './PricingCard'
@@ -38,14 +34,11 @@ export const PricingContent: React.FC<PricingContentProps> = ({
 }) => {
   const { catalog, isLoading, error } = usePricingCatalog()
   const { currency, isLoading: isFindingCurrency } = useDisplayCurrency()
-  const { startCheckout, checkingOutPlanKey } = usePaidCheckout()
+  const { selectPlan, checkingOutPlanKey } = useCheckout()
   const [interval, setInterval] = useState<BillingInterval>('monthly')
   const [canPrev, setCanPrev] = useState(false)
   const [canNext, setCanNext] = useState(false)
   const trackRef = useRef<HTMLDivElement>(null)
-  const navigate = useNavigate()
-  const isLoggedIn = useAuthStore((state) => state.isLoggedIn)
-  const userRole = useAuthStore((state) => state.user?.userRole)
 
   const updateCarouselControls = () => {
     const el = trackRef.current
@@ -90,30 +83,8 @@ export const PricingContent: React.FC<PricingContentProps> = ({
   const isYearly = interval === 'annually'
   const salesHref = catalog.contact.href
 
-  const onSelect = async (plan: PricingPlan) => {
-    if (plan.key === DEFAULT_BILLING_PLAN_KEY) {
-      if (variant === 'dashboard' || (isLoggedIn && userRole === 'recruiter')) {
-        notify(
-          'info',
-          'Pay per Use is billed when you post a job — no monthly subscription.',
-        )
-        navigate('/recruiterDashboard/myJobPosts')
-        return
-      }
-      navigate('/register')
-      return
-    }
-
-    if (!isSubscriptionPlan(plan)) {
-      notify('error', 'This plan is not available for checkout.')
-      return
-    }
-
-    const checkoutInterval: BillingInterval =
-      isYearly && plan.yearlyAmountNgn == null ? 'monthly' : interval
-
-    await startCheckout(plan.key, checkoutInterval)
-  }
+  const onSelect = (plan: PricingPlan) =>
+    selectPlan(plan, interval, { inDashboard: variant === 'dashboard' })
 
   return (
     <div className={styles.page}>

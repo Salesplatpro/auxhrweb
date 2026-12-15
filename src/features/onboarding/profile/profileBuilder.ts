@@ -191,7 +191,4 @@ export const describeCvReading = (
   return parts.length ? `AI read ${parts.join(' and ')}` : null
 }
 
-export const formatFileSize = (bytes: number) =>
-  bytes < 1024 * 1024
-    ? `${Math.max(1, Math.round(bytes / 1024))} KB`
-    : `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+export { formatFileSize } from '@/utils/formatFileSize'

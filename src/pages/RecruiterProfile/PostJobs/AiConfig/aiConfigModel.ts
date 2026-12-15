@@ -12,6 +12,7 @@ export interface AiConfigFieldValues {
   noOfCultureFitQuestions: string | number
   aiInterview: string
   aiInterviewMode: string
+  noOfReferees: string | number
   personalityEvaluation: string
   noOfEIQuestions: string | number
   noOfSNQuestions: string | number
@@ -35,6 +36,7 @@ export const AI_CONFIG_DEFAULT_VALUES: AiConfigFieldValues = {
   noOfCultureFitQuestions: '',
   aiInterview: 'false',
   aiInterviewMode: 'audio_video',
+  noOfReferees: '2',
   personalityEvaluation: 'false',
   noOfEIQuestions: '',
   noOfSNQuestions: '',

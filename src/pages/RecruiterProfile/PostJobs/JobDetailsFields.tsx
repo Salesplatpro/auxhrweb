@@ -18,6 +18,7 @@ import { TagInput } from '@/components/forms/TagInput/TagInput'
 import TextField from '@/components/forms/TextField'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { Switch } from '@/components/ui/Switch'
+import { useHiringManagers } from '@/features/organizations/hooks/useHiringManagers'
 import { PostJobFormValues } from '@/utils/jobPostTypes'
 
 import { AiFieldActions } from './AiAssist/AiFieldActions'
@@ -76,6 +77,7 @@ export const JobDetailsFields = ({
   jobId,
 }: JobDetailsFieldsProps) => {
   const roleName = useRoleName(values.role)
+  const hiringManagers = useHiringManagers()
   const aiContext: JobAiContext = {
     role: roleName,
     experienceLevel: values.experienceLevel,
@@ -136,6 +138,23 @@ export const JobDetailsFields = ({
             type="date"
           />
         </div>
+
+        {hiringManagers.canChoose && hiringManagers.options.length > 0 && (
+          <Select
+            name="hiringManagerUserId"
+            label="Hiring manager (optional)"
+            options={[
+              { value: '', label: 'No hiring manager' },
+              ...hiringManagers.options.map((option) => ({
+                value: option.userId,
+                label: option.name,
+                description: option.roleName,
+              })),
+            ]}
+            value={values.hiringManagerUserId ?? ''}
+            onChange={(value) => setFieldValue('hiringManagerUserId', value)}
+          />
+        )}
 
         <div className={styles.fieldGroup}>
           <AiFieldActions

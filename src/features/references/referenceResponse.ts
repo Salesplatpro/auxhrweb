@@ -13,7 +13,7 @@ export type LinkGoneDetails = {
 
 export const ANSWER_MAX_LENGTH = 2000
 
-export type LinkProblem = 'expired' | 'missing'
+export type LinkProblem = 'expired' | 'used' | 'missing'
 
 export const answersComplete = (
   questions: ReferenceQuestion[],
@@ -26,8 +26,21 @@ export const answersComplete = (
 export const answersWithinLimit = (answers: Record<string, string>) =>
   Object.values(answers).every((answer) => answer.length <= ANSWER_MAX_LENGTH)
 
-export const linkProblemFor = (status?: number): LinkProblem | null => {
-  if (status === 410) return 'expired'
+/** One id per tab and link, so a refresh is not counted as another click. */
+export const visitIdFor = (token: string): string => {
+  const key = `reference-visit:${token}`
+  const known = sessionStorage.getItem(key)
+  if (known) return known
+  const visit = crypto.randomUUID()
+  sessionStorage.setItem(key, visit)
+  return visit
+}
+
+export const linkProblemFor = (
+  status?: number,
+  code?: string,
+): LinkProblem | null => {
+  if (status === 410) return code === 'REFERENCE_LINK_USED' ? 'used' : 'expired'
   if (status === 404 || status === 400) return 'missing'
   return null
 }

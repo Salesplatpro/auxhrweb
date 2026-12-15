@@ -41,6 +41,29 @@ const TestCard = ({ title, score }: { title: string; score?: number | null }) =>
     </PagePanel>
   )
 
+const CultureFitCard = ({
+  fit,
+}: {
+  fit: NonNullable<ApplicationDetail['cultureFitAi']>
+}) => (
+  <PagePanel title="Culture fit" action={<AiSuggestion />}>
+    <div className={styles.stack}>
+      {fit.score != null ? (
+        <>
+          <ScoreBar label="Culture fit" score={fit.score} />
+          {fit.reason && <p className={styles.muted}>{fit.reason}</p>}
+        </>
+      ) : (
+        <p className={styles.muted}>
+          {fit.status === 'failed'
+            ? "We couldn't work out the culture fit."
+            : 'Working out the culture fit…'}
+        </p>
+      )}
+    </div>
+  </PagePanel>
+)
+
 const PersonalityCard = ({
   application,
   onChanged,
@@ -149,6 +172,9 @@ export const PanelOverview = ({
         />
       </StatGrid>
 
+      {application.cultureFitAi && (
+        <CultureFitCard fit={application.cultureFitAi} />
+      )}
       <PersonalityCard application={application} onChanged={onChanged} />
       <TestCard
         title="Problem-solving test"

@@ -20,6 +20,7 @@ import {
 
 import { AssignableTeammate, AssignPeopleDrawer } from './AssignPeopleDrawer'
 import styles from './CompanyMembersPanel.module.scss'
+import { MemberRoleDialog } from './MemberRoleDialog'
 
 interface CompanyMembersPanelProps {
   organization: Organization
@@ -50,6 +51,9 @@ export const CompanyMembersPanel: React.FC<CompanyMembersPanelProps> = ({
   const [assigning, setAssigning] = useState<AssignableTeammate | null>(null)
   const [titling, setTitling] = useState<OrganizationMember | null>(null)
   const [titleDraft, setTitleDraft] = useState('')
+  const [changingRole, setChangingRole] = useState<OrganizationMember | null>(
+    null,
+  )
 
   const handleToggle = (member: OrganizationMember, next: boolean) => {
     if (next) {
@@ -90,6 +94,9 @@ export const CompanyMembersPanel: React.FC<CompanyMembersPanelProps> = ({
             <p className={styles.name}>{fullNameOf(member)}</p>
             <p className={styles.meta}>
               {member.workEmail || member.user.email}
+              {!isOwner(member) && member.roleName
+                ? `, ${member.roleName}`
+                : ''}
             </p>
           </div>
         </div>
@@ -136,6 +143,14 @@ export const CompanyMembersPanel: React.FC<CompanyMembersPanelProps> = ({
               />
             }
             items={[
+              ...(isOwner(member)
+                ? []
+                : [
+                    {
+                      label: 'Change role',
+                      onClick: () => setChangingRole(member),
+                    },
+                  ]),
               {
                 label: 'Set job title',
                 onClick: () => openTitle(member),
@@ -220,6 +235,14 @@ export const CompanyMembersPanel: React.FC<CompanyMembersPanelProps> = ({
         teammate={assigning}
         onClose={() => setAssigning(null)}
       />
+      {changingRole && (
+        <MemberRoleDialog
+          organizationId={organization.id}
+          member={changingRole}
+          name={fullNameOf(changingRole)}
+          onClose={() => setChangingRole(null)}
+        />
+      )}
     </PagePanel>
   )
 }

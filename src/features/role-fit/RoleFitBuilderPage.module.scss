@@ -1,0 +1,43 @@
+.actions,
+.rowActions,
+.drawerFooter {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.rowActions,
+.drawerFooter {
+  justify-content: flex-end;
+}
+
+.form,
+.rules,
+.preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.rules {
+  max-width: 32rem;
+}
+
+.preview {
+  padding-left: var(--space-4);
+}
+
+.previewItem,
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.question {
+  white-space: pre-wrap;
+}
+
+.muted {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}

@@ -13,6 +13,9 @@ import {
 import { EmptyState } from '@/components/ui/EmptyState'
 import { FilterBar, FilterFieldConfig } from '@/components/ui/FilterPanel'
 import { VerdictBadge } from '@/components/ui/VerdictBadge'
+import { PlanSwitchHint } from '@/features/billing/components/PlanSwitchHint'
+import { BULK_FLAG } from '@/features/billing/featureKeys'
+import { useEntitlements } from '@/features/billing/hooks/useEntitlements'
 import { useBroadcastMessage } from '@/features/messaging/hooks/useBroadcastMessage'
 import { usePeopleAccess } from '@/features/people/hooks/usePeopleAccess'
 import { useProfile } from '@/features/profile/hooks/useProfile'
@@ -63,6 +66,7 @@ const SHORTLIST_FILTER_FIELDS: FilterFieldConfig<ShortlistFilterValues>[] = [
 export const Shortlist = () => {
   const { data, isLoading } = useGetRecruiterShortlistQuery({})
   const { sendBroadcast, isBroadcasting } = useBroadcastMessage()
+  const noBroadcast = useEntitlements().lacks(BULK_FLAG)
   const [filters, setFilters] = useState<ShortlistFilterValues>(
     defaultShortlistFilters,
   )
@@ -260,9 +264,13 @@ export const Shortlist = () => {
             <Button
               size="sm"
               loading={isBroadcasting}
+              disabled={noBroadcast}
               onClick={() => setMessageOpen(true)}>
               Message selected
             </Button>
+            <PlanSwitchHint flag={BULK_FLAG}>
+              Messaging several people at once is not part of your plan.
+            </PlanSwitchHint>
           </div>
         )}
         {messageOpen && (

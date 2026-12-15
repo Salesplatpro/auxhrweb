@@ -19,6 +19,7 @@ export interface AiConfigApiRecord {
   noOfCultureFitQuestions?: number | null
   aiInterview?: boolean
   aiInterviewMode?: string | null
+  noOfReferees?: number | null
   personalityEvaluation?: boolean
   noOfEIQuestions?: number | null
   noOfSNQuestions?: number | null
@@ -44,6 +45,7 @@ export const aiConfigFromApi = (
   noOfCultureFitQuestions: config.noOfCultureFitQuestions ?? '',
   aiInterview: config.aiInterview ? 'true' : 'false',
   aiInterviewMode: config.aiInterviewMode || 'audio_video',
+  noOfReferees: config.noOfReferees ?? '',
   personalityEvaluation: config.personalityEvaluation ? 'true' : 'false',
   noOfEIQuestions: config.noOfEIQuestions ?? '',
   noOfSNQuestions: config.noOfSNQuestions ?? '',
@@ -123,6 +125,7 @@ export const aiConfigToPayload = (values: AiConfigFieldValues) => {
     problemSolvingAssessment: values.problemSolvingAssessment === 'true',
     cultureFitAssessment: values.cultureFitAssessment === 'true',
     aiInterview: values.aiInterview === 'true',
+    noOfReferees: values.noOfReferees === '' ? null : values.noOfReferees,
     personalityEvaluation: values.personalityEvaluation === 'true',
   }
 }

@@ -59,6 +59,12 @@
   }
 }
 
+.step .outcome {
+  border-color: transparent;
+  background: none;
+  font-size: var(--text-xl);
+}
+
 .body {
   display: flex;
   flex: 1;

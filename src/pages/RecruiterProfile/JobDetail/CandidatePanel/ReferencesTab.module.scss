@@ -29,6 +29,35 @@
   }
 }
 
+.person {
+  min-width: 0;
+}
+
+.link {
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+
+  summary {
+    cursor: pointer;
+  }
+}
+
+.linkFacts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-1) var(--space-3);
+  margin: var(--space-2) 0;
+
+  dd {
+    margin: 0;
+  }
+}
+
+.opens {
+  margin: 0;
+  padding-left: var(--space-4);
+}
+
 .side {
   display: flex;
   flex-wrap: wrap;

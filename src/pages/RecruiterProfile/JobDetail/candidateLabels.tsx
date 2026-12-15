@@ -34,6 +34,7 @@ const WAITING_FOR: Record<WaitingFor, string> = {
   cv_similarity: 'the CV match',
   personalized: 'the tailored questions',
   problem_solving: 'the problem-solving test',
+  role_fit: 'the role-fit test',
   culture_fit: 'the culture-fit test',
   personality: 'the personality test',
   ai_interview: 'the AI interview',

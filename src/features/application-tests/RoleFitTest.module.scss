@@ -1,0 +1,11 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.timer {
+  align-self: flex-end;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}

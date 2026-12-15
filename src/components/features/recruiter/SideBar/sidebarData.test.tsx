@@ -38,7 +38,7 @@ describe('recruiterNavSections', () => {
     ])
   })
 
-  it('shows all eight People links to the owner and people managers', () => {
+  it('shows all eleven People links to the owner and people managers', () => {
     const people = recruiterNavSections({}, true).find(
       (section) => section.label === 'People',
     )
@@ -50,8 +50,22 @@ describe('recruiterNavSections', () => {
       'Benefits',
       'Commission plans',
       'Headcount cost',
+      'Goal cycles',
+      'Weekly reports',
       'Quarterly review',
       'Access log',
+      'HR admins',
+    ])
+  })
+
+  it('gives a department HR admin only the pages they can use', () => {
+    const people = recruiterNavSections({}, true, true).find(
+      (section) => section.label === 'People',
+    )
+
+    expect(people?.items.map((item) => item.name)).toEqual([
+      'Employees',
+      'Weekly reports',
     ])
   })
 

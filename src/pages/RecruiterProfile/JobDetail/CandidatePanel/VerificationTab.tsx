@@ -1,12 +1,13 @@
 import React, { useState } from 'react'
 import { LuArrowLeft } from 'react-icons/lu'
+import { useNavigate } from 'react-router-dom'
 import useSWR from 'swr'
 
-import { ConfirmDialog } from '@/components/feedback'
 import { StatusBadge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Spinner } from '@/components/ui/Spinner'
+import { TextLink } from '@/components/ui/TextLink'
 import {
   allRestricted,
   canOrder,
@@ -25,9 +26,9 @@ import {
   fetchCheckHistory,
   fetchChecks,
   fetchIdNumber,
-  orderCheck,
   requestConsent,
 } from '@/features/checks/checksService'
+import { checksPaths } from '@/features/checks/paths'
 import type {
   ApplicationCheck,
   CheckType,
@@ -174,8 +175,7 @@ export const VerificationTab = ({
     () => fetchChecks(applicationId),
     { revalidateOnFocus: false, revalidateOnReconnect: false },
   )
-  const [ordering, setOrdering] = useState<CheckType | null>(null)
-  const [isOrdering, setIsOrdering] = useState(false)
+  const navigate = useNavigate()
   const [entering, setEntering] = useState<OpenCheck | null>(null)
   const [historyOf, setHistoryOf] = useState<OpenCheck | null>(null)
   const [asking, setAsking] = useState(false)
@@ -197,25 +197,6 @@ export const VerificationTab = ({
   const byType = new Map<CheckType, ApplicationCheck>(
     data.checks.map((check) => [check.type, check]),
   )
-
-  const order = async () => {
-    if (!ordering) return
-    setIsOrdering(true)
-    try {
-      await orderCheck(applicationId, ordering)
-      await mutate()
-      notify('success', 'Check ordered')
-      setOrdering(null)
-    } catch (orderError) {
-      notify(
-        'error',
-        getErrorMessage(orderError, "We couldn't order that check."),
-        { autoClose: 4000 },
-      )
-    } finally {
-      setIsOrdering(false)
-    }
-  }
 
   const ask = async () => {
     setAsking(true)
@@ -250,8 +231,8 @@ export const VerificationTab = ({
         {data.consent === 'declined'
           ? `${firstName} declined checks, so none can be ordered.`
           : data.consent === 'requested'
-          ? `Waiting for ${firstName} to agree to checks. You can order once they agree.`
-          : `${firstName} has not been asked yet. You can order once they agree.`}
+          ? `Waiting for ${firstName} to agree to checks. You can pay now and the checks start once they agree.`
+          : `${firstName} has not been asked yet. Paying for checks sends the request.`}
       </p>
       {data.consent === 'not_requested' && (
         <Button
@@ -283,7 +264,12 @@ export const VerificationTab = ({
 
   return (
     <div className={styles.stack}>
-      <section className={styles.card}>{summary}</section>
+      <section className={styles.card}>
+        {summary}
+        <TextLink to={checksPaths.summary(applicationId)}>
+          Open the verification summary
+        </TextLink>
+      </section>
       {CHECK_ROWS.map((row) => {
         const check = byType.get(row.type)
         const open = check && isOpen(check) ? check : null
@@ -320,8 +306,10 @@ export const VerificationTab = ({
                     <Button
                       variant="outline"
                       size="sm"
-                      disabled={!ready}
-                      onClick={() => setOrdering(row.type)}>
+                      disabled={data.consent === 'declined'}
+                      onClick={() =>
+                        navigate(checksPaths.order(applicationId, row.type))
+                      }>
                       Order
                     </Button>
                   )}
@@ -349,16 +337,6 @@ export const VerificationTab = ({
         )
       })}
 
-      <ConfirmDialog
-        open={ordering !== null}
-        title={`Order ${ordering ?? ''} check?`}
-        description={`For ${candidateName}. The order is written to the check's history.`}
-        confirmLabel="Order"
-        variant="ink"
-        isConfirming={isOrdering}
-        onConfirm={() => void order()}
-        onCancel={() => setOrdering(null)}
-      />
       {entering && (
         <ResultModal
           check={entering}

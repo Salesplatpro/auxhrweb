@@ -94,11 +94,9 @@ const ActionsCell = ({ staff, canEdit, onInvite, onEnd }: ActionsCellProps) => {
 export const Employees = () => {
   const navigate = useNavigate()
   const { profile } = useProfile()
-  const {
-    organizationId,
-    canManagePeople: canEdit,
-    assignedCount,
-  } = usePeopleAccess()
+  const { organizationId, canManagePeople, isDepartmentAdmin, assignedCount } =
+    usePeopleAccess()
+  const canEdit = canManagePeople && !isDepartmentAdmin
   const [page, setPage] = useState(1)
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS)
   const [addOpen, setAddOpen] = useState(false)
@@ -270,8 +268,8 @@ export const Employees = () => {
               <HeroGhost onClick={() => void exportStaffCsv()}>
                 Export
               </HeroGhost>
-              <HeroGhost onClick={() => navigate(peoplePaths.defaultChecklist)}>
-                Default checklist
+              <HeroGhost onClick={() => navigate(peoplePaths.onboarding)}>
+                Onboarding
               </HeroGhost>
             </>
           )

@@ -26,9 +26,9 @@ export const useOrganizationInvites = (organizationId: string | null) => {
 
   const { trigger: triggerSend, isMutating: isSending } = useSWRMutation(
     organizationId ? invitesKey(organizationId) : null,
-    (_key, { arg: email }: { arg: string }) =>
+    (_key, { arg }: { arg: { email: string; role?: string | null } }) =>
       organizationId
-        ? sendOrganizationInvite(organizationId, { email })
+        ? sendOrganizationInvite(organizationId, arg)
         : Promise.reject(new Error('No organization selected')),
   )
 
@@ -40,9 +40,9 @@ export const useOrganizationInvites = (organizationId: string | null) => {
         : Promise.reject(new Error('No organization selected')),
   )
 
-  const sendInvite = async (email: string) => {
+  const sendInvite = async (email: string, role?: string | null) => {
     try {
-      await triggerSend(email)
+      await triggerSend({ email, role: role ?? null })
       await mutate()
       notify('success', 'Invite sent by email')
       return true

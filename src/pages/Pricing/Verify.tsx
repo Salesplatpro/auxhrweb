@@ -4,6 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useSWRConfig } from 'swr'
 
 import { Spinner } from '@/components/ui/Spinner'
+import { checksPaths } from '@/features/checks/paths'
 import { organizationUsageKey } from '@/features/organizations/hooks/useOrganizationUsage'
 import { planHistoryKey } from '@/features/pricing/hooks/usePlanHistory'
 import { verifyPaidCheckout } from '@/features/pricing/services/checkoutService'
@@ -59,6 +60,12 @@ const VerifyPaymentPage: React.FC = () => {
           dispatch(talentApi.util.invalidateTags(['Jobs']))
           notify('success', 'Payment verified. Your job is now live.')
           navigate('/recruiterDashboard/myJobPosts')
+          return
+        }
+
+        if (data?.applicationId) {
+          notify('success', 'Payment verified. Your checks are paid for.')
+          navigate(checksPaths.summary(data.applicationId))
           return
         }
 

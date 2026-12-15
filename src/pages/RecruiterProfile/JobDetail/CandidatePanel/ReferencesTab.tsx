@@ -8,6 +8,7 @@ import { EmptyState } from '@/components/ui/EmptyState'
 import { Spinner } from '@/components/ui/Spinner'
 import {
   REFERENCE_STATUS_LABEL,
+  ReferenceStatus,
   relationshipLabel,
 } from '@/features/references/referenceRules'
 import {
@@ -15,7 +16,10 @@ import {
   fetchCompanyReferences,
   resendReferenceRequest,
 } from '@/features/references/referencesService'
-import type { RefereeWithAnswers } from '@/features/references/types'
+import type {
+  RefereeWithAnswers,
+  ReferenceLink,
+} from '@/features/references/types'
 import { getErrorMessage } from '@/utils/getErrorMessage'
 import { notify } from '@/utils/toastNotifications'
 
@@ -49,6 +53,64 @@ const STATUS_COLOURS = {
     color: 'var(--color-text-muted)',
   },
 } as const
+
+const dateTime = (iso: string) =>
+  new Date(iso).toLocaleString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+
+const linkState = (status: ReferenceStatus, link: ReferenceLink) => {
+  if (status === 'answered') return 'Answered, link closed'
+  if (status === 'expired') return 'Expired'
+  return link.revoked ? 'Used up, can no longer be opened' : 'Active'
+}
+
+const LinkDetails = ({
+  referee,
+  link,
+}: {
+  referee: RefereeWithAnswers
+  link: ReferenceLink
+}) => (
+  <details className={styles.link}>
+    <summary>
+      Reference link · opened {link.opens} of {link.maxOpens} times
+    </summary>
+    <dl className={styles.linkFacts}>
+      <dt>Link</dt>
+      <dd>{linkState(referee.status, link)}</dd>
+      {referee.sentAt && (
+        <>
+          <dt>Sent</dt>
+          <dd>{dateTime(referee.sentAt)}</dd>
+        </>
+      )}
+      <dt>Expires</dt>
+      <dd>{dateTime(referee.expiresAt)}</dd>
+      {referee.answeredAt && (
+        <>
+          <dt>Answered</dt>
+          <dd>{dateTime(referee.answeredAt)}</dd>
+        </>
+      )}
+    </dl>
+    {link.history.length > 0 && (
+      <ol className={styles.opens}>
+        {link.history.map((open, index) => (
+          <li key={`${open.at}-${index}`} className={styles.muted}>
+            {dateTime(open.at)} · {open.ip || 'Unknown IP address'} ·{' '}
+            {open.userAgent || 'Unknown device'}
+            {!open.currentLink && ' · earlier link'}
+          </li>
+        ))}
+      </ol>
+    )}
+  </details>
+)
 
 const AnswersView = ({
   referee,
@@ -142,11 +204,14 @@ export const ReferencesTab = ({ applicationId }: { applicationId: string }) => {
       <h3 className={styles.sectionTitle}>Referees</h3>
       {data.references.map((referee) => (
         <section key={referee.id} className={styles.card}>
-          <div>
+          <div className={styles.person}>
             <p className={styles.name}>{referee.name}</p>
             <p className={styles.muted}>
               {relationshipLabel(referee.relationship)} · {referee.email}
             </p>
+            {referee.sentAt && referee.link && (
+              <LinkDetails referee={referee} link={referee.link} />
+            )}
           </div>
           <div className={styles.side}>
             <StatusBadge

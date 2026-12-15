@@ -65,4 +65,23 @@ describe('InterviewTab', () => {
       screen.getByText('Switched tab or app · during question 2'),
     ).toBeTruthy()
   })
+
+  it.each([
+    ['processing', "We're turning the answers into text."],
+    ['in_progress', 'Interview in progress'],
+  ] as const)(
+    'plays recorded answers while the interview is %s',
+    (status, message) => {
+      render(
+        <InterviewTab
+          interview={{ ...interview, status, failed: false }}
+          candidate={{ firstName: 'Ada', lastName: 'Obi' }}
+        />,
+      )
+
+      expect(screen.getByText(message)).toBeTruthy()
+      expect(screen.getByText('Player')).toBeTruthy()
+      expect(screen.getByText(/Tell me about your work/)).toBeTruthy()
+    },
+  )
 })

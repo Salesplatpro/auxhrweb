@@ -8,6 +8,7 @@ import { PageShell } from '@/components/layout/PageShell'
 import { Button, EmptyState } from '@/components/ui'
 import { Avatar } from '@/components/ui/Avatar'
 import { ColumnDef, DataTable } from '@/components/ui/DataTable'
+import { FilterChip } from '@/components/ui/FilterChip/FilterChip'
 import { Pagination } from '@/components/ui/Pagination'
 import { Pill } from '@/components/ui/Pill'
 import { useOrganizationMembers } from '@/features/organizations/hooks/useOrganizationMembers'
@@ -20,8 +21,10 @@ import {
 import { peoplePaths } from '@/features/people/paths'
 import { AccessLogEntry } from '@/features/people/types'
 import {
-  ACCESS_FILTER_OPTIONS,
+  ACCESS_GROUPS,
   accessLabel,
+  accessRoleLabel,
+  accessWhose,
 } from '@/features/people/utils/accessLog'
 import { formatDateTime, toDateOnly } from '@/features/people/utils/formatDate'
 
@@ -66,36 +69,46 @@ const periodStart = (days: string) => {
 
 const COLUMNS: ColumnDef<AccessLogEntry>[] = [
   {
+    key: 'when',
+    header: 'When',
+    render: (entry) => formatDateTime(entry.createdAt),
+  },
+  {
     key: 'who',
-    header: 'Who',
+    header: 'Who opened it',
     render: (entry) => {
       const [firstName = '', ...rest] = entry.actorName.split(' ')
+      const role = accessRoleLabel(entry.actorRole)
       return (
         <span className={styles.who}>
           <Avatar firstName={firstName} lastName={rest.join(' ')} size="sm" />
-          {entry.actorName}
+          <span>
+            {entry.actorName}
+            {role && <span className={styles.role}>, {role}</span>}
+          </span>
         </span>
       )
     },
   },
   {
     key: 'whose',
-    header: 'Whose record',
-    render: (entry) => entry.staffName,
+    header: 'Whose data',
+    render: accessWhose,
   },
   {
     key: 'what',
-    header: 'What they opened',
-    render: (entry) => (
-      <Pill tone="neutral" size="sm">
-        {accessLabel(entry.resource)}
-      </Pill>
-    ),
+    header: 'What was opened',
+    render: (entry) =>
+      entry.detail || (
+        <Pill tone="neutral" size="sm">
+          {accessLabel(entry.resource)}
+        </Pill>
+      ),
   },
   {
-    key: 'when',
-    header: 'When',
-    render: (entry) => formatDateTime(entry.createdAt),
+    key: 'from',
+    header: 'From',
+    render: (entry) => entry.source || 'Not recorded',
   },
 ]
 
@@ -123,6 +136,10 @@ export const AccessLog = () => {
     limit: ROWS_PER_PAGE,
     offset: (page - 1) * ROWS_PER_PAGE,
   })
+
+  const group =
+    ACCESS_GROUPS.find((option) => option.value === filters.resource) ??
+    ACCESS_GROUPS[0]
 
   const change = (key: keyof Filters) => (value: string) => {
     setFilters((current) => ({ ...current, [key]: value }))
@@ -164,7 +181,16 @@ export const AccessLog = () => {
           { label: 'Access log' },
         ]}
         title="Access log"
-        description="Every time someone opened a staff record. Only the owner sees this page."
+        description="Every time someone opens another person's data, it is recorded here. Only the owner sees this page."
+        actions={
+          <Button
+            variant="outline"
+            icon={<HiOutlineArrowDownTray />}
+            loading={isSaving}
+            onClick={() => exportAccessLog(query)}>
+            Export CSV
+          </Button>
+        }
       />
 
       {hasError ? (
@@ -175,10 +201,20 @@ export const AccessLog = () => {
       ) : (
         <PagePanel
           flush
-          title="Activity"
+          title={group.title}
           hint={`${total} ${total === 1 ? 'record' : 'records'} opened ${
             PERIOD_HINTS[filters.days]
           }`}>
+          <div className={styles.chips}>
+            {ACCESS_GROUPS.map((option) => (
+              <FilterChip
+                key={option.value || 'all'}
+                active={filters.resource === option.value}
+                onClick={() => change('resource')(option.value)}>
+                {option.label}
+              </FilterChip>
+            ))}
+          </div>
           <div className={styles.filters}>
             <Select
               options={memberOptions}
@@ -192,23 +228,10 @@ export const AccessLog = () => {
               searchable
             />
             <Select
-              options={ACCESS_FILTER_OPTIONS}
-              value={filters.resource}
-              onChange={change('resource')}
-            />
-            <Select
               options={PERIOD_OPTIONS}
               value={filters.days}
               onChange={change('days')}
             />
-            <Button
-              className={styles.export}
-              variant="outline"
-              icon={<HiOutlineArrowDownTray />}
-              loading={isSaving}
-              onClick={() => exportAccessLog(query)}>
-              Export
-            </Button>
           </div>
           <DataTable
             columns={COLUMNS}
@@ -233,6 +256,9 @@ export const AccessLog = () => {
               onPageChange={setPage}
             />
           )}
+          <p className={styles.note}>
+            Entries cannot be edited or deleted, by anyone.
+          </p>
         </PagePanel>
       )}
     </PageShell>

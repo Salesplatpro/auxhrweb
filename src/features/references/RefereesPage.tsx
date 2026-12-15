@@ -18,10 +18,10 @@ import { notify } from '@/utils/toastNotifications'
 
 import styles from './RefereesPage.module.scss'
 import {
-  canNameAnotherReferee,
+  DEFAULT_MAX_REFEREES,
   EMPTY_REFEREE,
-  MAX_REFEREES,
   REFEREE_RELATIONSHIPS,
+  refereeCountLabel,
   RefereeFormValues,
   refereesSchema,
   REFERENCE_STATUS_LABEL,
@@ -57,7 +57,8 @@ const longDate = (iso: string) =>
 
 export const RefereesPage = () => {
   const { applicationId = '' } = useParams<{ applicationId: string }>()
-  const { data: pipeline } = useApplicationPipelineQuery(applicationId)
+  const { data: pipeline, isLoading: pipelineLoading } =
+    useApplicationPipelineQuery(applicationId)
   const { data, isLoading, error, mutate } = useSWR(
     `/references/applications/${applicationId}`,
     () => listReferees(applicationId),
@@ -70,7 +71,7 @@ export const RefereesPage = () => {
     title: job ? `Application · ${job.title}` : 'Application',
   }
 
-  if (isLoading) return <Spinner fullPage />
+  if (isLoading || pipelineLoading) return <Spinner fullPage />
   if (error || !data) {
     return (
       <PublicShell {...shell}>
@@ -84,7 +85,11 @@ export const RefereesPage = () => {
   }
 
   const existing = data.references
-  const slots = MAX_REFEREES - existing.length
+  const step = pipeline?.steps.find((item) => item.key === 'references')
+  const required = step?.requiredReferees ?? null
+  const most = step?.maxReferees ?? DEFAULT_MAX_REFEREES
+  const slots = most - existing.length
+  const fewest = existing.length === 0 ? required ?? 1 : 1
   const firstSentAt = existing.find((referee) => referee.sentAt)?.sentAt
 
   const handleSubmit = async (rows: RefereeFormValues[], reset: () => void) => {
@@ -109,8 +114,9 @@ export const RefereesPage = () => {
     <PublicShell {...shell}>
       <h1 className={styles.title}>Add your referees</h1>
       <p className={styles.lead}>
-        Add up to {MAX_REFEREES} people who can speak about your work. The
-        company emails them its questions when it is ready.
+        Add {required === null && 'up to '}
+        {refereeCountLabel(most)} who can speak about your work. The company
+        emails them its questions when it is ready.
       </p>
 
       {existing.map((referee, index) => (
@@ -143,9 +149,12 @@ export const RefereesPage = () => {
       {slots > 0 && (
         <ValidatedForm
           initialValues={{
-            referees: existing.length === 0 ? [{ ...EMPTY_REFEREE }] : [],
+            referees:
+              existing.length === 0
+                ? Array.from({ length: fewest }, () => ({ ...EMPTY_REFEREE }))
+                : [],
           }}
-          validationSchema={refereesSchema(slots)}
+          validationSchema={refereesSchema(fewest, slots)}
           validateOnMount={false}
           onSubmit={(values, { resetForm }) =>
             handleSubmit(values.referees, () =>
@@ -220,9 +229,7 @@ export const RefereesPage = () => {
                       </p>
                     )}
                     <div className={styles.actions}>
-                      {canNameAnotherReferee(
-                        existing.length + values.referees.length,
-                      ) && (
+                      {values.referees.length < slots && (
                         <Button
                           type="button"
                           variant="outline"

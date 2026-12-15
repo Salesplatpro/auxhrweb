@@ -10,6 +10,7 @@ import { getErrorMessage } from '@/utils/getErrorMessage'
 
 import { ChoiceTest } from './ChoiceTest'
 import { isTestKind, TEST_KINDS } from './kinds'
+import { RoleFitTest } from './RoleFitTest'
 import { draftKey } from './store'
 import { TestComplete } from './TestComplete/TestComplete'
 import { TestShell } from './TestShell/TestShell'
@@ -27,7 +28,10 @@ const ApplicationTestPage = () => {
     isLoading,
     refetch,
   } = useApplicationPipelineQuery(applicationId)
-  const [answered, setAnswered] = useState<number | null>(null)
+  const [answered, setAnswered] = useState<{
+    answered: number
+    total: number
+  } | null>(null)
 
   if (!isTestKind(kind))
     return <Navigate to={applicationPath(applicationId)} replace />
@@ -63,7 +67,8 @@ const ApplicationTestPage = () => {
         applicationId={applicationId}
         companyName={companyName}
         testLabel={config.label}
-        answered={answered}
+        answered={answered.answered}
+        total={answered.total}
         next={pipeline.nextStep?.key === config.step ? null : pipeline.nextStep}
       />,
     )
@@ -79,10 +84,13 @@ const ApplicationTestPage = () => {
     config,
     context: `${job.title} · ${companyName}`,
     draftKey: draftKey(userId, applicationId, kind),
-    onFinished: setAnswered,
+    onFinished: (count: number, total = count) =>
+      setAnswered({ answered: count, total }),
   }
   return shell(
-    kind === 'problem-solving' || kind === 'culture-fit' ? (
+    kind === 'role-fit' ? (
+      <RoleFitTest {...props} />
+    ) : kind === 'problem-solving' || kind === 'culture-fit' ? (
       <ChoiceTest {...props} kind={kind} />
     ) : (
       <TextTest {...props} kind={kind} />

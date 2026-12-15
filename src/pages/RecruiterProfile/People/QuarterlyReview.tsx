@@ -212,13 +212,20 @@ export const QuarterlyReview = () => {
         />
       ) : (
         <>
-          <PagePanel title="Revenue goal">
-            <GoalForm
-              key={`${review.quarter}-${review.goal?.version ?? 0}`}
-              organizationId={organizationId}
-              review={review}
-            />
-          </PagePanel>
+          {review.summaryOnly ? (
+            <Alert variant="info">
+              Your role shows company-wide numbers only, never one
+              person&apos;s.
+            </Alert>
+          ) : (
+            <PagePanel title="Revenue goal">
+              <GoalForm
+                key={`${review.quarter}-${review.goal?.version ?? 0}`}
+                organizationId={organizationId}
+                review={review}
+              />
+            </PagePanel>
+          )}
           <StatGrid>
             <StatCard
               label="Revenue reached"
@@ -249,55 +256,57 @@ export const QuarterlyReview = () => {
               caption="Average across people with goals"
             />
           </StatGrid>
-          {review.truncated && (
+          {review.truncated && !review.summaryOnly && (
             <Alert variant="warning">
               Only the first 1,000 people are shown.
             </Alert>
           )}
-          <PagePanel
-            title="Team"
-            hint="Room for more work is Directional: only a rough guide from the last 4 weeks.">
-            {people.length === 0 ? (
-              <p>No current staff yet.</p>
-            ) : (
-              <div className={styles.tableWrap}>
-                <table className={styles.table}>
-                  <thead>
-                    <tr>
-                      {header('fullName')}
-                      {header('goalProgress')}
-                      {header('score')}
-                      {header('capacity')}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {people.map((person) => (
-                      <tr key={person.staffId}>
-                        <td>
-                          <strong>{person.fullName}</strong>
-                          <span className={styles.muted}>
-                            {person.jobTitle}
-                          </span>
-                        </td>
-                        <td>
-                          {person.goalProgress === null
-                            ? 'No goals'
-                            : `${person.goalProgress}%`}
-                        </td>
-                        <td>
-                          {person.score ?? 'Not enough data'}
-                          {person.score !== null && person.partial && (
-                            <span className={styles.muted}>Partial</span>
-                          )}
-                        </td>
-                        <td>{CAPACITY_LABELS[person.capacity]}</td>
+          {!review.summaryOnly && (
+            <PagePanel
+              title="Team"
+              hint="Room for more work is Directional: only a rough guide from the last 4 weeks.">
+              {people.length === 0 ? (
+                <p>No current staff yet.</p>
+              ) : (
+                <div className={styles.tableWrap}>
+                  <table className={styles.table}>
+                    <thead>
+                      <tr>
+                        {header('fullName')}
+                        {header('goalProgress')}
+                        {header('score')}
+                        {header('capacity')}
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </PagePanel>
+                    </thead>
+                    <tbody>
+                      {people.map((person) => (
+                        <tr key={person.staffId}>
+                          <td>
+                            <strong>{person.fullName}</strong>
+                            <span className={styles.muted}>
+                              {person.jobTitle}
+                            </span>
+                          </td>
+                          <td>
+                            {person.goalProgress === null
+                              ? 'No goals'
+                              : `${person.goalProgress}%`}
+                          </td>
+                          <td>
+                            {person.score ?? 'Not enough data'}
+                            {person.score !== null && person.partial && (
+                              <span className={styles.muted}>Partial</span>
+                            )}
+                          </td>
+                          <td>{CAPACITY_LABELS[person.capacity]}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </PagePanel>
+          )}
         </>
       )}
     </PageShell>

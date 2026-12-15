@@ -11,6 +11,17 @@ const questions = (step: PipelineStep) =>
 const join = (parts: Array<string | null | false | undefined>) =>
   parts.filter(Boolean).join(' · ')
 
+const referees = (step: PipelineStep, unit: 'people' | 'referees') =>
+  step.requiredReferees
+    ? `${step.requiredReferees} ${
+        step.requiredReferees > 1
+          ? unit
+          : unit === 'people'
+          ? 'person'
+          : 'referee'
+      }`
+    : `up to ${step.maxReferees} ${unit}`
+
 export const stepDescription = (
   step: PipelineStep,
   company: string,
@@ -49,8 +60,8 @@ export const stepDescription = (
           step.refereeCount === 1 ? '' : 's'
         } added`
       return current
-        ? `Add up to ${step.maxReferees} people who can vouch for you`
-        : `You'll add up to ${step.maxReferees} referees later`
+        ? `Add ${referees(step, 'people')} who can vouch for you`
+        : `You'll add ${referees(step, 'referees')} later`
     case 'company_review': {
       const outcome =
         step.outcome === 'shortlisted'
@@ -64,7 +75,11 @@ export const stepDescription = (
     }
     default:
       if (done) {
-        if (step.key === 'problem_solving' || step.key === 'culture_fit') {
+        if (
+          step.key === 'problem_solving' ||
+          step.key === 'role_fit' ||
+          step.key === 'culture_fit'
+        ) {
           return step.doneAt ? `Sent ${dayMonth(step.doneAt)}` : 'Sent'
         }
         return step.answersSent ? `${step.answersSent} answers sent` : 'Sent'
@@ -114,7 +129,7 @@ export const nextStepCopy = (pipeline: CandidatePipeline): string => {
     case 'cv_match':
       return 'We’re checking your CV against the role. Nothing to do yet.'
     case 'references':
-      return `Add up to ${step.maxReferees} referees who can vouch for you.`
+      return `Add ${referees(step, 'referees')} who can vouch for you.`
     case 'company_review':
       if (checksWaiting) return checksAsk
       return `${company} is reviewing your application. We’ll let you know when they decide.`

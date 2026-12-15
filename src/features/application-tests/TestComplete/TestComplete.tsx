@@ -17,6 +17,7 @@ type TestCompleteProps = {
   companyName: string
   testLabel: string
   answered: number
+  total: number
   next: PipelineStep | null
 }
 
@@ -25,6 +26,7 @@ export const TestComplete = ({
   companyName,
   testLabel,
   answered,
+  total,
   next,
 }: TestCompleteProps) => {
   const navigate = useNavigate()
@@ -41,7 +43,7 @@ export const TestComplete = ({
           Thanks. Your answers were sent to {companyName}.
         </h1>
         <p className={styles.text}>
-          {testLabel} complete · {answered} of {answered} answered.
+          {testLabel} complete · {answered} of {total} answered.
           {nextTitle && ` Your next step is the ${nextTitle.toLowerCase()}.`}
         </p>
       </div>

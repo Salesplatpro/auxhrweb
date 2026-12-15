@@ -14,10 +14,15 @@ import { useBulkUpdateApplicationStatus } from '@/features/applications/hooks/us
 import { useJobApplications } from '@/features/applications/hooks/useJobApplications'
 import { useRevalidateJob } from '@/features/applications/hooks/useRevalidateJob'
 import {
+  DecisionEmail,
   downloadBulkFitReport,
   JobApplicationsQuery,
   retryMissingVerdicts,
 } from '@/features/applications/services/applicationService'
+import { PlanSwitchHint } from '@/features/billing/components/PlanSwitchHint'
+import { BULK_FLAG } from '@/features/billing/featureKeys'
+import { useEntitlements } from '@/features/billing/hooks/useEntitlements'
+import { useProfile } from '@/features/profile/hooks/useProfile'
 import { useDebouncedValue } from '@/hooks'
 import { getErrorMessage } from '@/utils/getErrorMessage'
 import type {
@@ -38,6 +43,7 @@ import {
   SOURCE_FILTERS,
   VERIFICATION_FILTERS,
 } from './candidateLabels'
+import { BulkShortlistModal } from './CandidatePanel/DecisionModals'
 import styles from './Candidates.module.scss'
 import { CandidatesBoard } from './CandidatesBoard'
 import { CandidatesList } from './CandidatesList'
@@ -97,13 +103,16 @@ const toTarget = (application: SingleJobDetails): AiMessageComposerTarget => ({
 
 type CandidatesTabProps = {
   jobId: string
+  jobTitle: string
   onOpenCandidate: (id: string) => void
 }
 
 export const CandidatesTab = ({
   jobId,
+  jobTitle,
   onOpenCandidate,
 }: CandidatesTabProps) => {
+  const noBulkActions = useEntitlements().lacks(BULK_FLAG)
   const [view, setView] = useState<View>('list')
   const [search, setSearch] = useState('')
   const [moreFilters, setMoreFilters] = useState(DEFAULT_MORE_FILTERS)
@@ -118,6 +127,8 @@ export const CandidatesTab = ({
   >(null)
   const [isDownloading, setIsDownloading] = useState(false)
   const [isRetrying, setIsRetrying] = useState(false)
+  const [shortlisting, setShortlisting] = useState(false)
+  const { profile } = useProfile()
   const q = useDebouncedValue(search.trim(), 300)
   const revalidateJob = useRevalidateJob(jobId)
   const { bulkUpdateStatus, isBulkUpdating } = useBulkUpdateApplicationStatus()
@@ -162,11 +173,15 @@ export const CandidatesTab = ({
   const selectedIds = Array.from(selected).map(String)
   const selectedRows = applications.filter((row) => selected.has(row.id))
 
-  const handleBulkStatus = async (status: 'shortlisted' | 'rejected') => {
+  const handleBulkStatus = async (
+    status: 'shortlisted' | 'rejected',
+    email?: DecisionEmail,
+  ) => {
     try {
       const result = await bulkUpdateStatus({
         applicationIds: selectedIds,
         status,
+        email,
       })
       const { updated, skipped } = result.data
       notify('success', `${updated} candidate(s) ${status}`, {
@@ -175,6 +190,7 @@ export const CandidatesTab = ({
           : undefined,
         autoClose: skipped ? 6000 : undefined,
       })
+      setShortlisting(false)
       setSelected(new Set())
       await revalidateJob()
     } catch (err) {
@@ -316,21 +332,27 @@ export const CandidatesTab = ({
             variant="outline"
             size="sm"
             loading={isBulkUpdating}
+            disabled={noBulkActions}
             onClick={() => void handleBulkStatus('rejected')}>
             Reject
           </Button>
           <Button
             size="sm"
             loading={isBulkUpdating}
-            disabled={!selectedRows.some((row) => row.readyForReview)}
+            disabled={
+              noBulkActions || !selectedRows.some((row) => row.readyForReview)
+            }
             title={
               selectedRows.some((row) => row.readyForReview)
                 ? undefined
                 : 'None of these candidates has finished every step yet'
             }
-            onClick={() => void handleBulkStatus('shortlisted')}>
+            onClick={() => setShortlisting(true)}>
             Shortlist
           </Button>
+          <PlanSwitchHint flag={BULK_FLAG}>
+            Changing several candidates at once is not part of your plan.
+          </PlanSwitchHint>
           <Button
             variant="outline"
             size="sm"
@@ -399,6 +421,18 @@ export const CandidatesTab = ({
             />
           )}
         </>
+      )}
+
+      {shortlisting && (
+        <BulkShortlistModal
+          count={selected.size}
+          saving={isBulkUpdating}
+          jobTitle={jobTitle}
+          companyName={profile?.activeOrganization?.name}
+          senderName={profile?.firstName}
+          onCancel={() => setShortlisting(false)}
+          onConfirm={(email) => void handleBulkStatus('shortlisted', email)}
+        />
       )}
 
       <AiMessageComposer

@@ -4,6 +4,7 @@ import {
   LuDownload,
   LuFileText,
   LuMessageSquare,
+  LuUndo2,
   LuX,
 } from 'react-icons/lu'
 
@@ -16,7 +17,10 @@ import { Spinner } from '@/components/ui/Spinner'
 import { Tabs } from '@/components/ui/Tabs'
 import { useApplication } from '@/features/applications/hooks/useApplication'
 import { useRevalidateJob } from '@/features/applications/hooks/useRevalidateJob'
-import { downloadCandidateFitReport } from '@/features/applications/services/applicationService'
+import {
+  downloadCandidateFitReport,
+  updateApplicationStatus,
+} from '@/features/applications/services/applicationService'
 import { useProfile } from '@/features/profile/hooks/useProfile'
 import { humanStatus } from '@/pages/TalentProfile/Job/jobPipeline'
 import { getErrorMessage } from '@/utils/getErrorMessage'
@@ -71,6 +75,7 @@ export const CandidatePanel = ({
   const [decision, setDecision] = useState<Decision>(null)
   const [loadingCv, setLoadingCv] = useState(false)
   const [downloading, setDownloading] = useState(false)
+  const [unshortlisting, setUnshortlisting] = useState(false)
   const application = data?.data?.application as ApplicationDetail | undefined
   const revalidateJob = useRevalidateJob(application?.jobId)
 
@@ -86,6 +91,7 @@ export const CandidatePanel = ({
   const fullName =
     `${talent.firstName} ${talent.lastName}`.trim() || 'Candidate'
   const rejected = application.status === 'rejected'
+  const shortlisted = application.status === 'shortlisted'
   const canMoveForward =
     !!application.readyForReview || !!application.canStartInterview
 
@@ -113,6 +119,19 @@ export const CandidatePanel = ({
     }
   }
 
+  const unshortlist = async () => {
+    setUnshortlisting(true)
+    try {
+      await updateApplicationStatus(application.id, 'awaiting_decision')
+      notify('success', `${fullName} is no longer shortlisted`)
+      await Promise.all([mutate(), revalidateJob()])
+    } catch (err) {
+      notify('error', getErrorMessage(err, `Couldn't unshortlist ${fullName}`))
+    } finally {
+      setUnshortlisting(false)
+    }
+  }
+
   const afterDecision = async () => {
     setDecision(null)
     await Promise.all([mutate(), revalidateJob()])
@@ -123,6 +142,9 @@ export const CandidatePanel = ({
     applicationId: application.id,
     firstName: talent.firstName,
     fullName,
+    jobTitle,
+    companyName: profile?.activeOrganization?.name,
+    senderName: profile?.firstName,
   }
 
   return (
@@ -151,25 +173,37 @@ export const CandidatePanel = ({
       footer={
         <div className={styles.decision}>
           <span className={styles.muted}>
-            {rejected || canMoveForward
+            {rejected || shortlisted || canMoveForward
               ? 'Decision'
               : waitingForLabel(application.waitingFor)}
           </span>
-          <Button
-            variant="outline"
-            className={styles.reject}
-            icon={<LuX size={16} />}
-            disabled={rejected}
-            onClick={() => setDecision('reject')}>
-            Reject
-          </Button>
-          <Button
-            variant="ink"
-            icon={<LuCheck size={16} />}
-            disabled={rejected || !canMoveForward}
-            onClick={() => setDecision('forward')}>
-            Move forward
-          </Button>
+          {!rejected && (
+            <Button
+              variant="outline"
+              className={styles.reject}
+              icon={<LuX size={16} />}
+              onClick={() => setDecision('reject')}>
+              Reject
+            </Button>
+          )}
+          {shortlisted ? (
+            <Button
+              variant="outline"
+              icon={<LuUndo2 size={16} />}
+              loading={unshortlisting}
+              onClick={() => void unshortlist()}>
+              Unshortlist
+            </Button>
+          ) : (
+            canMoveForward && (
+              <Button
+                variant="ink"
+                icon={<LuCheck size={16} />}
+                onClick={() => setDecision('forward')}>
+                Move forward
+              </Button>
+            )
+          )}
         </div>
       }>
       <div className={styles.actions}>
@@ -279,9 +313,6 @@ export const CandidatePanel = ({
         <RejectModal
           open
           {...candidate}
-          jobTitle={jobTitle}
-          companyName={profile?.activeOrganization?.name}
-          senderName={profile?.firstName}
           onCancel={() => setDecision(null)}
           onDone={afterDecision}
         />

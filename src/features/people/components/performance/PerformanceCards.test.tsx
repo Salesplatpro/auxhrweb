@@ -16,7 +16,6 @@ const mocks = vi.hoisted(() => ({
   suggestGoals: vi.fn(),
   requestEfficiencyTip: vi.fn(),
   saveReportNote: vi.fn(),
-  saveFeedback: vi.fn(),
   editDevelopmentItem: vi.fn(),
   writeJobDescription: vi.fn(),
   saveJobDescription: vi.fn(),
@@ -331,16 +330,7 @@ describe('PerformanceCards', () => {
     expect(await screen.findByText('Open')).toBeTruthy()
   })
 
-  it('saves feedback with the version of the month chosen, and needs a rating', async () => {
-    mocks.saveFeedback.mockResolvedValue({
-      id: 'f-1',
-      month: '2026-10',
-      rating: 5,
-      notes: 'New',
-      byName: 'Mo',
-      version: 3,
-      updatedAt: '',
-    })
+  it('shows monthly feedback as a trend with no form, as it is written on its own screen', async () => {
     renderCards({
       feedback: [
         {
@@ -354,23 +344,10 @@ describe('PerformanceCards', () => {
         },
       ],
     })
-    fireEvent.change(await screen.findByLabelText('Month'), {
-      target: { value: '2026-10' },
-    })
-    expect((screen.getByLabelText('Notes') as HTMLTextAreaElement).value).toBe(
-      'Old',
-    )
-    fireEvent.change(screen.getByLabelText('Rating from 1 to 5'), {
-      target: { value: '5' },
-    })
-    fireEvent.click(screen.getByRole('button', { name: 'Update feedback' }))
-    await waitFor(() =>
-      expect(mocks.saveFeedback).toHaveBeenCalledWith('/base', '2026-10', {
-        rating: 5,
-        notes: 'Old',
-        version: 2,
-      }),
-    )
+    expect(await screen.findByText('Monthly feedback')).toBeTruthy()
+    expect(screen.queryByText('No ratings yet.')).toBeNull()
+    expect(screen.queryByLabelText('Rating from 1 to 5')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Save feedback' })).toBeNull()
   })
 
   it('makes everything read-only for someone who has left', async () => {

@@ -1,5 +1,5 @@
 import cn from 'classnames'
-import React, { useMemo, useState } from 'react'
+import React, { useCallback, useMemo, useState } from 'react'
 import { LuExternalLink, LuPlay, LuRefreshCw, LuSparkles } from 'react-icons/lu'
 
 import { EmptyState } from '@/components/ui/EmptyState'
@@ -45,12 +45,15 @@ const startedLabel = (value: string) => {
   }, ${timeOfDay(value)}`
 }
 
-const toClips = (interview: RecruiterInterview): Clip[] => {
+const toClips = (
+  interview: RecruiterInterview,
+  learned: Record<string, number>,
+): Clip[] => {
   let start = 0
   return interview.questions
     .filter((question) => question.recorded)
     .map((question) => {
-      const length = question.durationSeconds ?? 0
+      const length = question.durationSeconds ?? learned[question.id] ?? 0
       const clip = {
         ...question,
         label: question.isFollowUp
@@ -151,9 +154,15 @@ export const InterviewTab = ({
 }) => {
   const [openClip, setOpenClip] = useState(0)
   const [jump, setJump] = useState<JumpRequest | null>(null)
+  const [learned, setLearned] = useState<Record<string, number>>({})
   const clips = useMemo(
-    () => (interview ? toClips(interview) : []),
-    [interview],
+    () => (interview ? toClips(interview, learned) : []),
+    [interview, learned],
+  )
+  const learnLength = useCallback(
+    (id: string, seconds: number) =>
+      setLearned((lengths) => ({ ...lengths, [id]: seconds })),
+    [],
   )
 
   if (!interview) {
@@ -169,41 +178,6 @@ export const InterviewTab = ({
     )
   }
 
-  if (
-    interview.status === 'not_started' ||
-    interview.status === 'in_progress'
-  ) {
-    const recorded = interview.questions.filter(
-      (question) => question.recorded,
-    ).length
-    return (
-      <>
-        <EmptyState
-          title={
-            interview.status === 'in_progress'
-              ? 'Interview in progress'
-              : 'Not started yet'
-          }
-          description={
-            interview.status === 'in_progress'
-              ? `${recorded} of ${interview.questions.length} answers recorded so far.`
-              : 'The candidate has not recorded any answers yet.'
-          }
-        />
-        <Details interview={interview} clips={clips} />
-      </>
-    )
-  }
-
-  if (interview.status === 'processing' && !interview.failed) {
-    return (
-      <>
-        <Processing interview={interview} />
-        <Details interview={interview} clips={clips} />
-      </>
-    )
-  }
-
   const startOf = (position: number) =>
     clips.find((clip) => clip.position === position && !clip.isFollowUp)
   const jumpTo = (index: number) => setJump({ index, key: Date.now() })
@@ -214,14 +188,8 @@ export const InterviewTab = ({
     )
     .filter((value): value is number => value != null)
 
-  return (
+  const answers = clips.length > 0 && (
     <>
-      {interview.failed && (
-        <EmptyState
-          title="We couldn't score this interview"
-          description="You can still watch the answers."
-        />
-      )}
       <InterviewPlayer
         interviewId={interview.id}
         mode={interview.mode}
@@ -230,6 +198,7 @@ export const InterviewTab = ({
         jump={jump}
         candidate={candidate}
         onClipChange={setOpenClip}
+        onLengthLearned={learnLength}
       />
 
       <section>
@@ -267,6 +236,52 @@ export const InterviewTab = ({
           ))}
         </ol>
       </section>
+    </>
+  )
+
+  if (
+    interview.status === 'not_started' ||
+    interview.status === 'in_progress'
+  ) {
+    return (
+      <>
+        <EmptyState
+          title={
+            interview.status === 'in_progress'
+              ? 'Interview in progress'
+              : 'Not started yet'
+          }
+          description={
+            interview.status === 'in_progress'
+              ? `${clips.length} of ${interview.questions.length} answers recorded so far.`
+              : 'The candidate has not recorded any answers yet.'
+          }
+        />
+        {answers}
+        <Details interview={interview} clips={clips} />
+      </>
+    )
+  }
+
+  if (interview.status === 'processing' && !interview.failed) {
+    return (
+      <>
+        <Processing interview={interview} />
+        {answers}
+        <Details interview={interview} clips={clips} />
+      </>
+    )
+  }
+
+  return (
+    <>
+      {interview.failed && (
+        <EmptyState
+          title="We couldn't score this interview"
+          description="You can still watch the answers."
+        />
+      )}
+      {answers}
 
       {interview.scores && (
         <section className={styles.stack}>

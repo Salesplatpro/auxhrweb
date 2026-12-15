@@ -1,6 +1,7 @@
 import React from 'react'
 import {
   HiOutlineAdjustmentsHorizontal,
+  HiOutlineBanknotes,
   HiOutlineBell,
   HiOutlineBookOpen,
   HiOutlineBriefcase,
@@ -10,13 +11,16 @@ import {
   HiOutlineChartPie,
   HiOutlineChatBubbleLeftRight,
   HiOutlineClipboardDocumentCheck,
+  HiOutlineClipboardDocumentList,
   HiOutlineCog6Tooth,
   HiOutlineEye,
+  HiOutlineFlag,
   HiOutlineGift,
   HiOutlineMagnifyingGlass,
   HiOutlineQuestionMarkCircle,
   HiOutlineReceiptPercent,
   HiOutlineRectangleGroup,
+  HiOutlineShieldCheck,
   HiOutlineSquares2X2,
   HiOutlineStar,
   HiOutlineUserGroup,
@@ -132,6 +136,18 @@ export const peopleItems: RecruiterNavItem[] = [
     link: peoplePaths.headcountCost,
   },
   {
+    name: 'Goal cycles',
+    icon: <HiOutlineFlag size={ICON_SIZE} />,
+    link: peoplePaths.goalCycles,
+    end: false,
+  },
+  {
+    name: 'Weekly reports',
+    icon: <HiOutlineClipboardDocumentList size={ICON_SIZE} />,
+    link: peoplePaths.weeklyReports,
+    end: false,
+  },
+  {
     name: 'Quarterly review',
     icon: <HiOutlineChartBar size={ICON_SIZE} />,
     link: peoplePaths.quarterlyReview,
@@ -141,7 +157,37 @@ export const peopleItems: RecruiterNavItem[] = [
     icon: <HiOutlineEye size={ICON_SIZE} />,
     link: peoplePaths.accessLog,
   },
+  {
+    name: 'HR admins',
+    icon: <HiOutlineShieldCheck size={ICON_SIZE} />,
+    link: peoplePaths.hrAdmins,
+  },
 ]
+
+/** GAP-10: what a finance viewer or an executive opens instead of the full People section. */
+const payListItem: RecruiterNavItem = {
+  name: 'Pay',
+  icon: <HiOutlineBanknotes size={ICON_SIZE} />,
+  link: peoplePaths.payList,
+}
+
+const summaryItem: RecruiterNavItem = {
+  name: 'Quarterly review',
+  icon: <HiOutlineChartBar size={ICON_SIZE} />,
+  link: peoplePaths.quarterlyReview,
+}
+
+export interface RoleNavAccess {
+  hiring: boolean
+  payList: boolean
+  summary: boolean
+}
+
+/** PMS-53: a department HR admin only has the pages they can use inside their departments. */
+const DEPARTMENT_ADMIN_LINKS = new Set([
+  peoplePaths.employees,
+  peoplePaths.weeklyReports,
+])
 
 export const workspaceItems: RecruiterNavItem[] = [
   {
@@ -192,10 +238,34 @@ const withCounts = (
 export const recruiterNavSections = (
   counts: Partial<Record<RecruiterNavCountKey, number>>,
   showPeople: boolean,
-): SideBarSection[] => [
-  { label: 'Hiring', items: withCounts(hiringItems, counts) },
-  ...(showPeople
-    ? [{ label: 'People', items: withCounts(peopleItems, counts) }]
-    : []),
-  { label: 'Workspace', items: withCounts(workspaceItems, counts) },
-]
+  isDepartmentAdmin = false,
+  access: RoleNavAccess = { hiring: true, payList: false, summary: false },
+): SideBarSection[] => {
+  const roleItems = [
+    ...(access.payList ? [payListItem] : []),
+    ...(access.summary ? [summaryItem] : []),
+  ]
+  return [
+    ...(access.hiring
+      ? [{ label: 'Hiring', items: withCounts(hiringItems, counts) }]
+      : []),
+    ...(showPeople
+      ? [
+          {
+            label: 'People',
+            items: withCounts(
+              isDepartmentAdmin
+                ? peopleItems.filter((item) =>
+                    DEPARTMENT_ADMIN_LINKS.has(item.link ?? ''),
+                  )
+                : peopleItems,
+              counts,
+            ),
+          },
+        ]
+      : roleItems.length > 0
+      ? [{ label: 'People', items: withCounts(roleItems, counts) }]
+      : []),
+    { label: 'Workspace', items: withCounts(workspaceItems, counts) },
+  ]
+}

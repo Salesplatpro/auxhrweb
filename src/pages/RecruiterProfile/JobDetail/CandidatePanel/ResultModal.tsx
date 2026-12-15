@@ -30,6 +30,7 @@ const TITLE: Record<CheckType, string> = {
   employment: 'Enter the result',
   education: 'Enter the result',
   criminal: 'Enter the result',
+  social: 'Enter the result',
 }
 
 export const ResultModal = ({

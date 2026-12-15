@@ -57,6 +57,7 @@ import JoinWithCodePage from '@/features/organizations/pages/JoinWithCodePage'
 import PreAssessmentPage from '@/features/pre-assessment/page'
 import { RefereePage } from '@/features/references/RefereePage'
 import { RefereesPage } from '@/features/references/RefereesPage'
+import { RoleFitBuilderPage } from '@/features/role-fit/RoleFitBuilderPage'
 import { SignDocument } from '@/features/sign-document/SignDocument'
 import { Unsubscribe } from '@/features/unsubscribe/Unsubscribe'
 import { VerifyDocument } from '@/features/verify-document/VerifyDocument'
@@ -617,6 +618,10 @@ export const routeConfig: RouteObject[] = [
                           {
                             path: 'jobdetail/:jobId',
                             element: <JobDetail />,
+                          },
+                          {
+                            path: 'jobs/:jobId/role-fit-test',
+                            element: <RoleFitBuilderPage />,
                           },
                           {
                             path: 'shortlist',

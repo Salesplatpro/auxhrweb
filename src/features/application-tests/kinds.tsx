@@ -16,6 +16,11 @@ export const TEST_KINDS: Record<TestKind, TestKindConfig> = {
     step: 'problem_solving',
     icon: STEP_ICON.problem_solving,
   },
+  'role-fit': {
+    label: 'Role-fit test',
+    step: 'role_fit',
+    icon: STEP_ICON.role_fit,
+  },
   'culture-fit': {
     label: 'Culture-fit test',
     step: 'culture_fit',

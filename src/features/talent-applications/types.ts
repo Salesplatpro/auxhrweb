@@ -4,6 +4,7 @@ export type PipelineStepKey =
   | 'cv_match'
   | 'tailored'
   | 'problem_solving'
+  | 'role_fit'
   | 'culture_fit'
   | 'personality'
   | 'ai_interview'

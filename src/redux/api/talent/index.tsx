@@ -1,5 +1,6 @@
 import { createApi } from '@reduxjs/toolkit/query/react'
 
+import type { RoleFitAttempt, RoleFitResult } from '@/features/role-fit/types'
 import type {
   ApplicationGroup,
   CandidatePipeline,
@@ -143,6 +144,25 @@ export const talentApi = createApi({
       }),
       invalidatesTags: ['Applications'],
     }),
+    roleFitAttempt: builder.query<RoleFitAttempt, string>({
+      query: (jobId) => ({
+        url: `/questions/candidate/role-fit?jobId=${jobId}`,
+        method: 'GET',
+      }),
+      transformResponse: (response: { data: RoleFitAttempt }) => response.data,
+    }),
+    submitRoleFitAnswers: builder.mutation<
+      RoleFitResult,
+      { jobId: string; answers: Record<string, number | string> }
+    >({
+      query: (body) => ({
+        url: '/questions/answer/role-fit',
+        method: 'POST',
+        body,
+      }),
+      transformResponse: (response: { data: RoleFitResult }) => response.data,
+      invalidatesTags: ['Applications'],
+    }),
     postPersonalityTest: builder.mutation({
       query: (testAnswer) => ({
         url: `/questions/answer/personality`,
@@ -222,4 +242,6 @@ export const {
   useApplicationPipelineQuery,
   useCompanyAssessmentQuestionsQuery,
   useSubmitCompanyAssessmentAnswersMutation,
+  useRoleFitAttemptQuery,
+  useSubmitRoleFitAnswersMutation,
 } = talentApi

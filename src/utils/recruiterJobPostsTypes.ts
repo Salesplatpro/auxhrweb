@@ -179,6 +179,7 @@ export type WaitingFor =
   | 'cv_similarity'
   | 'personalized'
   | 'problem_solving'
+  | 'role_fit'
   | 'culture_fit'
   | 'personality'
   | 'ai_interview'

@@ -6,6 +6,7 @@ export const STEP_TITLE: Record<PipelineStepKey, string> = {
   cv_match: 'CV match',
   tailored: 'Tailored questions',
   problem_solving: 'Problem-solving test',
+  role_fit: 'Role-fit test',
   culture_fit: 'Culture-fit test',
   personality: 'Personality check',
   ai_interview: 'Recorded AI interview',
@@ -16,12 +17,14 @@ export const STEP_TITLE: Record<PipelineStepKey, string> = {
 export type TestKind =
   | 'problem-solving'
   | 'culture-fit'
+  | 'role-fit'
   | 'tailored'
   | 'personality'
 
 export const TEST_KIND_BY_STEP: Partial<Record<PipelineStepKey, TestKind>> = {
   tailored: 'tailored',
   problem_solving: 'problem-solving',
+  role_fit: 'role-fit',
   culture_fit: 'culture-fit',
   personality: 'personality',
 }

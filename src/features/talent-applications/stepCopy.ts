@@ -75,7 +75,11 @@ export const stepDescription = (
     }
     default:
       if (done) {
-        if (step.key === 'problem_solving' || step.key === 'culture_fit') {
+        if (
+          step.key === 'problem_solving' ||
+          step.key === 'role_fit' ||
+          step.key === 'culture_fit'
+        ) {
           return step.doneAt ? `Sent ${dayMonth(step.doneAt)}` : 'Sent'
         }
         return step.answersSent ? `${step.answersSent} answers sent` : 'Sent'

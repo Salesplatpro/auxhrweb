@@ -23,6 +23,7 @@ const LATER_NAME: Partial<Record<PipelineStep['key'], string>> = {
   cv_match: 'CV match',
   tailored: 'tests',
   problem_solving: 'tests',
+  role_fit: 'tests',
   culture_fit: 'tests',
   personality: 'tests',
   ai_interview: 'interview',

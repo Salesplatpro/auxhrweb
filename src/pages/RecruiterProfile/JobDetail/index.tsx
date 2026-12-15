@@ -9,6 +9,7 @@ import {
   LuSend,
   LuSparkles,
   LuStar,
+  LuTimer,
   LuTrash2,
   LuUsers,
 } from 'react-icons/lu'
@@ -28,6 +29,7 @@ import { Spinner } from '@/components/ui/Spinner'
 import { Tabs } from '@/components/ui/Tabs'
 import { useJobSummary } from '@/features/applications/hooks/useJobSummary'
 import { fetchJobApplications } from '@/features/applications/services/applicationService'
+import { roleFitPath } from '@/features/role-fit/paths'
 import {
   getStatusBadge,
   getStatusLabel,
@@ -210,6 +212,12 @@ const JobDetail = () => {
               icon={<LuSparkles size={16} />}
               onClick={() => setTab('ai-configuration')}>
               AI Configuration
+            </Button>
+            <Button
+              variant="outline"
+              icon={<LuTimer size={16} />}
+              onClick={() => navigate(roleFitPath(jobId))}>
+              Role-fit test
             </Button>
             <Button
               variant="ink"

@@ -1,11 +1,13 @@
 import { createApi } from '@reduxjs/toolkit/query/react'
 
 import type {
+  ApiEnvelope,
   CampaignListResponse,
   CampaignResponse,
   RunDetailResponse,
   RunListResponse,
   RunResponse,
+  ScoutInviteResult,
   ShortlistResponse,
   TalentSearchResponse,
 } from '../../../features/scout/types'
@@ -62,6 +64,8 @@ type ScoutCampaignPayload = {
   locationCountry?: string | null
   locationState?: string | null
   locationCity?: string | null
+  minYearsExperience?: number | null
+  jobId?: string | null
 }
 
 type TalentSearchPayload = {
@@ -339,6 +343,19 @@ export const recruiterApi = createApi({
         { type: 'ScoutRun', id: `LIST-${campaignId}` },
       ],
     }),
+    inviteScoutCandidates: builder.mutation<
+      ApiEnvelope<ScoutInviteResult>,
+      { runId: string; scoutIds?: string[] }
+    >({
+      query: ({ runId, scoutIds }) => ({
+        url: `/scout/runs/${runId}/invites`,
+        method: 'POST',
+        body: scoutIds ? { scoutIds } : {},
+      }),
+      invalidatesTags: (_result, _error, { runId }) => [
+        { type: 'ScoutRun', id: runId },
+      ],
+    }),
     retryScoutCv: builder.mutation<unknown, { scoutId: string; runId: string }>(
       {
         query: ({ scoutId }) => ({
@@ -470,6 +487,7 @@ export const {
   useGetScoutRunQuery,
   useGetScoutShortlistQuery,
   useGetScoutRunsQuery,
+  useInviteScoutCandidatesMutation,
   useRetryScoutCvMutation,
   useSearchTalentsMutation,
   useMessageScoutCandidateMutation,

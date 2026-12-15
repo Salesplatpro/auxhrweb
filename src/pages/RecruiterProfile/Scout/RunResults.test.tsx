@@ -41,9 +41,12 @@ vi.mock('react-router-dom', async () => {
   return { ...actual, useNavigate: () => navigateMock }
 })
 
+const inviteMock = vi.hoisted(() => vi.fn())
+
 vi.mock('@/redux/api/recruiter', () => ({
   useGetScoutRunQuery: useGetScoutRunQueryMock,
   useRetryScoutCvMutation: () => [retryCvMock, { isLoading: false }],
+  useInviteScoutCandidatesMutation: () => [inviteMock, { isLoading: false }],
 }))
 
 vi.mock('@/features/scout/services/scoutService', () => ({
@@ -87,6 +90,8 @@ type MockRunOptions = {
   totalCvs?: number
   progress?: ScoutRunProgress
   shortlistSummary?: string | null
+  jobId?: string | null
+  invitedScoutIds?: string[]
 }
 
 const mockRun = ({
@@ -95,6 +100,8 @@ const mockRun = ({
   totalCvs = 1,
   progress,
   shortlistSummary = 'Both finalists sell into banks.',
+  jobId = null,
+  invitedScoutIds = [],
 }: MockRunOptions = {}) =>
   useGetScoutRunQueryMock.mockReturnValue({
     data: {
@@ -107,8 +114,16 @@ const mockRun = ({
           shortlistSize: 2,
           shortlistSummary,
           createdAt: '2026-01-01T00:00:00.000Z',
-          scoutJob: { id: 'c-1', name: 'Q1 Enterprise AE hiring' },
+          completedAt: '2026-11-24T10:00:00.000Z',
+          scoutJob: { id: 'c-1', name: 'Q1 Enterprise AE hiring', jobId },
         },
+        counts: {
+          uploads: totalCvs,
+          read: cvs.filter((row) => row.status === 'scored').length,
+          recommended: cvs.filter((row) => row.shortlisted).length,
+          notAFit: 1,
+        },
+        invitedScoutIds,
         progress: progress ?? {
           queued: 0,
           processing: 0,
@@ -187,12 +202,23 @@ describe('RunResults while the run is in flight', () => {
 })
 
 describe('RunResults once finished', () => {
-  it('summarises the outcome and shows the AI summary', () => {
+  it('shows how many CVs were read, the counts and the AI summary', () => {
     mockRun({ totalCvs: 12, cvs: [cv(), cv({ id: 'cv-2', rank: 2 })] })
     renderPage()
 
-    expect(screen.getByText('Top 2 of 12 CVs reviewed')).toBeTruthy()
+    expect(screen.getByText('2 CVs read on 24 Nov 2026')).toBeTruthy()
+    expect(screen.getByText('Of 12 uploaded')).toBeTruthy()
+    expect(screen.getByText('Not a fit')).toBeTruthy()
     expect(screen.getByText('Both finalists sell into banks.')).toBeTruthy()
+  })
+
+  it('asks for a human review before anyone decides', () => {
+    mockRun()
+    renderPage()
+
+    expect(
+      screen.getByText('Human review: read this before you decide'),
+    ).toBeTruthy()
   })
 
   it('shows the rank, the candidate and the plain-English reason', () => {
@@ -371,5 +397,62 @@ describe('RunResults errors', () => {
     renderPage()
 
     expect(screen.getByText("Couldn't load this run")).toBeTruthy()
+  })
+})
+
+describe('RunResults invites', () => {
+  it('points to the campaign settings when no job is set', () => {
+    mockRun()
+    renderPage()
+
+    expect(screen.getByRole('link', { name: 'campaign settings' })).toBeTruthy()
+    expect(
+      screen.queryByRole('button', { name: 'Invite all to apply' }),
+    ).toBeNull()
+  })
+
+  it('invites one person and then everyone recommended', async () => {
+    inviteMock.mockReturnValue({
+      unwrap: () =>
+        Promise.resolve({
+          data: { invited: 1, alreadyInvited: 0, noEmail: 0 },
+        }),
+    })
+    mockRun({ jobId: 'job-1' })
+    renderPage()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Invite' }))
+    await waitFor(() =>
+      expect(inviteMock).toHaveBeenCalledWith({
+        runId: 'run-1',
+        scoutIds: ['cv-1'],
+      }),
+    )
+    expect(notifyMock).toHaveBeenCalledWith(
+      'success',
+      'Invited 1 person to apply.',
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Invite all to apply' }))
+    await waitFor(() =>
+      expect(inviteMock).toHaveBeenLastCalledWith({
+        runId: 'run-1',
+        scoutIds: undefined,
+      }),
+    )
+  })
+
+  it('marks people already invited and turns off inviting everyone again', () => {
+    mockRun({ jobId: 'job-1', invitedScoutIds: ['cv-1'] })
+    renderPage()
+
+    expect(screen.getByText('Invited')).toBeTruthy()
+    expect(
+      (
+        screen.getByRole('button', {
+          name: 'Invite all to apply',
+        }) as HTMLButtonElement
+      ).disabled,
+    ).toBe(true)
   })
 })

@@ -26,10 +26,12 @@ import {
   DEFAULT_SHORTLIST_SIZE,
   MAX_SHORTLIST_SIZE,
   MIN_SHORTLIST_SIZE,
+  recommendCount,
 } from '@/features/scout/types'
 import { AiFieldActions } from '@/pages/RecruiterProfile/PostJobs/AiAssist/AiFieldActions'
 import {
   useCreateScoutCampaignMutation,
+  useFetchRecruiterJobPostQuery,
   useGetScoutCampaignQuery,
   useUpdateScoutCampaignMutation,
 } from '@/redux/api/recruiter'
@@ -51,15 +53,19 @@ const emptyValues: ScoutCampaignFormValues = {
   workMode: '',
   location: { ...EMPTY_LOCATION },
   shortlistSize: DEFAULT_SHORTLIST_SIZE,
+  minYearsExperience: '',
+  jobId: '',
 }
 
 const SHORTLIST_OPTIONS = Array.from(
   { length: MAX_SHORTLIST_SIZE - MIN_SHORTLIST_SIZE + 1 },
   (_, index) => {
     const value = MIN_SHORTLIST_SIZE + index
-    return { value: String(value), label: `${value} candidates` }
+    return { value: String(value), label: `${value} people` }
   },
 )
+
+const JOB_OPTIONS_LIMIT = 100
 
 /**
  * Mirrors the form into the draft store. A component rather than a call inside the
@@ -97,6 +103,14 @@ export const CampaignForm = () => {
     isLoading: isLoadingExisting,
     isError,
   } = useGetScoutCampaignQuery({ id: campaignId ?? '' }, { skip: !isEditing })
+  const { data: jobsData } = useFetchRecruiterJobPostQuery({
+    status: 'active',
+    limit: JOB_OPTIONS_LIMIT,
+  })
+  const jobOptions = (jobsData?.data.jobs ?? []).map((job) => ({
+    value: job.id,
+    label: job.role.name,
+  }))
 
   const initialValues = useMemo<ScoutCampaignFormValues>(() => {
     const campaign = existing?.data?.scoutJob
@@ -115,12 +129,16 @@ export const CampaignForm = () => {
           state: { name: campaign.locationState ?? '', isoCode: '' },
           city: { name: campaign.locationCity ?? '', isoCode: '' },
         },
-        shortlistSize: campaign.shortlistSize ?? DEFAULT_SHORTLIST_SIZE,
+        shortlistSize: recommendCount(
+          campaign.shortlistSize ?? DEFAULT_SHORTLIST_SIZE,
+        ),
+        minYearsExperience: campaign.minYearsExperience ?? '',
+        jobId: campaign.jobId ?? '',
       }
     }
     // A saved draft only applies to a brand-new campaign — restoring it while
     // editing would quietly overwrite the live campaign with someone else's draft.
-    return isEditing ? emptyValues : restoredDraft ?? emptyValues
+    return isEditing ? emptyValues : { ...emptyValues, ...restoredDraft }
   }, [existing, isEditing, restoredDraft])
 
   if (isEditing && isLoadingExisting) {
@@ -161,6 +179,11 @@ export const CampaignForm = () => {
       locationCountry: values.location?.country?.name || null,
       locationState: values.location?.state?.name || null,
       locationCity: values.location?.city?.name || null,
+      minYearsExperience:
+        values.minYearsExperience === ''
+          ? null
+          : Number(values.minYearsExperience),
+      jobId: values.jobId || null,
     }
 
     try {
@@ -278,6 +301,29 @@ export const CampaignForm = () => {
                   <p className={styles.fieldHint}>
                     Roughly how much hands-on experience the role needs.
                     Candidates far outside this range score lower.
+                  </p>
+                </div>
+
+                <div className={styles.grid}>
+                  <TextInput
+                    title="Years of experience"
+                    name="minYearsExperience"
+                    label="Years of experience"
+                    type="number"
+                    inputMode="numeric"
+                    placeholder="At least 5 years"
+                    value={values.minYearsExperience}
+                    onChange={handleChange}
+                    onBlur={handleBlur}
+                    error={
+                      touched.minYearsExperience
+                        ? errors.minYearsExperience
+                        : undefined
+                    }
+                  />
+                  <p className={styles.fieldHint}>
+                    Optional. People with fewer years than this count as not a
+                    fit, like someone missing a must-have skill.
                   </p>
                 </div>
               </section>
@@ -402,12 +448,31 @@ export const CampaignForm = () => {
               </section>
 
               <section className={styles.section}>
-                <h2 className={styles.sectionTitle}>Your shortlist</h2>
+                <h2 className={styles.sectionTitle}>Results</h2>
+                <p className={styles.sectionHint}>
+                  Scout recommends the top {MIN_SHORTLIST_SIZE} to{' '}
+                  {MAX_SHORTLIST_SIZE} people on CV content only.
+                </p>
+
+                <div className={styles.grid}>
+                  <Select
+                    name="jobId"
+                    label="Job to invite people to"
+                    options={jobOptions}
+                    value={values.jobId}
+                    onChange={(value) => setFieldValue('jobId', value)}
+                    placeholder="Choose a live job..."
+                  />
+                  <p className={styles.fieldHint}>
+                    Optional. Recommended people get an email with a link to
+                    apply to this job, even if they have no account yet.
+                  </p>
+                </div>
 
                 <div className={styles.grid}>
                   <Select
                     name="shortlistSize"
-                    label="How many candidates should the AI shortlist?"
+                    label="How many to recommend"
                     options={SHORTLIST_OPTIONS}
                     value={String(values.shortlistSize)}
                     onChange={(value) =>
@@ -420,7 +485,7 @@ export const CampaignForm = () => {
                     }
                   />
                   <p className={styles.fieldHint}>
-                    The AI scores every CV you upload, then hands you this many
+                    Scout scores every CV you upload, then recommends this many
                     best matches, ranked. You can still see the full list.
                   </p>
                 </div>

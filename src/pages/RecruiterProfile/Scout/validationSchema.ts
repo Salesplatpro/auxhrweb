@@ -1,6 +1,10 @@
 import * as Yup from 'yup'
 
-import { MAX_SHORTLIST_SIZE, MIN_SHORTLIST_SIZE } from '@/features/scout/types'
+import {
+  MAX_MIN_YEARS_EXPERIENCE,
+  MAX_SHORTLIST_SIZE,
+  MIN_SHORTLIST_SIZE,
+} from '@/features/scout/types'
 
 const MAX_SKILLS = 15
 
@@ -34,17 +38,20 @@ export const scoutCampaignValidationSchema = Yup.object({
     .of(Yup.string())
     .max(MAX_SKILLS, `List at most ${MAX_SKILLS} nice-to-have skills`),
   workMode: Yup.string(),
-  shortlistSize: Yup.number()
-    .required('Choose how many candidates to shortlist')
-    .integer('Choose a whole number')
-    .min(
-      MIN_SHORTLIST_SIZE,
-      `Shortlist at least ${MIN_SHORTLIST_SIZE} candidates`,
-    )
+  minYearsExperience: Yup.number()
+    .transform((value, original) => (original === '' ? undefined : value))
+    .integer('Use whole years')
+    .min(0, 'Years cannot be negative')
     .max(
-      MAX_SHORTLIST_SIZE,
-      `Shortlist at most ${MAX_SHORTLIST_SIZE} candidates`,
+      MAX_MIN_YEARS_EXPERIENCE,
+      `Use at most ${MAX_MIN_YEARS_EXPERIENCE} years`,
     ),
+  jobId: Yup.string(),
+  shortlistSize: Yup.number()
+    .required('Choose how many people to recommend')
+    .integer('Choose a whole number')
+    .min(MIN_SHORTLIST_SIZE, `Recommend at least ${MIN_SHORTLIST_SIZE} people`)
+    .max(MAX_SHORTLIST_SIZE, `Recommend at most ${MAX_SHORTLIST_SIZE} people`),
 })
 
 export const talentSearchValidationSchema = Yup.object({

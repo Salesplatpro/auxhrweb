@@ -5,10 +5,15 @@ import type { LocationFormValue } from '@/components/forms/LocationSelect/types'
  * ScoutJobHistory and MyScoutJobs. Mirrors the backend's scout entities.
  */
 
-export const MIN_SHORTLIST_SIZE = 2
-export const MAX_SHORTLIST_SIZE = 10
+export const MIN_SHORTLIST_SIZE = 3
+export const MAX_SHORTLIST_SIZE = 5
 export const DEFAULT_SHORTLIST_SIZE = 5
-export const MAX_BATCH_SIZE = 50
+export const MAX_BATCH_SIZE = 100
+
+/** How many a run recommends: older campaigns saved outside the range are clamped, as the backend does. */
+export const recommendCount = (shortlistSize: number) =>
+  Math.min(Math.max(shortlistSize, MIN_SHORTLIST_SIZE), MAX_SHORTLIST_SIZE)
+export const MAX_MIN_YEARS_EXPERIENCE = 40
 export const MAX_CV_BYTES = 5 * 1024 * 1024
 
 export const ALLOWED_CV_MIMETYPES = [
@@ -64,6 +69,8 @@ export type ScoutCampaign = {
   locationCountry?: string | null
   locationState?: string | null
   locationCity?: string | null
+  minYearsExperience?: number | null
+  jobId?: string | null
   createdAt: string
   updatedAt?: string
 }
@@ -117,6 +124,8 @@ export type ScoutCv = {
   candidateAddress: string | null
   candidateId: string | null
   candidate?: ScoutCandidateRecord | null
+  mustHaveMissing?: string[] | null
+  yearsExperience?: number | null
   attempts: number
   lastError: string | null
   createdAt: string
@@ -166,11 +175,26 @@ export type CampaignResponse = ApiEnvelope<{ scoutJob: ScoutCampaign }>
 
 export type RunResponse = ApiEnvelope<{ run: ScoutRun }>
 
+export type ScoutRunCounts = {
+  uploads: number
+  read: number
+  recommended: number
+  notAFit: number
+}
+
 export type RunDetailResponse = ApiEnvelope<{
   run: ScoutRun
   progress: ScoutRunProgress
+  counts: ScoutRunCounts
+  invitedScoutIds: string[]
   cvs: ScoutCv[]
 }>
+
+export type ScoutInviteResult = {
+  invited: number
+  alreadyInvited: number
+  noEmail: number
+}
 
 export type ShortlistResponse = ApiEnvelope<{
   run: ScoutRun
@@ -196,6 +220,8 @@ export type ScoutCampaignFormValues = {
   workMode: string
   location: LocationFormValue
   shortlistSize: number
+  minYearsExperience: number | ''
+  jobId: string
 }
 
 /** Values the talent search form collects. */

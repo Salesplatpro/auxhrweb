@@ -2,10 +2,12 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { HiOutlineArrowDownTray, HiOutlineInbox } from 'react-icons/hi2'
 import { useNavigate, useParams } from 'react-router-dom'
 
+import { Alert } from '@/components/feedback'
 import { PageHero } from '@/components/layout/PageHero'
 import { PagePanel, StatCard, StatGrid } from '@/components/layout/PagePanel'
 import { PageShell } from '@/components/layout/PageShell'
-import { Avatar, Button, EmptyState, Spinner } from '@/components/ui'
+import { Avatar, Button, EmptyState, Spinner, TextLink } from '@/components/ui'
+import { StatusBadge } from '@/components/ui/Badge'
 import {
   ColumnDef,
   DataTable,
@@ -17,11 +19,17 @@ import { Tabs } from '@/components/ui/Tabs'
 import { scoutPaths } from '@/features/scout/paths'
 import { downloadScoutReport } from '@/features/scout/services/scoutService'
 import { useScoutStore } from '@/features/scout/store/useScoutStore'
-import { type ScoutCv, isRunFinished } from '@/features/scout/types'
+import {
+  type ScoutCv,
+  type ScoutInviteResult,
+  isRunFinished,
+} from '@/features/scout/types'
 import {
   useGetScoutRunQuery,
+  useInviteScoutCandidatesMutation,
   useRetryScoutCvMutation,
 } from '@/redux/api/recruiter'
+import { exportRowsToCsv } from '@/utils/exportRowsToCsv'
 import { getErrorMessage } from '@/utils/getErrorMessage'
 import { notify } from '@/utils/toastNotifications'
 
@@ -29,6 +37,39 @@ import { CandidateDrawer } from './CandidateDrawer'
 import styles from './RunResults.module.scss'
 
 const POLL_MS = 2000
+
+const inviteMessage = ({
+  invited,
+  alreadyInvited,
+  noEmail,
+}: ScoutInviteResult) =>
+  [
+    `Invited ${invited} ${invited === 1 ? 'person' : 'people'} to apply.`,
+    alreadyInvited ? `${alreadyInvited} already had an invite.` : '',
+    noEmail ? `${noEmail} had no email on their CV.` : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
+
+const CSV_HEADERS = ['Rank', 'Candidate', 'Email', 'Phone', 'Match', 'Why']
+
+const csvRow = (row: ScoutCv) => [
+  String(row.rank ?? ''),
+  row.candidateName ?? row.cvName ?? '',
+  row.candidateEmail ?? '',
+  row.candidatePhone ?? '',
+  row.evaluationScore == null ? '' : String(row.evaluationScore),
+  row.recommendation ?? '',
+]
+
+const readOn = (iso?: string | null) =>
+  iso
+    ? new Date(iso).toLocaleDateString('en-GB', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      })
+    : ''
 
 const verdictFor = (score: number | null) => {
   if (score == null) return null
@@ -66,6 +107,11 @@ export const RunResults = () => {
 
   const run = data?.data?.run
   const progress = data?.data?.progress
+  const counts = data?.data?.counts
+  const invited = useMemo(
+    () => new Set(data?.data?.invitedScoutIds ?? []),
+    [data],
+  )
   const cvs = data?.data?.cvs ?? []
   const finished = isRunFinished(run?.status)
 
@@ -74,6 +120,9 @@ export const RunResults = () => {
   }, [finished])
 
   const [retryCv, { isLoading: isRetrying }] = useRetryScoutCvMutation()
+  const [inviteCandidates, { isLoading: isInviting }] =
+    useInviteScoutCandidatesMutation()
+  const [invitingId, setInvitingId] = useState<string | null>(null)
 
   const shortlisted = useMemo(
     () =>
@@ -118,6 +167,21 @@ export const RunResults = () => {
   }
 
   const campaignName = run.scoutJob?.name ?? 'Scouting run'
+  const roleName = run.scoutJob?.role?.name ?? campaignName
+  const canInvite = !!run.scoutJob?.jobId
+  const notInvited = shortlisted.filter((cv) => !invited.has(cv.id))
+
+  const invite = async (scoutIds?: string[]) => {
+    setInvitingId(scoutIds?.[0] ?? 'all')
+    try {
+      const result = await inviteCandidates({ runId, scoutIds }).unwrap()
+      notify('success', inviteMessage(result.data))
+    } catch (err) {
+      notify('error', getErrorMessage(err, 'Could not send the invites'))
+    } finally {
+      setInvitingId(null)
+    }
+  }
 
   const download = async () => {
     setIsDownloading(true)
@@ -186,7 +250,7 @@ export const RunResults = () => {
     },
     {
       key: 'why',
-      header: 'Why the AI picked them',
+      header: 'Why they are recommended',
       hideBelow: 900,
       render: (row) => (
         <p className={styles.reason}>
@@ -194,6 +258,35 @@ export const RunResults = () => {
         </p>
       ),
     },
+    ...(canInvite
+      ? [
+          {
+            key: 'invite',
+            header: 'Next step',
+            render: (row: ScoutCv) =>
+              invited.has(row.id) ? (
+                <StatusBadge
+                  status="Invited"
+                  backgroundColor="var(--color-positive-tint)"
+                  color="var(--color-positive)"
+                />
+              ) : !row.candidateEmail ? (
+                <span className={styles.candidateSub}>No email on CV</span>
+              ) : (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  loading={isInviting && invitingId === row.id}
+                  onClick={(event) => {
+                    event.stopPropagation()
+                    void invite([row.id])
+                  }}>
+                  Invite
+                </Button>
+              ),
+          },
+        ]
+      : []),
     {
       key: 'actions',
       header: '',
@@ -212,7 +305,7 @@ export const RunResults = () => {
   ]
 
   const tabs = [
-    { key: 'shortlist', label: 'Shortlist', count: shortlisted.length },
+    { key: 'shortlist', label: 'Recommended', count: shortlisted.length },
     { key: 'all', label: 'All CVs', count: scored.length },
     { key: 'unreadable', label: "Couldn't read", count: unreadable.length },
   ]
@@ -224,29 +317,65 @@ export const RunResults = () => {
       <PageHero
         compact
         kicker={campaignName}
-        title={
-          finished
-            ? `Top ${shortlisted.length} of ${run.totalCvs} CVs reviewed`
-            : 'Reviewing your CVs'
-        }
+        title={finished ? `Scout results, ${roleName}` : 'Reviewing your CVs'}
         lead={
           finished
-            ? run.shortlistSummary ??
-              'The AI scored every CV against your brief and ranked the best fits.'
-            : 'This runs on our servers, so you can close this tab and come back — nothing will be lost.'
+            ? `${counts?.read ?? 0} CVs read on ${readOn(run.completedAt)}`
+            : 'This runs on our servers, so you can close this tab and come back. Nothing will be lost.'
         }
         actions={
           finished && shortlisted.length > 0 ? (
-            <Button
-              variant="primary"
-              onClick={download}
-              loading={isDownloading}
-              icon={<HiOutlineArrowDownTray aria-hidden />}>
-              Download PDF
-            </Button>
+            <div className={styles.heroActions}>
+              <Button
+                variant="outline"
+                icon={<HiOutlineArrowDownTray aria-hidden />}
+                onClick={() =>
+                  exportRowsToCsv(
+                    CSV_HEADERS,
+                    rowsForTab.map(csvRow),
+                    'scouting-list.csv',
+                  )
+                }>
+                Download list
+              </Button>
+              <Button
+                variant="outline"
+                onClick={download}
+                loading={isDownloading}>
+                Download PDF
+              </Button>
+              {canInvite && (
+                <Button
+                  disabled={notInvited.length === 0}
+                  loading={isInviting && invitingId === 'all'}
+                  onClick={() => void invite()}>
+                  Invite all to apply
+                </Button>
+              )}
+            </div>
           ) : undefined
         }
       />
+
+      {finished && counts && (
+        <StatGrid columns={3}>
+          <StatCard
+            value={counts.read}
+            label="CVs read"
+            caption={`Of ${counts.uploads} uploaded`}
+          />
+          <StatCard
+            value={counts.recommended}
+            label="Recommended"
+            caption="Top matches on CV content"
+          />
+          <StatCard
+            value={counts.notAFit}
+            label="Not a fit"
+            caption="Missing a must-have or too few years"
+          />
+        </StatGrid>
+      )}
 
       {!finished && progress && (
         <PagePanel
@@ -278,6 +407,18 @@ export const RunResults = () => {
 
       {finished && (
         <>
+          {run.shortlistSummary && (
+            <p className={styles.summary}>{run.shortlistSummary}</p>
+          )}
+          {!canInvite && shortlisted.length > 0 && (
+            <Alert variant="info">
+              To invite people to apply from here, choose the job in the{' '}
+              <TextLink to={scoutPaths.editCampaign(campaignId)}>
+                campaign settings
+              </TextLink>
+              .
+            </Alert>
+          )}
           <Tabs
             tabs={tabs}
             activeKey={activeTab}
@@ -328,28 +469,6 @@ export const RunResults = () => {
                 sortKey={sortKey}
                 sortDirection={sortDirection}
                 onSortChange={setSort}
-                exportConfig={{
-                  rows: rowsForTab,
-                  headers: [
-                    'Rank',
-                    'Candidate',
-                    'Email',
-                    'Phone',
-                    'Match',
-                    'Why',
-                  ],
-                  toCsvRow: (row) => [
-                    String(row.rank ?? ''),
-                    row.candidateName ?? row.cvName ?? '',
-                    row.candidateEmail ?? '',
-                    row.candidatePhone ?? '',
-                    row.evaluationScore == null
-                      ? ''
-                      : String(row.evaluationScore),
-                    row.recommendation ?? '',
-                  ],
-                  filename: 'scouting-shortlist.csv',
-                }}
               />
               <DataTable
                 columns={candidateColumns}
@@ -366,6 +485,16 @@ export const RunResults = () => {
             </>
           )}
         </>
+      )}
+
+      {finished && shortlisted.length > 0 && (
+        <Alert
+          variant="warning"
+          title="Human review: read this before you decide">
+          A match score is a starting point, not a decision. Scout reads CV
+          content only, so it cannot see how a person works with others or what
+          they left off their CV. A person on your team makes the final call.
+        </Alert>
       )}
 
       <div className={styles.pageActions}>

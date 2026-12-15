@@ -135,6 +135,8 @@ describe('campaign draft slice', () => {
       city: { name: '', isoCode: '' },
     },
     shortlistSize: 5,
+    minYearsExperience: '' as const,
+    jobId: '',
   }
 
   it('saves and clears a draft', () => {

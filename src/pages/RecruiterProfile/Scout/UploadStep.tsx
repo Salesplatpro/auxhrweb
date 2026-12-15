@@ -9,7 +9,7 @@ import { Dropzone } from '@/components/ui/Dropzone/Dropzone'
 import { Stepper } from '@/components/ui/Stepper/Stepper'
 import { scoutPaths } from '@/features/scout/paths'
 import { useScoutStore } from '@/features/scout/store/useScoutStore'
-import { MAX_BATCH_SIZE } from '@/features/scout/types'
+import { MAX_BATCH_SIZE, recommendCount } from '@/features/scout/types'
 import {
   useGetScoutCampaignQuery,
   useStartScoutRunMutation,
@@ -84,7 +84,9 @@ export const UploadStep = () => {
         compact
         kicker={campaign.name}
         title="Add the CVs to review"
-        lead={`Upload up to ${MAX_BATCH_SIZE} CVs. The AI reads each one against your brief, then hands you the ${campaign.shortlistSize} best matches, ranked.`}
+        lead={`Upload up to ${MAX_BATCH_SIZE} CVs. Scout reads each one against your brief, then recommends the ${recommendCount(
+          campaign.shortlistSize,
+        )} best matches, ranked.`}
       />
 
       <Stepper

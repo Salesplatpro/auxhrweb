@@ -40,6 +40,13 @@ vi.mock('@/redux/api/recruiter', () => ({
     { isLoading: false },
   ],
   useGetScoutCampaignQuery: useGetScoutCampaignQueryMock,
+  useFetchRecruiterJobPostQuery: () => ({
+    data: {
+      data: {
+        jobs: [{ id: 'job-1', role: { id: 'r-1', name: 'Sales Manager' } }],
+      },
+    },
+  }),
   useGenerateJobFieldMutation: () => [
     generateJobFieldMock,
     { isLoading: false },
@@ -200,16 +207,16 @@ describe('CampaignForm validation', () => {
     ).toBeTruthy()
   })
 
-  it('offers only shortlist sizes between 2 and 10', () => {
+  it('offers only 3 to 5 people to recommend', () => {
     renderNew()
     // The default is shown on the trigger; open it to see what may be chosen.
-    fireEvent.click(screen.getByRole('button', { name: /5 candidates/i }))
+    fireEvent.click(screen.getByRole('button', { name: /5 people/i }))
 
-    // A free number input would let 1 or 11 through; a bounded list cannot.
-    expect(screen.getByText('2 candidates')).toBeTruthy()
-    expect(screen.getByText('10 candidates')).toBeTruthy()
-    expect(screen.queryByText('1 candidates')).toBeNull()
-    expect(screen.queryByText('11 candidates')).toBeNull()
+    // A free number input would let 2 or 6 through; a bounded list cannot.
+    expect(screen.getByText('3 people')).toBeTruthy()
+    expect(screen.getAllByText('5 people').length).toBeGreaterThan(0)
+    expect(screen.queryByText('2 people')).toBeNull()
+    expect(screen.queryByText('6 people')).toBeNull()
   })
 })
 
@@ -235,6 +242,8 @@ describe('CampaignForm submission', () => {
     expect(payload.jobBrief).toBe(BRIEF)
     expect(payload.recruiterGuide).toBe(GUIDE)
     expect(payload.shortlistSize).toBe(5)
+    expect(payload.minYearsExperience).toBeNull()
+    expect(payload.jobId).toBeNull()
 
     await waitFor(() => {
       expect(navigateMock).toHaveBeenCalledWith(
@@ -268,6 +277,30 @@ describe('CampaignForm submission', () => {
     await waitFor(() => {
       expect(useScoutStore.getState().draft?.name).toBe('Draft campaign')
     })
+  })
+})
+
+describe('CampaignForm years and job', () => {
+  it('sends the years asked for and the job to invite people to', async () => {
+    createCampaignMock.mockReturnValue({
+      unwrap: () => Promise.resolve({ data: { scoutJob: { id: 'c-9' } } }),
+    })
+    renderNew()
+    fillRequired()
+    chooseFromSelect(/choose a level/i, '4-6 years')
+    fireEvent.change(screen.getByLabelText(/years of experience/i), {
+      target: { value: '5' },
+    })
+    chooseFromSelect(/choose a live job/i, 'Sales Manager')
+    submit()
+
+    await waitFor(() => expect(createCampaignMock).toHaveBeenCalled())
+    const payload = createCampaignMock.mock.calls[0]?.[0] as Record<
+      string,
+      unknown
+    >
+    expect(payload.minYearsExperience).toBe(5)
+    expect(payload.jobId).toBe('job-1')
   })
 })
 
@@ -327,6 +360,8 @@ describe('CampaignForm editing', () => {
         city: { name: '', isoCode: '' },
       },
       shortlistSize: 5,
+      minYearsExperience: '',
+      jobId: '',
     })
     useGetScoutCampaignQueryMock.mockReturnValue({
       data: { data: { scoutJob: existing } },

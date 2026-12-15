@@ -22,7 +22,7 @@ export const initiatePaidCheckout = (
 export interface VerifyPaymentResponse {
   status: boolean
   message: string
-  data: { jobId: string | null }
+  data: { jobId: string | null; applicationId?: string | null }
 }
 
 export const verifyPaidCheckout = (reference: string) =>

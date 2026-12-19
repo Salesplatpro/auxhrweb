@@ -1,12 +1,12 @@
 import React from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 
+import ProfileBuilderPage from '@/features/onboarding/profile/ProfileBuilderPage'
 import { usePreAssessment } from '@/features/pre-assessment/hooks'
-import {
-  PROFILE_INCOMPLETE_MESSAGE,
-  ProfileCompletionForm,
-} from '@/features/profile/components/ProfileCompletionForm'
 import { notify } from '@/utils/toastNotifications'
+
+const PROFILE_INCOMPLETE_MESSAGE =
+  'Complete your profile to continue. Include bio, role, CV, work type, location, experience, and min/max salary.'
 
 const ProfileStep: React.FC = () => {
   const { jobId } = useParams<{ jobId: string }>()
@@ -23,7 +23,7 @@ const ProfileStep: React.FC = () => {
     navigate(`/apply/${jobId}/prescreen`, { replace: true })
   }
 
-  return <ProfileCompletionForm onComplete={handleComplete} />
+  return <ProfileBuilderPage mode="apply" onFinish={handleComplete} />
 }
 
 export default ProfileStep

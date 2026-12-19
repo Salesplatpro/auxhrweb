@@ -719,7 +719,15 @@ export const ProfileBuilder = ({
   )
 }
 
-export const ProfileBuilderPage = () => {
+type ProfileBuilderPageProps = {
+  mode?: ProfileBuilderMode
+  onFinish?: () => Promise<void> | void
+}
+
+export const ProfileBuilderPage = ({
+  mode = 'onboarding',
+  onFinish,
+}: ProfileBuilderPageProps) => {
   const { profile, isLoading, error, mutate } = useProfile()
 
   if (!profile) {
@@ -732,7 +740,7 @@ export const ProfileBuilderPage = () => {
     )
   }
 
-  return <ProfileBuilder profile={profile} mode="onboarding" />
+  return <ProfileBuilder profile={profile} mode={mode} onFinish={onFinish} />
 }
 
 export default ProfileBuilderPage

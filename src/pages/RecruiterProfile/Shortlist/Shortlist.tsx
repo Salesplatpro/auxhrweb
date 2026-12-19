@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/DataTable'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { FilterBar, FilterFieldConfig } from '@/components/ui/FilterPanel'
+import { Pill } from '@/components/ui/Pill'
 import { VerdictBadge } from '@/components/ui/VerdictBadge'
 import { PlanSwitchHint } from '@/features/billing/components/PlanSwitchHint'
 import { BULK_FLAG } from '@/features/billing/featureKeys'
@@ -23,6 +24,7 @@ import { notify } from '@/utils/toastNotifications'
 
 import { useGetRecruiterShortlistQuery } from '../../../redux/api/recruiter'
 import { capitalizeEachWord } from '../../../utils/CapitalizeWord'
+import { sourceLabel } from '../JobDetail/candidateLabels'
 import { AddEmployeePanel, ApplicantToHire } from '../People/AddEmployeePanel'
 import styles from './Shortlist.module.scss'
 
@@ -30,14 +32,27 @@ interface ShortlistedApplication {
   id: string
   jobId: string
   status: string
-  createdAt: string
-  role?: { name: string } | null
+  applicationType: 'by application' | 'by invitation'
+  source: string | null
+  shortlistedAt: string | null
+  job: { role?: { name: string } | null }
   talent: { id: string; firstName: string; lastName: string; email: string }
   matchVerdict?: 'high' | 'medium' | 'low' | null
   averageScore?: number | null
 }
 
 type SortDirection = 'asc' | 'desc'
+
+const COMPANY_SOURCES = ['scout', 'top_talents']
+
+/** Applied, or brought in by the company from Scout or Top Talents. Older invites have no source. */
+const originLabel = (row: ShortlistedApplication) => {
+  if (row.source && COMPANY_SOURCES.includes(row.source))
+    return sourceLabel(row.source)
+  return row.applicationType === 'by invitation' ? 'Invited' : 'Applied'
+}
+
+const roleName = (row: ShortlistedApplication) => row.job.role?.name ?? ''
 
 // high -> medium -> low -> no verdict, mirroring SingleJobTable's ordering.
 const VERDICT_ORDER: Record<string, number> = { high: 0, medium: 1, low: 2 }
@@ -64,7 +79,10 @@ const SHORTLIST_FILTER_FIELDS: FilterFieldConfig<ShortlistFilterValues>[] = [
 ]
 
 export const Shortlist = () => {
-  const { data, isLoading } = useGetRecruiterShortlistQuery({})
+  const { data, isLoading } = useGetRecruiterShortlistQuery(
+    {},
+    { refetchOnMountOrArgChange: true },
+  )
   const { sendBroadcast, isBroadcasting } = useBroadcastMessage()
   const noBroadcast = useEntitlements().lacks(BULK_FLAG)
   const [filters, setFilters] = useState<ShortlistFilterValues>(
@@ -104,8 +122,8 @@ export const Shortlist = () => {
       key: 'role',
       header: 'Role',
       sortLabel: 'Role',
-      render: (row) => capitalizeEachWord(row.role?.name ?? 'Unknown role'),
-      sortAccessor: (row) => row.role?.name,
+      render: (row) => capitalizeEachWord(roleName(row) || 'Unknown role'),
+      sortAccessor: roleName,
     },
     {
       key: 'talent',
@@ -125,6 +143,18 @@ export const Shortlist = () => {
       sortAccessor: verdictSortValue,
     },
     {
+      key: 'source',
+      header: 'Source',
+      sortLabel: 'Source',
+      hideBelow: 768,
+      render: (row) => (
+        <Pill tone="neutral" size="sm">
+          {originLabel(row)}
+        </Pill>
+      ),
+      sortAccessor: originLabel,
+    },
+    {
       key: 'status',
       header: 'Status',
       hideBelow: 768,
@@ -135,8 +165,11 @@ export const Shortlist = () => {
       header: 'Shortlisted On',
       sortLabel: 'Shortlisted On',
       hideBelow: 640,
-      render: (row) => new Date(row.createdAt).toLocaleDateString(),
-      sortAccessor: (row) => row.createdAt,
+      render: (row) =>
+        row.shortlistedAt
+          ? new Date(row.shortlistedAt).toLocaleDateString()
+          : '—',
+      sortAccessor: (row) => row.shortlistedAt ?? '',
     },
     {
       key: 'actions',
@@ -158,7 +191,7 @@ export const Shortlist = () => {
                   fullName:
                     `${row.talent.firstName} ${row.talent.lastName}`.trim(),
                   email: row.talent.email,
-                  jobTitle: capitalizeEachWord(row.role?.name ?? ''),
+                  jobTitle: capitalizeEachWord(roleName(row)),
                 })
               }>
               Add as employee

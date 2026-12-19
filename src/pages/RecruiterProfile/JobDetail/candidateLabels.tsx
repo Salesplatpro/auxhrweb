@@ -138,6 +138,8 @@ const SOURCE_LABELS: Record<string, string> = {
   indeed: 'Indeed',
   x: 'X',
   facebook: 'Facebook',
+  scout: 'Scout',
+  top_talents: 'Top Talents',
 }
 
 export const SOURCE_FILTERS = [

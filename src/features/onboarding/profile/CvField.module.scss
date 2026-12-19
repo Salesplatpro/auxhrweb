@@ -69,6 +69,16 @@
   color: var(--color-positive);
 }
 
+.open {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-link);
+  cursor: pointer;
+}
+
 .detail {
   font-size: var(--text-xs);
   color: var(--color-text-muted);

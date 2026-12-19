@@ -1,6 +1,6 @@
 import { FieldArray, Form, getIn } from 'formik'
 import React from 'react'
-import { useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import useSWR from 'swr'
 
 import { FormikFocusOnError } from '@/components/forms/FormikFocusOnError'
@@ -12,6 +12,7 @@ import { StatusBadge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Spinner } from '@/components/ui/Spinner'
+import { applicationPath } from '@/features/talent-applications/steps'
 import { useApplicationPipelineQuery } from '@/redux/api/talent'
 import { getErrorMessage } from '@/utils/getErrorMessage'
 import { notify } from '@/utils/toastNotifications'
@@ -57,6 +58,8 @@ const longDate = (iso: string) =>
 
 export const RefereesPage = () => {
   const { applicationId = '' } = useParams<{ applicationId: string }>()
+  const navigate = useNavigate()
+  const backToApplication = () => navigate(applicationPath(applicationId))
   const { data: pipeline, isLoading: pipelineLoading } =
     useApplicationPipelineQuery(applicationId)
   const { data, isLoading, error, mutate } = useSWR(
@@ -98,6 +101,7 @@ export const RefereesPage = () => {
       await mutate(result, { revalidate: false })
       reset()
       notify('success', 'Your referees were saved')
+      backToApplication()
     } catch (submitError) {
       notify(
         'error',
@@ -115,8 +119,8 @@ export const RefereesPage = () => {
       <h1 className={styles.title}>Add your referees</h1>
       <p className={styles.lead}>
         Add {required === null && 'up to '}
-        {refereeCountLabel(most)} who can speak about your work. The company
-        emails them its questions when it is ready.
+        {refereeCountLabel(most)} who can speak about your work. We only contact
+        your referees if the company shortlists you.
       </p>
 
       {existing.map((referee, index) => (
@@ -262,6 +266,13 @@ export const RefereesPage = () => {
           tell you when they answer.
         </p>
       )}
+
+      <Button
+        variant="outline"
+        onClick={backToApplication}
+        className={styles.back}>
+        Back to your application
+      </Button>
     </PublicShell>
   )
 }

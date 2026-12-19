@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 
 import { Button } from '@/components/ui/Button'
 import { Spinner } from '@/components/ui/Spinner'
@@ -12,10 +12,17 @@ import { applicationPath } from '@/features/talent-applications/steps'
 import { useIndividualJobQuery } from '@/redux/api/talent'
 import { notify } from '@/utils/toastNotifications'
 
+import { rememberApplySource } from './applySource'
 import styles from './ApplyWizardEntry.module.scss'
 
 const ApplyWizardEntry: React.FC = () => {
   const { jobId } = useParams<{ jobId: string }>()
+  const [searchParams] = useSearchParams()
+  const source = searchParams.get('source')
+
+  useEffect(() => {
+    if (jobId) rememberApplySource(jobId, source)
+  }, [jobId, source])
   const navigate = useNavigate()
   const { user, token } = useAuthStore()
   const { profile, isLoading: isProfileLoading } = useProfile()

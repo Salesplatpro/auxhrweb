@@ -46,6 +46,8 @@ type InterviewQuestion = {
   position: number
   isFollowUp: boolean
   question: string
+  /** The question with the interviewer's greeting or transition, for reading aloud. */
+  spokenText: string
   answered: boolean
 }
 
@@ -173,7 +175,7 @@ const AiInterviewPage = () => {
       showText()
       return
     }
-    const utterance = new SpeechSynthesisUtterance(question.question)
+    const utterance = new SpeechSynthesisUtterance(question.spokenText)
     const speech = {
       utterance,
       timer: window.setTimeout(showText, SPEECH_START_MS),
@@ -186,7 +188,7 @@ const AiInterviewPage = () => {
       window.clearTimeout(speech.timer)
       speech.timer = window.setTimeout(
         showText,
-        speechLimitMs(question.question),
+        speechLimitMs(question.spokenText),
       )
       setAudioStatus('ready')
       setQuestionPlaying(true)

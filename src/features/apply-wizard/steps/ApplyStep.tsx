@@ -17,6 +17,8 @@ import {
 import { getErrorMessage } from '@/utils/getErrorMessage'
 import { notify } from '@/utils/toastNotifications'
 
+import { applySourceFor, forgetApplySource } from '../applySource'
+
 const ApplyStep: React.FC = () => {
   const { jobId } = useParams<{ jobId: string }>()
   const navigate = useNavigate()
@@ -35,7 +37,11 @@ const ApplyStep: React.FC = () => {
   const handleApply = async () => {
     if (!jobId) return
     try {
-      const result = await applyToJob({ jobId }).unwrap()
+      const result = await applyToJob({
+        jobId,
+        source: applySourceFor(jobId) ?? undefined,
+      }).unwrap()
+      forgetApplySource(jobId)
       navigate(`${applicationPath(result.data.application.id)}/sent`)
     } catch (err) {
       notify('error', getErrorMessage(err, 'Failed to apply for this job'), {

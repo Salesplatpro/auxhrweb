@@ -67,10 +67,18 @@ export const talentApi = createApi({
       providesTags: ['Jobs'],
     }),
     applyToJob: builder.mutation({
-      query: ({ jobId, note }: { jobId: string; note?: string }) => ({
+      query: ({
+        jobId,
+        note,
+        source,
+      }: {
+        jobId: string
+        note?: string
+        source?: string
+      }) => ({
         url: `/jobs/applications/${jobId}`,
         method: 'PATCH',
-        body: note ? { note } : {},
+        body: { ...(note ? { note } : {}), ...(source ? { source } : {}) },
       }),
       invalidatesTags: ['Applications', 'Jobs'],
     }),

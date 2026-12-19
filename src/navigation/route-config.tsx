@@ -312,16 +312,21 @@ export const routeConfig: RouteObject[] = [
                 element: <VerifyStep />,
               },
               {
-                path: 'profile',
-                element: <ProfileStep />,
-              },
-              {
-                path: 'prescreen',
-                element: <PrescreeningStep />,
-              },
-              {
-                path: 'details',
-                element: <ApplyStep />,
+                element: <RequireEmailVerified redirectTo="verify" />,
+                children: [
+                  {
+                    path: 'profile',
+                    element: <ProfileStep />,
+                  },
+                  {
+                    path: 'prescreen',
+                    element: <PrescreeningStep />,
+                  },
+                  {
+                    path: 'details',
+                    element: <ApplyStep />,
+                  },
+                ],
               },
             ],
           },

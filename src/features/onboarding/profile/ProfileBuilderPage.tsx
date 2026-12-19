@@ -273,10 +273,12 @@ const ProfileBuilder = ({ profile }: { profile: ProfileUser }) => {
     try {
       await uploadCv(file)
       setCvPolls(0)
-    } catch {
+    } catch (err) {
       setCvName(previous)
       setCvSize(previousSize)
-      setCvError('We could not upload your CV. Try again.')
+      setCvError(
+        getErrorMessage(err, 'We could not upload your CV. Try again.'),
+      )
     }
   }
 

@@ -33,8 +33,9 @@ type WizardIntroProps = {
   eyebrow: string
   title: string
   lead: string
-  steps: StepRailStep[]
-  current: number
+  /** Left out where there is only one page, like editing a profile. */
+  steps?: StepRailStep[]
+  current?: number
   tip: { icon: ReactNode; title: string; body: ReactNode }
 }
 
@@ -50,7 +51,9 @@ export const WizardIntro = ({
     <p className={styles.eyebrow}>{eyebrow}</p>
     <h1 className={styles.title}>{title}</h1>
     <p className={styles.lead}>{lead}</p>
-    <StepRail steps={steps} current={current} label="Setup steps" />
+    {steps && (
+      <StepRail steps={steps} current={current ?? 0} label="Setup steps" />
+    )}
     <TipCard icon={tip.icon} title={tip.title}>
       {tip.body}
     </TipCard>
@@ -58,8 +61,9 @@ export const WizardIntro = ({
 )
 
 type WizardCardProps = {
-  step: number
-  total: number
+  /** Shown as "Step 1 of 2"; left out on a single page. */
+  step?: number
+  total?: number
   title: string
   subtitle: string
   draftSaved?: boolean
@@ -78,9 +82,11 @@ export const WizardCard = ({
 }: WizardCardProps) => (
   <section className={styles.card} aria-labelledby="wizard-card-title">
     <div className={styles.cardTop}>
-      <span className={styles.stepLabel}>
-        Step {step} of {total}
-      </span>
+      {step !== undefined && total !== undefined && (
+        <span className={styles.stepLabel}>
+          Step {step} of {total}
+        </span>
+      )}
       {draftSaved && (
         <span className={styles.draft} role="status">
           <LuCheck aria-hidden /> Draft saved

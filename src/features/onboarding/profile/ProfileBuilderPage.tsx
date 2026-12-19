@@ -17,14 +17,17 @@ import { TextArea, TextInput } from '@/components/forms'
 import { LocationSelect } from '@/components/forms/LocationSelect'
 import { RoleMultiSelect } from '@/components/forms/Roles/RoleMultiSelect'
 import {
+  COMPENSATION_PERIOD_OPTIONS,
   EXPERIENCE_LEVEL_OPTIONS,
   PROFILE_CURRENCY_OPTIONS,
   Select,
 } from '@/components/forms/Select'
 import { ValidationSchemaProvider } from '@/components/forms/ValidatedForm'
+import { PageShell } from '@/components/layout/PageShell'
 import { Button } from '@/components/ui/Button'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { TipCard } from '@/components/ui/TipCard'
+import ProfilePic from '@/features/profile/components/ProfilePic'
 import { useProfile } from '@/features/profile/hooks/useProfile'
 import { useUpdateProfile } from '@/features/profile/hooks/useUpdateProfile'
 import { useUploadCv } from '@/features/profile/hooks/useUploadCv'
@@ -33,6 +36,8 @@ import { useGetRoleQuery } from '@/redux/api/talent'
 import { getIncompleteProfileFields } from '@/utils/calculateProgress'
 import { focusFieldByName } from '@/utils/focusField'
 import { getErrorMessage } from '@/utils/getErrorMessage'
+import { openCv } from '@/utils/openCv'
+import { notify } from '@/utils/toastNotifications'
 import { Role } from '@/utils/types'
 
 import { useDraftAutosave } from '../company/draftStorage'
@@ -91,6 +96,12 @@ const STEPS = [
   },
 ]
 
+const TIP = {
+  icon: <LuSparkle />,
+  title: 'Tip',
+  body: 'Profiles with a CV and salary range get matched more often. Only recruiters you apply to see your pay range.',
+}
+
 const WORK_TYPE_OPTIONS = [
   { value: 'remote', label: 'Remote', icon: <LuGlobe /> },
   { value: 'hybrid', label: 'Hybrid', icon: <LuRefreshCw /> },
@@ -117,7 +128,23 @@ const useRoleNames = (ids: string[]) => {
     .filter(Boolean) as string[]
 }
 
-const ProfileBuilder = ({ profile }: { profile: ProfileUser }) => {
+/**
+ * onboarding: the two-step wizard before the dashboard. apply: the same steps inside the apply
+ * flow, handing back to it when done. edit: both sections on one page from the dashboard.
+ */
+export type ProfileBuilderMode = 'onboarding' | 'apply' | 'edit'
+
+type ProfileBuilderProps = {
+  profile: ProfileUser
+  mode: ProfileBuilderMode
+  onFinish?: () => Promise<void> | void
+}
+
+export const ProfileBuilder = ({
+  profile,
+  mode,
+  onFinish,
+}: ProfileBuilderProps) => {
   const navigate = useNavigate()
   const { mutate } = useProfile()
   const { saveProfile } = useUpdateProfile()
@@ -235,6 +262,7 @@ const ProfileBuilder = ({ profile }: { profile: ProfileUser }) => {
   const finish = () =>
     run(async () => {
       if (isUploading) return
+      if (mode === 'edit' && !(await validateStep(0))) return
       if (!(await validateStep(1))) return
       if (!cvName) {
         setCvError('Upload your CV to finish.')
@@ -243,9 +271,15 @@ const ProfileBuilder = ({ profile }: { profile: ProfileUser }) => {
       }
       const user = await save()
       if (user?.profileCompletion?.isProfileComplete) {
+        setMissing([])
+        if (mode === 'edit') {
+          notify('success', 'Your profile was saved')
+          return
+        }
         draft.cleared.current = true
         draft.clear()
-        navigate(ONBOARDING_PATHS.profileDone, { replace: true })
+        if (mode === 'apply') await onFinish?.()
+        else navigate(ONBOARDING_PATHS.profileDone, { replace: true })
         return
       }
       const incomplete = getIncompleteProfileFields(values, !!cvName)
@@ -318,6 +352,360 @@ const ProfileBuilder = ({ profile }: { profile: ProfileUser }) => {
       .join(' · ') || null
   const skillCount = cvReading === 'done' ? profile.cvSkills?.length ?? 0 : 0
 
+  const talentId = profile.id
+  const openOwnCv =
+    talentId && profile.cvUploadedAt
+      ? () =>
+          void openCv({ talentId, notFoundMessage: 'Could not open your CV' })
+      : undefined
+
+  const aboutFields = (
+    <>
+      <TextInput
+        title="Full name"
+        name="fullName"
+        label="fullName"
+        autoComplete="name"
+        icon={<LuUser />}
+        value={values.fullName}
+        onChange={formik.handleChange}
+        onBlur={formik.handleBlur}
+        placeholder="Tunde Bakare"
+      />
+      <div data-tour="profile-bio">
+        <TextArea
+          title="Short bio"
+          name="bio"
+          value={values.bio}
+          maxLength={BIO_MAX_LENGTH}
+          onChange={formik.handleChange}
+          onBlur={formik.handleBlur}
+          placeholder="What you do and what you're great at."
+        />
+      </div>
+      <div className={styles.roles} data-field="role" data-tour="profile-role">
+        <div className={styles.rolesHead}>
+          <span className={styles.label}>
+            Roles you want
+            <span className={styles.required} aria-hidden>
+              *
+            </span>
+          </span>
+          <span className={styles.counter}>
+            {values.role.length} of {roleCap}
+          </span>
+        </div>
+        <RoleMultiSelect
+          name="role"
+          value={values.role}
+          creatable
+          disabled={locked}
+          onChange={(next) => {
+            if (next.length > roleCap) return
+            formik.setFieldValue('role', next)
+          }}
+          error={fieldError('role')}
+        />
+        <p className={styles.hint}>
+          {locked
+            ? "You've used all 3 role changes, so your roles are fixed."
+            : `Pick up to ${ROLE_LIMIT} roles. We match you to jobs for these. Can't find your role? Type it and press Enter.`}
+        </p>
+      </div>
+      <div className={styles.stack} data-tour="profile-fit">
+        <div className={styles.pair}>
+          <Select
+            name="experience"
+            label="Experience"
+            options={EXPERIENCE_LEVEL_OPTIONS}
+            value={values.experience}
+            onChange={(value) => {
+              formik.setFieldValue('experience', value)
+              formik.setFieldTouched('experience', true, false)
+            }}
+            placeholder="Select your experience"
+            error={fieldError('experience')}
+          />
+          <TextInput
+            title="Level"
+            name="level"
+            label="level"
+            value={levelForExperience(values.experience) || '—'}
+            disabled
+          />
+        </div>
+        <div className={styles.group} data-field="workType">
+          <span className={styles.label}>
+            Work type
+            <span className={styles.required} aria-hidden>
+              *
+            </span>
+          </span>
+          <SegmentedControl
+            multiple
+            label="Work type"
+            options={WORK_TYPE_OPTIONS}
+            value={values.workType}
+            onChange={(next) => {
+              formik.setFieldValue('workType', next)
+              formik.setFieldTouched('workType', true, false)
+            }}
+          />
+          {fieldError('workType') && (
+            <p className={styles.error} role="alert">
+              {fieldError('workType')}
+            </p>
+          )}
+        </div>
+      </div>
+    </>
+  )
+
+  const payFields = (
+    <>
+      <LocationSelect
+        value={values.location}
+        onChange={(next) => {
+          formik.setFieldValue('location', next)
+          formik.setFieldTouched(
+            'location',
+            { country: { name: true } } as never,
+            false,
+          )
+        }}
+        countryRequired
+        errors={{ country: fieldError('location.country.name') }}
+      />
+      <div className={styles.stack} data-tour="profile-salary">
+        <div className={styles.pay}>
+          <Select
+            name="currency"
+            label="Currency"
+            options={PROFILE_CURRENCY_OPTIONS}
+            value={values.currency}
+            onChange={(value) => formik.setFieldValue('currency', value)}
+            error={fieldError('currency')}
+          />
+          <TextInput
+            title={`Min salary / ${period}`}
+            name="minSalary"
+            label="minSalary"
+            inputMode="numeric"
+            value={withCommas(values.minSalary)}
+            onChange={(event) =>
+              formik.setFieldValue('minSalary', digitsOnly(event.target.value))
+            }
+            onBlur={formik.handleBlur}
+            placeholder="6,000,000"
+          />
+          <TextInput
+            title={`Max salary / ${period}`}
+            name="maxSalary"
+            label="maxSalary"
+            inputMode="numeric"
+            value={withCommas(values.maxSalary)}
+            onChange={(event) =>
+              formik.setFieldValue('maxSalary', digitsOnly(event.target.value))
+            }
+            onBlur={formik.handleBlur}
+            placeholder="9,000,000"
+          />
+        </div>
+        <div className={styles.pair}>
+          <Select
+            name="compensationPeriod"
+            label="Pay period"
+            options={COMPENSATION_PERIOD_OPTIONS}
+            value={values.compensationPeriod}
+            onChange={(value) =>
+              formik.setFieldValue('compensationPeriod', value)
+            }
+            error={fieldError('compensationPeriod')}
+          />
+        </div>
+      </div>
+      <div data-tour="profile-cv">
+        <CvField
+          fileName={cvName}
+          detail={cvDetail}
+          progress={progress}
+          isUploading={isUploading}
+          error={cvError}
+          onSelect={(file) => void handleCv(file)}
+          onOpen={mode === 'edit' ? openOwnCv : undefined}
+        />
+      </div>
+    </>
+  )
+
+  const alerts = (
+    <>
+      {saveError && <Alert variant="error">{saveError}</Alert>}
+      {missing.length > 0 && (
+        <Alert variant="warning" title="A few things are missing">
+          <ul className={styles.missing}>
+            {missing.map((message) => (
+              <li key={message}>{message}</li>
+            ))}
+          </ul>
+        </Alert>
+      )}
+    </>
+  )
+
+  const card =
+    mode === 'edit' ? (
+      <WizardCard
+        title="Your profile"
+        subtitle="Recruiters see this when you apply, so keep it current."
+        draftSaved={draftSaved}
+        footer={
+          <Button
+            type="submit"
+            variant="ink"
+            size="xl"
+            pill
+            loading={isSaving}
+            disabled={isUploading}>
+            Save profile
+          </Button>
+        }>
+        {alerts}
+        <h3 className={styles.section}>{STEPS[0].title}</h3>
+        {aboutFields}
+        <h3 className={styles.section}>{STEPS[1].title}</h3>
+        {payFields}
+      </WizardCard>
+    ) : (
+      <WizardCard
+        step={step + 1}
+        total={STEPS.length}
+        title={STEPS[step].cardTitle}
+        subtitle={STEPS[step].cardSubtitle}
+        draftSaved={draftSaved}
+        footer={
+          step === 0 ? (
+            <>
+              {mode === 'onboarding' && canLeave && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="xl"
+                  pill
+                  disabled={busy}
+                  onClick={() => navigate(TALENT_HOME)}>
+                  Finish later
+                </Button>
+              )}
+              <Button
+                type="submit"
+                variant="ink"
+                size="xl"
+                pill
+                loading={isSaving}
+                iconEnd={<LuArrowRight />}>
+                Continue
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button
+                type="button"
+                variant="outline"
+                size="xl"
+                pill
+                icon={<LuArrowLeft />}
+                disabled={busy}
+                onClick={() => setStep(0)}>
+                Back
+              </Button>
+              <Button
+                type="submit"
+                variant="ink"
+                size="xl"
+                pill
+                loading={isSaving}
+                disabled={isUploading}
+                iconEnd={<LuArrowRight />}>
+                Finish profile
+              </Button>
+            </>
+          )
+        }>
+        {alerts}
+        {step === 0 ? aboutFields : payFields}
+      </WizardCard>
+    )
+
+  const intro =
+    mode === 'edit' ? (
+      <WizardIntro
+        eyebrow="Your profile"
+        title="Keep your profile current"
+        lead="AuxHR uses it to match you to jobs and pre-fill every application."
+        tip={TIP}
+      />
+    ) : (
+      <WizardIntro
+        eyebrow="Your profile"
+        title="Let's build your profile"
+        lead="Fill this once. AuxHR uses it to match you to jobs and pre-fill every application."
+        steps={STEPS}
+        current={step}
+        tip={TIP}
+      />
+    )
+
+  const content = (
+    <FormikProvider value={formik}>
+      <ValidationSchemaProvider schema={profileBuilderSchema}>
+        <WizardLayout
+          intro={intro}
+          previewLabel="How recruiters see you"
+          preview={
+            <>
+              {mode === 'edit' && <ProfilePic />}
+              <TalentPreviewCard
+                fullName={values.fullName}
+                avatarUrl={profile.profileImageUrl}
+                headline={headline}
+                percentage={percentage}
+                roles={roleNames}
+                bio={values.bio}
+                location={location}
+                salary={formatSalaryRange(
+                  values.currency,
+                  values.minSalary,
+                  values.maxSalary,
+                  values.compensationPeriod,
+                )}
+                cvName={cvName}
+                skillCount={skillCount}
+              />
+              {mode === 'onboarding' && step === 1 && (
+                <TipCard variant="glass" icon={<LuSparkles />}>
+                  {matchTeaserCount(profile.id)} open roles already match your
+                  profile. You&apos;ll see them on your dashboard.
+                </TipCard>
+              )}
+            </>
+          }>
+          <form
+            noValidate
+            data-tour="profile-form"
+            onSubmit={(event) => {
+              event.preventDefault()
+              void (mode === 'edit' || step === 1 ? finish() : continueStep())
+            }}>
+            {card}
+          </form>
+        </WizardLayout>
+      </ValidationSchemaProvider>
+    </FormikProvider>
+  )
+
+  if (mode === 'edit') return <PageShell wide>{content}</PageShell>
+  if (mode === 'apply') return content
   return (
     <OnboardingShell
       account={{
@@ -326,291 +714,7 @@ const ProfileBuilder = ({ profile }: { profile: ProfileUser }) => {
         avatarUrl: profile.profileImageUrl,
         subtitle: `Talent · Profile ${percentage}%`,
       }}>
-      <FormikProvider value={formik}>
-        <ValidationSchemaProvider schema={profileBuilderSchema}>
-          <WizardLayout
-            intro={
-              <WizardIntro
-                eyebrow="Your profile"
-                title="Let's build your profile"
-                lead="Fill this once. AuxHR uses it to match you to jobs and pre-fill every application."
-                steps={STEPS}
-                current={step}
-                tip={{
-                  icon: <LuSparkle />,
-                  title: 'Tip',
-                  body: 'Profiles with a CV and salary range get matched more often. Only recruiters you apply to see your pay range.',
-                }}
-              />
-            }
-            previewLabel="How recruiters see you"
-            preview={
-              <>
-                <TalentPreviewCard
-                  fullName={values.fullName}
-                  avatarUrl={profile.profileImageUrl}
-                  headline={headline}
-                  percentage={percentage}
-                  roles={roleNames}
-                  bio={values.bio}
-                  location={location}
-                  salary={formatSalaryRange(
-                    values.currency,
-                    values.minSalary,
-                    values.maxSalary,
-                    values.compensationPeriod,
-                  )}
-                  cvName={cvName}
-                  skillCount={skillCount}
-                />
-                {step === 1 && (
-                  <TipCard variant="glass" icon={<LuSparkles />}>
-                    {matchTeaserCount(profile.id)} open roles already match your
-                    profile. You&apos;ll see them on your dashboard.
-                  </TipCard>
-                )}
-              </>
-            }>
-            <form
-              noValidate
-              onSubmit={(event) => {
-                event.preventDefault()
-                void (step === 0 ? continueStep() : finish())
-              }}>
-              <WizardCard
-                step={step + 1}
-                total={STEPS.length}
-                title={STEPS[step].cardTitle}
-                subtitle={STEPS[step].cardSubtitle}
-                draftSaved={draftSaved}
-                footer={
-                  step === 0 ? (
-                    <>
-                      {canLeave && (
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="xl"
-                          pill
-                          disabled={busy}
-                          onClick={() => navigate(TALENT_HOME)}>
-                          Finish later
-                        </Button>
-                      )}
-                      <Button
-                        type="submit"
-                        variant="ink"
-                        size="xl"
-                        pill
-                        loading={isSaving}
-                        iconEnd={<LuArrowRight />}>
-                        Continue
-                      </Button>
-                    </>
-                  ) : (
-                    <>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="xl"
-                        pill
-                        icon={<LuArrowLeft />}
-                        disabled={busy}
-                        onClick={() => setStep(0)}>
-                        Back
-                      </Button>
-                      <Button
-                        type="submit"
-                        variant="ink"
-                        size="xl"
-                        pill
-                        loading={isSaving}
-                        disabled={isUploading}
-                        iconEnd={<LuArrowRight />}>
-                        Finish profile
-                      </Button>
-                    </>
-                  )
-                }>
-                {saveError && <Alert variant="error">{saveError}</Alert>}
-                {missing.length > 0 && (
-                  <Alert variant="warning" title="A few things are missing">
-                    <ul className={styles.missing}>
-                      {missing.map((message) => (
-                        <li key={message}>{message}</li>
-                      ))}
-                    </ul>
-                  </Alert>
-                )}
-
-                {step === 0 ? (
-                  <>
-                    <TextInput
-                      title="Full name"
-                      name="fullName"
-                      label="fullName"
-                      autoComplete="name"
-                      icon={<LuUser />}
-                      value={values.fullName}
-                      onChange={formik.handleChange}
-                      onBlur={formik.handleBlur}
-                      placeholder="Tunde Bakare"
-                    />
-                    <TextArea
-                      title="Short bio"
-                      name="bio"
-                      value={values.bio}
-                      maxLength={BIO_MAX_LENGTH}
-                      onChange={formik.handleChange}
-                      onBlur={formik.handleBlur}
-                      placeholder="What you do and what you're great at."
-                    />
-                    <div className={styles.roles} data-field="role">
-                      <div className={styles.rolesHead}>
-                        <span className={styles.label}>
-                          Roles you want
-                          <span className={styles.required} aria-hidden>
-                            *
-                          </span>
-                        </span>
-                        <span className={styles.counter}>
-                          {values.role.length} of {roleCap}
-                        </span>
-                      </div>
-                      <RoleMultiSelect
-                        name="role"
-                        value={values.role}
-                        creatable
-                        disabled={locked}
-                        onChange={(next) => {
-                          if (next.length > roleCap) return
-                          formik.setFieldValue('role', next)
-                        }}
-                        error={fieldError('role')}
-                      />
-                      <p className={styles.hint}>
-                        {locked
-                          ? "You've used all 3 role changes, so your roles are fixed."
-                          : `Pick up to ${ROLE_LIMIT} roles. We match you to jobs for these. Can't find your role? Type it and press Enter.`}
-                      </p>
-                    </div>
-                    <div className={styles.pair}>
-                      <Select
-                        name="experience"
-                        label="Experience"
-                        options={EXPERIENCE_LEVEL_OPTIONS}
-                        value={values.experience}
-                        onChange={(value) => {
-                          formik.setFieldValue('experience', value)
-                          formik.setFieldTouched('experience', true, false)
-                        }}
-                        placeholder="Select your experience"
-                        error={fieldError('experience')}
-                      />
-                      <TextInput
-                        title="Level"
-                        name="level"
-                        label="level"
-                        value={levelForExperience(values.experience) || '—'}
-                        disabled
-                      />
-                    </div>
-                    <div className={styles.group} data-field="workType">
-                      <span className={styles.label}>
-                        Work type
-                        <span className={styles.required} aria-hidden>
-                          *
-                        </span>
-                      </span>
-                      <SegmentedControl
-                        multiple
-                        label="Work type"
-                        options={WORK_TYPE_OPTIONS}
-                        value={values.workType}
-                        onChange={(next) => {
-                          formik.setFieldValue('workType', next)
-                          formik.setFieldTouched('workType', true, false)
-                        }}
-                      />
-                      {fieldError('workType') && (
-                        <p className={styles.error} role="alert">
-                          {fieldError('workType')}
-                        </p>
-                      )}
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <LocationSelect
-                      value={values.location}
-                      onChange={(next) => {
-                        formik.setFieldValue('location', next)
-                        formik.setFieldTouched(
-                          'location',
-                          { country: { name: true } } as never,
-                          false,
-                        )
-                      }}
-                      countryRequired
-                      errors={{ country: fieldError('location.country.name') }}
-                    />
-                    <div className={styles.pay}>
-                      <Select
-                        name="currency"
-                        label="Currency"
-                        options={PROFILE_CURRENCY_OPTIONS}
-                        value={values.currency}
-                        onChange={(value) =>
-                          formik.setFieldValue('currency', value)
-                        }
-                        error={fieldError('currency')}
-                      />
-                      <TextInput
-                        title={`Min salary / ${period}`}
-                        name="minSalary"
-                        label="minSalary"
-                        inputMode="numeric"
-                        value={withCommas(values.minSalary)}
-                        onChange={(event) =>
-                          formik.setFieldValue(
-                            'minSalary',
-                            digitsOnly(event.target.value),
-                          )
-                        }
-                        onBlur={formik.handleBlur}
-                        placeholder="6,000,000"
-                      />
-                      <TextInput
-                        title={`Max salary / ${period}`}
-                        name="maxSalary"
-                        label="maxSalary"
-                        inputMode="numeric"
-                        value={withCommas(values.maxSalary)}
-                        onChange={(event) =>
-                          formik.setFieldValue(
-                            'maxSalary',
-                            digitsOnly(event.target.value),
-                          )
-                        }
-                        onBlur={formik.handleBlur}
-                        placeholder="9,000,000"
-                      />
-                    </div>
-                    <CvField
-                      fileName={cvName}
-                      detail={cvDetail}
-                      progress={progress}
-                      isUploading={isUploading}
-                      error={cvError}
-                      onSelect={(file) => void handleCv(file)}
-                    />
-                  </>
-                )}
-              </WizardCard>
-            </form>
-          </WizardLayout>
-        </ValidationSchemaProvider>
-      </FormikProvider>
+      {content}
     </OnboardingShell>
   )
 }
@@ -628,7 +732,7 @@ export const ProfileBuilderPage = () => {
     )
   }
 
-  return <ProfileBuilder profile={profile} />
+  return <ProfileBuilder profile={profile} mode="onboarding" />
 }
 
 export default ProfileBuilderPage

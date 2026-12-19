@@ -4,9 +4,16 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { matchTeaserCount } from '../matchTeaser'
-import ProfileBuilderPage from './ProfileBuilderPage'
+import ProfileBuilderPage, { ProfileBuilder } from './ProfileBuilderPage'
 
-const { state, saveProfileMock, mutateMock, uploadCvMock } = vi.hoisted(() => ({
+const {
+  state,
+  saveProfileMock,
+  mutateMock,
+  uploadCvMock,
+  notifyMock,
+  openCvMock,
+} = vi.hoisted(() => ({
   state: {
     profile: null as Record<string, unknown> | null,
     isUploading: false,
@@ -14,6 +21,14 @@ const { state, saveProfileMock, mutateMock, uploadCvMock } = vi.hoisted(() => ({
   saveProfileMock: vi.fn(),
   mutateMock: vi.fn(),
   uploadCvMock: vi.fn(),
+  notifyMock: vi.fn(),
+  openCvMock: vi.fn(),
+}))
+
+vi.mock('@/utils/toastNotifications', () => ({ notify: notifyMock }))
+vi.mock('@/utils/openCv', () => ({ openCv: openCvMock }))
+vi.mock('@/features/profile/components/ProfilePic', () => ({
+  default: () => <p>Profile photo</p>,
 }))
 
 vi.mock('@/features/profile/hooks/useProfile', () => ({
@@ -390,5 +405,98 @@ describe('ProfileBuilderPage before the dashboard', () => {
     unmount()
     act(() => vi.advanceTimersByTime(30_000))
     expect(mutateMock).not.toHaveBeenCalled()
+  })
+})
+
+describe('ProfileBuilder outside onboarding', () => {
+  const savedComplete = {
+    data: {
+      user: {
+        ...complete,
+        id: 'talent-1',
+        cvUploadedAt: '2026-12-01T00:00:00.000Z',
+        profileCompletion: { percentage: 100, isProfileComplete: true },
+      },
+    },
+  }
+
+  beforeEach(() => {
+    state.profile = { ...savedComplete.data.user }
+    saveProfileMock.mockReset()
+    mutateMock.mockReset()
+    notifyMock.mockReset()
+    openCvMock.mockReset()
+    mutateMock.mockResolvedValue(savedComplete)
+    localStorage.clear()
+  })
+
+  const renderMode = (mode: 'edit' | 'apply', onFinish?: () => void) =>
+    render(
+      <MemoryRouter initialEntries={['/here']}>
+        <Routes>
+          <Route
+            path="/here"
+            element={
+              <ProfileBuilder
+                profile={state.profile as never}
+                mode={mode}
+                onFinish={onFinish}
+              />
+            }
+          />
+          <Route
+            path="/onboarding/profile/done"
+            element={<p>Profile live</p>}
+          />
+        </Routes>
+      </MemoryRouter>,
+    )
+
+  it('edits both sections on one page, with every tour stop, and stays after saving', async () => {
+    const { container } = renderMode('edit')
+    for (const stop of [
+      'profile-form',
+      'profile-bio',
+      'profile-role',
+      'profile-fit',
+      'profile-salary',
+      'profile-cv',
+    ]) {
+      expect(container.querySelector(`[data-tour="${stop}"]`)).not.toBeNull()
+    }
+    expect(screen.queryByText(/Step 1 of 2/)).toBeNull()
+    expect(screen.getByText('Profile photo')).toBeTruthy()
+    expect(screen.getByText('Pay period')).toBeTruthy()
+
+    await submit(/Save profile/)
+
+    await waitFor(() =>
+      expect(notifyMock).toHaveBeenCalledWith(
+        'success',
+        'Your profile was saved',
+      ),
+    )
+    expect(screen.queryByText('Profile live')).toBeNull()
+  })
+
+  it('opens the saved CV from the edit page', () => {
+    renderMode('edit')
+    fireEvent.click(screen.getByRole('button', { name: 'View' }))
+    expect(openCvMock).toHaveBeenCalledWith({
+      talentId: 'talent-1',
+      notFoundMessage: 'Could not open your CV',
+    })
+  })
+
+  it('hands back to the apply flow when the profile is complete', async () => {
+    const onFinish = vi.fn()
+    renderMode('apply', onFinish)
+    expect(screen.queryByRole('button', { name: /Finish later/ })).toBeNull()
+    await submit(/Continue/)
+    await screen.findByRole('button', { name: /Finish profile/ })
+    await submit(/Finish profile/)
+
+    await waitFor(() => expect(onFinish).toHaveBeenCalled())
+    expect(screen.queryByText('Profile live')).toBeNull()
   })
 })

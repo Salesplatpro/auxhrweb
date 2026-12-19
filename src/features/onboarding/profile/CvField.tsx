@@ -12,6 +12,7 @@ type CvFieldProps = {
   isUploading: boolean
   error?: string | null
   onSelect: (file: File) => void
+  onOpen?: () => void
 }
 
 export const CvField = ({
@@ -21,6 +22,7 @@ export const CvField = ({
   isUploading,
   error,
   onSelect,
+  onOpen,
 }: CvFieldProps) => {
   const inputRef = useRef<HTMLInputElement>(null)
 
@@ -46,9 +48,15 @@ export const CvField = ({
           <div className={styles.fileBody}>
             <div className={styles.fileTop}>
               <span className={styles.fileName}>{fileName}</span>
-              <span className={styles.percent}>
-                {isUploading ? `${progress ?? 0}%` : 'Uploaded'}
-              </span>
+              {onOpen && !isUploading ? (
+                <button type="button" className={styles.open} onClick={onOpen}>
+                  View
+                </button>
+              ) : (
+                <span className={styles.percent}>
+                  {isUploading ? `${progress ?? 0}%` : 'Uploaded'}
+                </span>
+              )}
             </div>
             {detail && !isUploading && (
               <span className={styles.detail}>{detail}</span>

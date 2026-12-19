@@ -87,7 +87,7 @@ export const SendQuestionsDrawer = ({
       open
       onClose={onClose}
       title="Send reference questions"
-      subtitle="Choose the jobs whose candidates' referees should get your questions now."
+      subtitle="Referees are emailed when you shortlist their candidate. These shortlisted candidates' referees are still waiting, usually because you had no questions yet."
       footer={
         <div className={styles.footer}>
           <Button variant="outline" onClick={onClose} disabled={isSending}>
@@ -105,8 +105,8 @@ export const SendQuestionsDrawer = ({
         <Spinner />
       ) : jobs.length === 0 ? (
         <p className={styles.muted}>
-          No referees are waiting. When candidates add referees, their jobs show
-          up here.
+          No referees are waiting. Referees of shortlisted candidates show up
+          here if they could not be emailed when you shortlisted them.
         </p>
       ) : (
         <div className={styles.stack}>

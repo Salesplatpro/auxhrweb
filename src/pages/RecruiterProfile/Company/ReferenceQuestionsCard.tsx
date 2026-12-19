@@ -32,7 +32,7 @@ export const ReferenceQuestionsCard = ({
   return (
     <PagePanel
       title="Reference questions"
-      hint="Sent to the referees your candidates name, for every job. Referees wait until you send them.">
+      hint="Emailed to a candidate's referees the moment you shortlist them, for every job.">
       {questions.length === 0 ? (
         <p className={styles.muted}>
           No questions yet. Referees are saved and wait until you add questions

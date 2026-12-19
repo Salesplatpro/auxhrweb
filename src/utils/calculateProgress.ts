@@ -1,5 +1,3 @@
-import { FormikErrors } from 'formik'
-
 import { ProfileFormValues } from '@/features/profile/types'
 
 export const PROFILE_COMPLETION_FIELDS = [
@@ -53,55 +51,3 @@ export const getIncompleteProfileFields = (
   PROFILE_COMPLETION_FIELDS.filter((field) =>
     isProfileFieldEmpty(values, field.name, hasCv),
   )
-
-const setNestedError = (
-  target: Record<string, unknown>,
-  path: string,
-  message: string,
-) => {
-  const parts = path.split('.')
-  let current = target
-  for (let index = 0; index < parts.length - 1; index += 1) {
-    const key = parts[index]
-    const next = current[key]
-    if (typeof next !== 'object' || next === null) {
-      current[key] = {}
-    }
-    current = current[key] as Record<string, unknown>
-  }
-  current[parts[parts.length - 1]] = message
-}
-
-export const getProfileCompletionErrors = (
-  values: ProfileFormValues,
-  hasCv: boolean,
-): {
-  errors: FormikErrors<ProfileFormValues>
-  cv?: string
-} => {
-  const errors: Record<string, unknown> = {}
-  let cv: string | undefined
-
-  for (const field of getIncompleteProfileFields(values, hasCv)) {
-    if (field.name === 'cv') {
-      cv = field.message
-      continue
-    }
-    setNestedError(errors, field.name, field.message)
-  }
-
-  return {
-    errors: errors as FormikErrors<ProfileFormValues>,
-    cv,
-  }
-}
-
-/** Mirrors backend getProfileCompletion so the bar matches what Continue/prescreening require. */
-export const calculateProgress = (
-  values: ProfileFormValues,
-  hasCv: boolean,
-): number => {
-  const total = PROFILE_COMPLETION_FIELDS.length
-  const completed = total - getIncompleteProfileFields(values, hasCv).length
-  return Math.round((completed / total) * 100)
-}

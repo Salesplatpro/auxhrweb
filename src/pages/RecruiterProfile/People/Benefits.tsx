@@ -1,5 +1,3 @@
-import 'react-responsive-modal/styles.css'
-
 import { Form } from 'formik'
 import React, { useState } from 'react'
 import { BsThreeDotsVertical } from 'react-icons/bs'

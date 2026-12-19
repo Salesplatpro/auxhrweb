@@ -1,5 +1,3 @@
-import 'react-responsive-modal/styles.css'
-
 import React, { useState } from 'react'
 import { FaWhatsapp } from 'react-icons/fa'
 import { FiShare2 } from 'react-icons/fi'

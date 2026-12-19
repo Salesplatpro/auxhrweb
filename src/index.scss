@@ -1671,6 +1671,12 @@ select.custom-select {
   -webkit-appearance: none;
 }
 
+// The library paints every panel white; use the theme's surface so dark mode stays readable.
+.react-responsive-modal-modal {
+  background: var(--color-bg-elevated);
+  color: var(--color-ink);
+}
+
 // react-responsive-modal sizes its panel for desktop; keep every modal inside a phone screen.
 @include bp.below(bp.$bp-sm) {
   .react-responsive-modal-modal {

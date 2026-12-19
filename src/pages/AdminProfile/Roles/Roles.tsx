@@ -1,5 +1,3 @@
-import 'react-responsive-modal/styles.css'
-
 import React, { useEffect, useMemo, useState } from 'react'
 import { FiEdit2, FiTrash2 } from 'react-icons/fi'
 import { Modal } from 'react-responsive-modal'

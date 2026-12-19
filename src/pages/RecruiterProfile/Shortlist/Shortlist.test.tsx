@@ -40,8 +40,10 @@ const shortlisted = {
   id: 'app-1',
   jobId: 'job-1',
   status: 'shortlisted',
-  createdAt: '2026-01-01T00:00:00.000Z',
-  role: { name: 'data analyst' },
+  applicationType: 'by application',
+  source: null,
+  shortlistedAt: '2026-01-01T00:00:00.000Z',
+  job: { role: { name: 'data analyst' } },
   talent: {
     id: 't-1',
     firstName: 'Kelechi',
@@ -71,8 +73,10 @@ describe('Shortlist (job-application shortlisting — not Scout data)', () => {
               id: 'app-1',
               jobId: 'job-1',
               status: 'shortlisted',
-              createdAt: '2026-01-01T00:00:00.000Z',
-              role: { name: 'software engineer' },
+              applicationType: 'by application',
+              source: null,
+              shortlistedAt: '2026-01-01T00:00:00.000Z',
+              job: { role: { name: 'software engineer' } },
               talent: { firstName: 'Ada', lastName: 'Lovelace' },
             },
           ],
@@ -85,6 +89,50 @@ describe('Shortlist (job-application shortlisting — not Scout data)', () => {
     expect(screen.getByText('Ada Lovelace')).toBeTruthy()
     expect(screen.getByText('Software Engineer')).toBeTruthy()
     expect(screen.getByText('Shortlisted')).toBeTruthy()
+  })
+
+  it('shows candidates from applications, Scout and Top Talents with where each came from', () => {
+    const row = (id: string, firstName: string, extra: object) => ({
+      ...shortlisted,
+      id,
+      talent: { ...shortlisted.talent, id, firstName },
+      ...extra,
+    })
+    useGetRecruiterShortlistQueryMock.mockReturnValue({
+      data: {
+        data: {
+          applications: [
+            row('a', 'Applied', {}),
+            row('b', 'Scouted', {
+              applicationType: 'by invitation',
+              source: 'scout',
+            }),
+            row('c', 'Topped', {
+              applicationType: 'by invitation',
+              source: 'top_talents',
+            }),
+            row('d', 'Older', { applicationType: 'by invitation' }),
+            row('e', 'ScoutApply', { source: 'scout' }),
+          ],
+        },
+      },
+      isLoading: false,
+    })
+    renderShortlist()
+
+    const sourceOf = (name: string) =>
+      within(screen.getByText(`${name} Okoro`).closest('tr')!).getAllByText(
+        /^(Applied|Scout|Top Talents|Invited)$/,
+      )[0]!.textContent
+    expect(sourceOf('Applied')).toBe('Applied')
+    expect(sourceOf('Scouted')).toBe('Scout')
+    expect(sourceOf('Topped')).toBe('Top Talents')
+    expect(sourceOf('Older')).toBe('Invited')
+    expect(sourceOf('ScoutApply')).toBe('Scout')
+    expect(useGetRecruiterShortlistQueryMock).toHaveBeenCalledWith(
+      {},
+      { refetchOnMountOrArgChange: true },
+    )
   })
 
   it('shows an empty state when there are no shortlisted applications', () => {

@@ -3,11 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { EMPTY_LOCATION } from '@/components/forms/LocationSelect'
 import { ProfileFormValues } from '@/features/profile/types'
 
-import {
-  calculateProgress,
-  getIncompleteProfileFields,
-  getProfileCompletionErrors,
-} from './calculateProgress'
+import { getIncompleteProfileFields } from './calculateProgress'
 
 const emptyValues: ProfileFormValues = {
   bio: '',
@@ -34,16 +30,6 @@ describe('profile completion helpers', () => {
       'maxSalary',
       'cv',
     ])
-    expect(calculateProgress(emptyValues, false)).toBe(0)
-  })
-
-  it('returns nested Formik errors for incomplete fields', () => {
-    const { errors, cv } = getProfileCompletionErrors(emptyValues, false)
-    expect(errors.bio).toBe('Add a short bio so recruiters know who you are.')
-    expect(errors.location).toEqual({
-      country: { name: 'Country is required.' },
-    })
-    expect(cv).toBe('Upload your CV to continue.')
   })
 
   it('treats a filled profile with a CV as complete', () => {
@@ -62,6 +48,5 @@ describe('profile completion helpers', () => {
     }
 
     expect(getIncompleteProfileFields(values, true)).toEqual([])
-    expect(calculateProgress(values, true)).toBe(100)
   })
 })

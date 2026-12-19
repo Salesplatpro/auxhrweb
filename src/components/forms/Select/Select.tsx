@@ -119,7 +119,8 @@ export const Select: React.FC<SelectProps> = ({
             {icon}
           </span>
         )}
-        <span className={selectedLabel ? undefined : styles.placeholder}>
+        <span
+          className={cn(styles.value, !selectedLabel && styles.placeholder)}>
           {isLoading ? 'Loading...' : selectedLabel || placeholder}
         </span>
         <span className={styles.arrow}>

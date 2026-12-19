@@ -11,10 +11,6 @@
   @extend %form-label;
   display: flex;
   align-items: center;
-
-  :global(html[data-theme='dark']) & {
-    color: var(--color-white);
-  }
 }
 
 .required {
@@ -27,14 +23,6 @@
   padding-right: var(--space-8);
   text-align: left;
   cursor: pointer;
-
-  :global(html[data-theme='dark']) & {
-    color: var(--color-white);
-
-    span {
-      color: var(--color-white);
-    }
-  }
 }
 
 .error {
@@ -44,6 +32,15 @@
 .disabled {
   background-color: var(--color-bg-subtle);
   cursor: not-allowed;
+}
+
+.value {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .placeholder {
@@ -58,10 +55,6 @@
   display: inline-flex;
   color: var(--color-icon);
   pointer-events: none;
-
-  :global(html[data-theme='dark']) & {
-    color: var(--color-white);
-  }
 }
 
 .options {
@@ -94,10 +87,6 @@
   &:focus {
     outline: none;
   }
-
-  :global(html[data-theme='dark']) & {
-    color: var(--color-white);
-  }
 }
 
 .option {
@@ -107,10 +96,6 @@
 
   &:hover {
     background-color: var(--color-bg-subtle);
-  }
-
-  :global(html[data-theme='dark']) & {
-    color: var(--color-white);
   }
 }
 
@@ -191,10 +176,6 @@
   color: var(--color-text-heading);
   font-size: var(--text-sm);
   line-height: 1.4;
-
-  :global(html[data-theme='dark']) & {
-    color: var(--color-white);
-  }
 }
 
 .tagLabel {
@@ -224,10 +205,6 @@
 
   &:hover {
     color: var(--color-danger);
-  }
-
-  :global(html[data-theme='dark']) & {
-    color: var(--color-white);
   }
 }
 

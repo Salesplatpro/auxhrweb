@@ -1,5 +1,3 @@
-import 'react-responsive-modal/styles.css'
-
 import React, { useEffect, useMemo, useState } from 'react'
 import { BsBuilding, BsCheck2Circle } from 'react-icons/bs'
 import { Modal } from 'react-responsive-modal'

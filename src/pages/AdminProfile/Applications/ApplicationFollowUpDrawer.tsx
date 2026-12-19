@@ -1,5 +1,3 @@
-import 'react-responsive-modal/styles.css'
-
 import React, { useCallback, useEffect, useId, useState } from 'react'
 import { FaCheck } from 'react-icons/fa6'
 import { Modal } from 'react-responsive-modal'

@@ -1,4 +1,5 @@
 import './styles/tokens.css'
+import 'react-responsive-modal/styles.css'
 
 import React from 'react'
 import ReactDOM from 'react-dom/client'

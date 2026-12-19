@@ -148,7 +148,6 @@ import Job from '@/pages/TalentProfile/Job/Job'
 import TalentJobDetail from '@/pages/TalentProfile/Job/JobDetail/TalentJobDetail'
 import { RedirectJobToApplication } from '@/pages/TalentProfile/Job/PipelineRedirects'
 import Notifications from '@/pages/TalentProfile/Notifications/NotificationsList'
-import TalentProfile from '@/pages/TalentProfile/Profile'
 import TalentProfileSidebar from '@/pages/TalentProfile/TalentProfileSidebar'
 import { paths } from '@/paths'
 
@@ -365,7 +364,7 @@ export const routeConfig: RouteObject[] = [
                   },
                   {
                     path: 'talentProfile',
-                    element: <TalentProfile />,
+                    element: <ProfileBuilderPage mode="edit" />,
                   },
                   {
                     path: 'talentQuiz',

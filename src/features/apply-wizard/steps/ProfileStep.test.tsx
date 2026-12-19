@@ -16,10 +16,9 @@ vi.mock('@/features/pre-assessment/hooks', () => ({
 
 vi.mock('@/utils/toastNotifications', () => ({ notify: notifyMock }))
 
-vi.mock('@/features/profile/components/ProfileCompletionForm', () => ({
-  PROFILE_INCOMPLETE_MESSAGE: 'Complete your profile to continue.',
-  ProfileCompletionForm: ({ onComplete }: { onComplete: () => void }) => (
-    <button onClick={() => void onComplete()}>Continue</button>
+vi.mock('@/features/onboarding/profile/ProfileBuilderPage', () => ({
+  default: ({ mode, onFinish }: { mode: string; onFinish: () => void }) => (
+    <button onClick={() => void onFinish()}>Finish {mode} profile</button>
   ),
 }))
 
@@ -42,7 +41,9 @@ describe('apply wizard ProfileStep', () => {
     refetchMock.mockResolvedValue(false)
     renderStep()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Finish apply profile' }),
+    )
     await waitFor(() => expect(screen.getByText('Prescreen page')).toBeTruthy())
   })
 
@@ -50,7 +51,9 @@ describe('apply wizard ProfileStep', () => {
     refetchMock.mockResolvedValue(true)
     renderStep()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Finish apply profile' }),
+    )
     await waitFor(() => expect(notifyMock).toHaveBeenCalled())
     expect(screen.queryByText('Prescreen page')).toBeNull()
   })

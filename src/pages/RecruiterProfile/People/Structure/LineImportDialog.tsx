@@ -1,11 +1,16 @@
-import React, { useRef, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 
 import { Alert } from '@/components/feedback/Alert'
 import { ConfirmDialog } from '@/components/feedback/ConfirmDialog'
 import { StatCard } from '@/components/layout/PagePanel'
 import { Button } from '@/components/ui'
 import { ColumnDef, DataTable } from '@/components/ui/DataTable'
-import { importLines } from '@/features/people/services/structureService'
+import { useImportJob } from '@/features/people/hooks/useImportJob'
+import {
+  checkLines,
+  lineImportJobKey,
+  startLineImport,
+} from '@/features/people/services/structureService'
 import {
   LineImportResult,
   LineImportRow,
@@ -49,13 +54,39 @@ export const LineImportDialog: React.FC<{
   const [preview, setPreview] = useState<LineImportResult | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [jobId, setJobId] = useState<string | null>(null)
+  const { job, hasError: jobError } = useImportJob(
+    jobId ? lineImportJobKey(organizationId, jobId) : null,
+  )
 
   const reset = () => {
     setFile(null)
     setRows([])
     setPreview(null)
     setError(null)
+    setJobId(null)
   }
+
+  useEffect(() => {
+    if (!jobId) return
+    if (job?.status === 'done' && job.summary) {
+      const { imported, toFix } = job.summary
+      notify(
+        'success',
+        toFix.length > 0
+          ? `${plural(imported, 'reporting line')} imported. ${plural(
+              toFix.length,
+              'row',
+            )} need fixing.`
+          : `${plural(imported, 'reporting line')} imported.`,
+      )
+      reset()
+      onImported()
+    } else if (jobError || job?.status === 'failed') {
+      notify('error', 'The import could not finish, so nothing was saved.')
+      setJobId(null)
+    }
+  }, [job, jobError, jobId])
 
   const close = () => {
     reset()
@@ -73,7 +104,7 @@ export const LineImportDialog: React.FC<{
     setRows(parsed.rows)
     setBusy(true)
     try {
-      setPreview(await importLines(organizationId, parsed.rows, false))
+      setPreview(await checkLines(organizationId, parsed.rows))
     } catch (err) {
       setError(getErrorMessage(err, 'We could not check this file.'))
     } finally {
@@ -84,13 +115,7 @@ export const LineImportDialog: React.FC<{
   const commit = async () => {
     setBusy(true)
     try {
-      const result = await importLines(organizationId, rows, true)
-      notify(
-        'success',
-        `${plural(result.imported ?? 0, 'reporting line')} imported.`,
-      )
-      reset()
-      onImported()
+      setJobId((await startLineImport(organizationId, rows)).id)
     } catch (err) {
       notify('error', getErrorMessage(err, 'We could not import the rows.'))
     } finally {
@@ -105,7 +130,7 @@ export const LineImportDialog: React.FC<{
       description="Upload a spreadsheet with one row for each person and their manager."
       confirmLabel={`Import ${plural(preview?.ready ?? 0, 'row')}`}
       confirmDisabled={!preview || preview.ready === 0}
-      isConfirming={busy && !!preview}
+      isConfirming={(busy && !!preview) || !!jobId}
       onCancel={close}
       onConfirm={() => void commit()}>
       <input

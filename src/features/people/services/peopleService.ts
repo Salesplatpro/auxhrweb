@@ -34,7 +34,6 @@ import {
   HeadcountCost,
   HeadcountMonths,
   HrAssignee,
-  ImportCommitResult,
   ImportRowResult,
   ImportStaffRow,
   InviteStaffResult,
@@ -51,6 +50,7 @@ import {
   PayPackagePayload,
   PayPeriod,
   PeopleAccess,
+  PeopleImportJob,
   QuarterGoal,
   QuarterGoalPayload,
   QuarterlyReviewData,
@@ -584,22 +584,22 @@ export const checkStaffImport = (
   rows: ImportStaffRow[],
 ) =>
   unwrap<{ rows: ImportRowResult[] }>(
-    httpClient.post(`${staffBase(organizationId)}/import`, {
-      rows,
-      commit: false,
-    }),
+    httpClient.post(`${staffBase(organizationId)}/import/check`, { rows }),
   ).then((data) => data.rows)
 
-export const commitStaffImport = (
+export const startStaffImport = (
   organizationId: string,
   rows: ImportStaffRow[],
 ) =>
-  unwrap<ImportCommitResult>(
-    httpClient.post(`${staffBase(organizationId)}/import`, {
-      rows,
-      commit: true,
-    }),
-  )
+  unwrap<{ job: PeopleImportJob }>(
+    httpClient.post(`${staffBase(organizationId)}/import/jobs`, { rows }),
+  ).then((data) => data.job)
+
+export const staffImportJobKey = (organizationId: string, jobId: string) =>
+  `${staffBase(organizationId)}/import/jobs/${jobId}`
+
+export const fetchImportJob = (key: string) =>
+  unwrap<{ job: PeopleImportJob }>(httpClient.get(key)).then((data) => data.job)
 
 export const fetchStaffExport = (organizationId: string) =>
   unwrap<{ staff: StaffExportRow[] }>(

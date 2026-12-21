@@ -10,7 +10,6 @@ import {
   addChecklistTask,
   addShareGrant,
   checkStaffImport,
-  commitStaffImport,
   createBenefit,
   createCommissionPlan,
   createStaff,
@@ -36,6 +35,7 @@ import {
   sendStaffDocumentDraft,
   setDocumentNotarization,
   staffBase,
+  startStaffImport,
   updateBenefit,
   updateCommissionPlan,
   updateStaff,
@@ -547,11 +547,10 @@ export const useStaffActions = (organizationId: string | null) => {
     run((orgId) => checkStaffImport(orgId, rows), 'Could not check this file')
 
   const importStaff = (rows: ImportStaffRow[]) =>
-    run(async (orgId) => {
-      const result = await commitStaffImport(orgId, rows)
-      await refreshLists(orgId)
-      return result
-    }, 'Could not import these staff')
+    run((orgId) => startStaffImport(orgId, rows), 'Could not start the import')
+
+  const refreshAfterImport = () =>
+    organizationId ? refreshLists(organizationId) : undefined
 
   const exportAccessLog = (query: Omit<AccessLogQuery, 'limit' | 'offset'>) =>
     run(async (orgId) => {
@@ -651,6 +650,7 @@ export const useStaffActions = (organizationId: string | null) => {
     downloadScan,
     checkImport,
     importStaff,
+    refreshAfterImport,
     exportAccessLog,
     exportStaffCsv,
     saveProfile,

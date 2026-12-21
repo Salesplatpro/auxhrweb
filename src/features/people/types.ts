@@ -580,9 +580,24 @@ export interface ImportRowResult {
   error: string | null
 }
 
-export interface ImportCommitResult {
-  added: number
-  skipped: ImportRowResult[]
+export interface ImportProblem {
+  row: number
+  person: string
+  problem: string
+}
+
+export interface PeopleImportJob {
+  id: string
+  kind: 'staff' | 'reporting_lines'
+  status: 'queued' | 'done' | 'failed'
+  rowCount: number
+  summary: {
+    imported: number
+    reportingLines: number
+    toFix: ImportProblem[]
+  } | null
+  createdAt: string
+  finishedAt: string | null
 }
 
 export interface StaffExportRow {

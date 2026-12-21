@@ -19,7 +19,7 @@ import {
   VacancyJob,
   VacancyPayload,
 } from '../structureTypes'
-import { Envelope } from '../types'
+import { Envelope, PeopleImportJob } from '../types'
 import { toQueryString } from './peopleService'
 
 const AI_TIMEOUT = { timeout: 120_000 }
@@ -167,17 +167,27 @@ export const searchOrgChart = (organizationId: string, q: string) =>
     }),
   ).then((data) => data.people)
 
-export const importLines = (
+export const checkLines = (organizationId: string, rows: LineImportRow[]) =>
+  unwrap<LineImportResult>(
+    httpClient.post(
+      `${structureBase(organizationId)}/reporting-lines/import/check`,
+      { rows },
+    ),
+  )
+
+export const startLineImport = (
   organizationId: string,
   rows: LineImportRow[],
-  commit: boolean,
 ) =>
-  unwrap<LineImportResult>(
-    httpClient.post(`${structureBase(organizationId)}/reporting-lines/import`, {
-      rows,
-      commit,
-    }),
-  )
+  unwrap<{ job: PeopleImportJob }>(
+    httpClient.post(
+      `${structureBase(organizationId)}/reporting-lines/import/jobs`,
+      { rows },
+    ),
+  ).then((data) => data.job)
+
+export const lineImportJobKey = (organizationId: string, jobId: string) =>
+  `${structureBase(organizationId)}/reporting-lines/import/jobs/${jobId}`
 
 export const linkableJobsKey = (organizationId: string) =>
   `${structureBase(organizationId)}/vacancies/job-posts`

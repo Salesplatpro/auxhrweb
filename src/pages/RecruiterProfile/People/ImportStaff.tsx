@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import { PageHero } from '@/components/layout/PageHero'
@@ -8,13 +8,16 @@ import { StatusBadge } from '@/components/ui/Badge/StatusBadge'
 import { Button } from '@/components/ui/Button'
 import { ColumnDef, DataTable } from '@/components/ui/DataTable'
 import { Dropzone } from '@/components/ui/Dropzone/Dropzone'
+import { MetricCard } from '@/components/ui/MetricCard'
 import { Pill } from '@/components/ui/Pill'
 import { Spinner } from '@/components/ui/Spinner'
+import { useImportJob } from '@/features/people/hooks/useImportJob'
 import { usePeopleAccess } from '@/features/people/hooks/usePeopleAccess'
 import { useStaffActions } from '@/features/people/hooks/useStaffActions'
 import { peoplePaths } from '@/features/people/paths'
+import { staffImportJobKey } from '@/features/people/services/peopleService'
 import {
-  ImportCommitResult,
+  ImportProblem,
   ImportRowResult,
   ImportStaffRow,
 } from '@/features/people/types'
@@ -27,7 +30,7 @@ import { exportRowsToCsv } from '@/utils/exportRowsToCsv'
 
 import styles from './ImportStaff.module.scss'
 
-export const MAX_ROWS = 500
+export const MAX_ROWS = 5000
 const HEADERS = IMPORT_COLUMNS.map((column) => column.header)
 
 const SAMPLE_ROW: ImportStaffRow = {
@@ -50,23 +53,41 @@ type Step =
   | { name: 'reading'; rows: number }
   | { name: 'error'; reason: string }
   | { name: 'preview'; rows: ImportStaffRow[]; results: ImportRowResult[] }
-  | { name: 'done'; rows: ImportStaffRow[]; result: ImportCommitResult }
+  | { name: 'importing'; rows: ImportStaffRow[]; jobId: string }
 
 const STEP_LABEL: Record<Step['name'], string> = {
   upload: 'Step 1 of 3 · Upload your file',
   reading: 'Step 1 of 3 · Upload your file',
   error: 'Step 1 of 3 · Upload your file',
   preview: 'Step 2 of 3 · Check the rows before you import',
-  done: 'Step 3 of 3 · Done',
+  importing: 'Step 3 of 3 · Import',
 }
 
 type PreviewRow = { result: ImportRowResult; row: ImportStaffRow }
 
+const problemColumns: ColumnDef<ImportProblem>[] = [
+  { key: 'row', header: 'Row', render: (problem) => problem.row },
+  { key: 'person', header: 'Person', render: (problem) => problem.person },
+  { key: 'problem', header: 'Problem', render: (problem) => problem.problem },
+]
+
+const count = (value: number) => value.toLocaleString('en-GB')
+
 export const ImportStaff = () => {
   const navigate = useNavigate()
   const { organizationId } = usePeopleAccess()
-  const { checkImport, importStaff, isSaving } = useStaffActions(organizationId)
+  const { checkImport, importStaff, refreshAfterImport, isSaving } =
+    useStaffActions(organizationId)
   const [step, setStep] = useState<Step>({ name: 'upload' })
+  const { job, hasError: jobError } = useImportJob(
+    step.name === 'importing' && organizationId
+      ? staffImportJobKey(organizationId, step.jobId)
+      : null,
+  )
+  const jobStatus = step.name === 'importing' ? job?.status : undefined
+  useEffect(() => {
+    if (jobStatus === 'done') void refreshAfterImport()
+  }, [jobStatus])
 
   const handleFile = async ([file]: File[]) => {
     if (!file) return
@@ -88,7 +109,9 @@ export const ImportStaff = () => {
     if (rows.length > MAX_ROWS) {
       setStep({
         name: 'error',
-        reason: `The file has ${rows.length} rows. Split it into files of ${MAX_ROWS} rows or fewer.`,
+        reason: `The file has ${count(
+          rows.length,
+        )} rows. Split it into files of ${count(MAX_ROWS)} rows or fewer.`,
       })
       return
     }
@@ -98,21 +121,19 @@ export const ImportStaff = () => {
   }
 
   const handleImport = async (rows: ImportStaffRow[]) => {
-    const result = await importStaff(rows)
-    if (result) setStep({ name: 'done', rows, result })
+    const started = await importStaff(rows)
+    if (started) setStep({ name: 'importing', rows, jobId: started.id })
   }
 
-  const downloadSkipped = (
-    rows: ImportStaffRow[],
-    skipped: ImportRowResult[],
-  ) =>
+  const downloadErrors = (rows: ImportStaffRow[], toFix: ImportProblem[]) =>
     exportRowsToCsv(
-      [...HEADERS, 'Problem'],
-      skipped.map((result) => [
-        ...toCells(rows[result.row - 1]!),
-        result.error ?? '',
+      ['Row', ...HEADERS, 'Problem'],
+      toFix.map((problem) => [
+        String(problem.row),
+        ...toCells(rows[problem.row - 1]!),
+        problem.problem,
       ]),
-      'staff-import-skipped.csv',
+      'staff-import-errors.csv',
     )
 
   const uploadBox = (
@@ -123,7 +144,7 @@ export const ImportStaff = () => {
       accept=".csv,text/csv"
       maxFiles={1}
       label="Drop your CSV file here"
-      hint={`CSV only, up to ${MAX_ROWS} rows`}
+      hint={`CSV only, up to ${count(MAX_ROWS)} rows`}
     />
   )
 
@@ -275,34 +296,78 @@ export const ImportStaff = () => {
         </>
       )}
 
-      {step.name === 'done' && (
-        <PagePanel>
-          <div className={styles.stack}>
-            <div>
-              <Pill tone="success" size="sm">
-                Imported
-              </Pill>
-            </div>
-            <h2 className={styles.done}>
-              {step.result.added} staff added. {step.result.skipped.length} rows
-              skipped.
-            </h2>
-            {step.result.skipped.length > 0 && (
+      {step.name === 'importing' &&
+        (jobError || job?.status === 'failed' ? (
+          <PagePanel title="The import could not finish">
+            <div className={styles.stack}>
               <p className={styles.muted}>
-                The {step.result.skipped.length} skipped rows had problems.
-                Download them, fix them and import again.
+                Nothing was saved. Upload the file again to retry.
               </p>
+              <div>
+                <Button
+                  variant="ink"
+                  pill
+                  onClick={() => setStep({ name: 'upload' })}>
+                  Upload the file again
+                </Button>
+              </div>
+            </div>
+          </PagePanel>
+        ) : job?.status === 'done' && job.summary ? (
+          <>
+            <div className={styles.stats}>
+              <MetricCard
+                label="Imported"
+                value={count(job.summary.imported)}
+                hint="Added to the organisation chart"
+              />
+              <MetricCard
+                label="Need fixing"
+                value={count(job.summary.toFix.length)}
+                hint={
+                  job.summary.toFix.length > 0
+                    ? 'Listed below with a reason for each'
+                    : 'Every row was imported'
+                }
+                attention={job.summary.toFix.length > 0}
+              />
+              <MetricCard
+                label="Reporting lines"
+                value={count(job.summary.reportingLines)}
+                hint="Set from the manager email column"
+              />
+            </div>
+            {job.summary.toFix.length > 0 && (
+              <PagePanel
+                title="Rows that need fixing"
+                hint="Fix them in the file and upload only those rows again"
+                action={
+                  <div className={styles.actions}>
+                    <Button
+                      variant="outline"
+                      onClick={() =>
+                        downloadErrors(step.rows, job.summary!.toFix)
+                      }>
+                      Download the {count(job.summary.toFix.length)} errors
+                    </Button>
+                    <Button
+                      variant="outline"
+                      onClick={() => setStep({ name: 'upload' })}>
+                      Upload fixed rows
+                    </Button>
+                  </div>
+                }>
+                <DataTable
+                  columns={problemColumns}
+                  data={job.summary.toFix}
+                  pageSize={25}
+                  getRowKey={(problem) => problem.row}
+                  ariaLabel="Rows that need fixing"
+                  showRowNumber={false}
+                />
+              </PagePanel>
             )}
             <div className={styles.actions}>
-              {step.result.skipped.length > 0 && (
-                <Button
-                  variant="outline"
-                  onClick={() =>
-                    downloadSkipped(step.rows, step.result.skipped)
-                  }>
-                  Download skipped rows
-                </Button>
-              )}
               <Button
                 variant="ink"
                 pill
@@ -310,9 +375,18 @@ export const ImportStaff = () => {
                 Go to Employees
               </Button>
             </div>
-          </div>
-        </PagePanel>
-      )}
+          </>
+        ) : (
+          <PagePanel title={`Importing ${count(step.rows.length)} rows…`}>
+            <div className={styles.stack}>
+              <p className={styles.muted}>
+                You can leave this page. The import carries on, and the people
+                show on Employees when it finishes.
+              </p>
+              <Spinner />
+            </div>
+          </PagePanel>
+        ))}
     </PageShell>
   )
 }

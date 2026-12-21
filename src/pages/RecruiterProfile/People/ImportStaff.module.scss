@@ -31,6 +31,16 @@
   }
 }
 
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+
+  @include bp.below(bp.$bp-md) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .person {
   display: flex;
   flex-direction: column;
@@ -39,11 +49,4 @@
 
 .problem {
   background: var(--color-danger-tint);
-}
-
-.done {
-  margin: 0;
-  font-family: var(--font-heading);
-  font-size: var(--text-xl);
-  color: var(--color-text-heading);
 }

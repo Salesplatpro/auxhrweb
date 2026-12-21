@@ -1,3 +1,5 @@
+@use '../../styles/breakpoints' as bp;
+
 .stack {
   display: flex;
   flex-direction: column;
@@ -58,6 +60,10 @@
     padding: var(--space-3) 0;
     border-bottom: 1px solid var(--color-border);
     font-size: var(--text-sm);
+
+    @include bp.below(bp.$bp-xs) {
+      flex-wrap: wrap;
+    }
 
     &[data-done] .task {
       color: var(--color-text-muted);
@@ -222,6 +228,11 @@
   justify-content: space-between;
   gap: var(--space-4);
 
+  @include bp.below(bp.$bp-xs) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
   > span {
     display: flex;
     flex-direction: column;
@@ -307,6 +318,10 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
+
+  @include bp.below(bp.$bp-xs) {
+    flex-wrap: wrap;
+  }
 }
 
 .welcomeText {

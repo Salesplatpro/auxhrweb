@@ -1,3 +1,5 @@
+@use '../../../styles/breakpoints' as bp;
+
 .stack {
   display: flex;
   flex-direction: column;
@@ -45,6 +47,11 @@
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) auto;
   align-items: end;
   gap: var(--space-2);
+
+  @include bp.below(bp.$bp-sm) {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+  }
 }
 
 .footer {

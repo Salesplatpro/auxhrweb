@@ -61,6 +61,16 @@ export interface JobRole {
   version: number
 }
 
+export interface RoleJobDescription {
+  body: string
+  version: number
+  updatedByName: string
+  updatedAt: string
+  status: 'draft' | 'approved'
+  approvedByName: string | null
+  approvedAt: string | null
+}
+
 export type ReportingLineType = 'primary' | 'dotted'
 
 export interface ReportingLine {

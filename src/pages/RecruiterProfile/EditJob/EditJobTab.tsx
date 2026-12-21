@@ -41,6 +41,7 @@ import {
 } from '../PostJobs/utils/jobFormValues'
 import { editJobValidationSchema } from './editJobValidationSchema'
 import { JobStatusControl } from './JobStatusControl'
+import { RoleDescriptionButton } from './RoleDescriptionButton'
 
 type EditJobFormValues = PostJobFormValues & {
   status: string
@@ -199,6 +200,12 @@ export const EditJobTab = () => {
             <FormObserver saveDraft={draftSaver} />
 
             <div className={postJobStyles.formCard}>
+              {jobId && (
+                <RoleDescriptionButton
+                  jobId={jobId}
+                  onApply={(html) => setFieldValue('jobBrief', html)}
+                />
+              )}
               <JobDetailsFields
                 values={values}
                 errors={errors}

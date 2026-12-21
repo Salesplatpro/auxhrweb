@@ -132,6 +132,7 @@ import { ReportStatus } from '@/pages/RecruiterProfile/People/Reports/ReportStat
 import { ImportOrganogram } from '@/pages/RecruiterProfile/People/Structure/ImportOrganogram'
 import { Levels } from '@/pages/RecruiterProfile/People/Structure/Levels'
 import { RoleAndLines } from '@/pages/RecruiterProfile/People/Structure/RoleAndLines'
+import { RoleDescriptions } from '@/pages/RecruiterProfile/People/Structure/RoleDescriptions'
 import RecruiterPlanPage from '@/pages/RecruiterProfile/Plan/RecruiterPlanPage'
 import { JobLive } from '@/pages/RecruiterProfile/PostJobs/JobLive/JobLive'
 import PostJobTab from '@/pages/RecruiterProfile/PostJobs/PostJobTab'
@@ -748,6 +749,10 @@ export const routeConfig: RouteObject[] = [
                               },
                               { path: 'org-chart', element: <OrgChart /> },
                               { path: 'org-chart/levels', element: <Levels /> },
+                              {
+                                path: 'org-chart/roles',
+                                element: <RoleDescriptions />,
+                              },
                               {
                                 path: 'org-chart/import',
                                 element: <ImportOrganogram />,

@@ -14,6 +14,7 @@ import {
   ProposedLevel,
   ReportingLine,
   RoleAndLinesPayload,
+  RoleJobDescription,
   Vacancy,
   VacancyJob,
   VacancyPayload,
@@ -79,6 +80,53 @@ export const fetchRoles = (organizationId: string) =>
   unwrap<{ roles: JobRole[]; total: number }>(
     httpClient.get(rolesKey(organizationId)),
   )
+
+export const roleDescriptionKey = (organizationId: string, roleId: string) =>
+  `${structureBase(organizationId)}/roles/${roleId}/job-description`
+
+export const fetchRoleDescription = (key: string) =>
+  unwrap<{ description: RoleJobDescription | null }>(httpClient.get(key)).then(
+    (data) => data.description,
+  )
+
+export const draftRoleDescription = (organizationId: string, roleId: string) =>
+  unwrap<{ body: string }>(
+    httpClient.post(`${roleDescriptionKey(organizationId, roleId)}/draft`),
+  ).then((data) => data.body)
+
+export const saveRoleDescription = (
+  organizationId: string,
+  roleId: string,
+  body: string,
+  version: number | null,
+) =>
+  unwrap<{ description: RoleJobDescription }>(
+    httpClient.put(roleDescriptionKey(organizationId, roleId), {
+      body,
+      version,
+    }),
+  ).then((data) => data.description)
+
+export const approveRoleDescription = (
+  organizationId: string,
+  roleId: string,
+  version: number,
+) =>
+  unwrap<{ description: RoleJobDescription }>(
+    httpClient.post(`${roleDescriptionKey(organizationId, roleId)}/approve`, {
+      version,
+    }),
+  ).then((data) => data.description)
+
+export const roleDescriptionForJobKey = (
+  organizationId: string,
+  jobId: string,
+) => `${structureBase(organizationId)}/jobs/${jobId}/role-description`
+
+export const fetchRoleDescriptionForJob = (key: string) =>
+  unwrap<{ description: { roleTitle: string; body: string } | null }>(
+    httpClient.get(key),
+  ).then((data) => data.description)
 
 export const linesKey = (organizationId: string, staffId: string) =>
   `${structureBase(organizationId)}/staff/${staffId}/reporting-lines`

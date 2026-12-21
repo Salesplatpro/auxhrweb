@@ -41,6 +41,7 @@ import styles from './MyWork.module.scss'
 import { NotificationSettings } from './notifications/NotificationSettings'
 import { PlanCard } from './onboarding/PlanCard'
 import { SetupTasks } from './onboarding/SetupTasks'
+import { MyOneToOnes } from './oneToOnes/MyOneToOnes'
 import { PendingInvites } from './PendingInvites'
 import { WeeklyReportTab } from './report/WeeklyReportTab'
 
@@ -310,6 +311,8 @@ const Overview: React.FC<{
       )}
 
       <GoalsSummary staffId={record.staffId} onOpen={onOpenGoals} />
+
+      <MyOneToOnes staffId={record.staffId} />
 
       <MyPerformance
         staffId={record.staffId}

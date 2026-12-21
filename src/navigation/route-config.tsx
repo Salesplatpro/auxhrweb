@@ -113,6 +113,7 @@ import { GoalTree } from '@/pages/RecruiterProfile/People/Goals/GoalTree'
 import { ReviewSetup } from '@/pages/RecruiterProfile/People/Goals/ReviewSetup'
 import { HeadcountCost } from '@/pages/RecruiterProfile/People/HeadcountCost'
 import { HrAdmins } from '@/pages/RecruiterProfile/People/HrAdmins'
+import { HrSystem } from '@/pages/RecruiterProfile/People/HrSystem'
 import { ImportStaff } from '@/pages/RecruiterProfile/People/ImportStaff'
 import { LeadershipView } from '@/pages/RecruiterProfile/People/LeadershipView'
 import { EndEmploymentRecord } from '@/pages/RecruiterProfile/People/Onboarding/EndEmploymentRecord'
@@ -704,6 +705,10 @@ export const routeConfig: RouteObject[] = [
                               {
                                 path: 'employees/import',
                                 element: <ImportStaff />,
+                              },
+                              {
+                                path: 'employees/hr-system',
+                                element: <HrSystem />,
                               },
                             ],
                           },

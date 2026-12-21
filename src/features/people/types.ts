@@ -1,3 +1,4 @@
+import type { ToolField } from './goalTypes'
 import type {
   FeedbackOutcomeResult,
   PlanSummary,
@@ -882,4 +883,44 @@ export interface QuarterlyReviewData {
   people: QuarterlyReviewPerson[]
   truncated: boolean
   summaryOnly?: boolean
+}
+
+export interface HrSyncSummary {
+  added: number
+  archived: number
+  differences: number
+  skipped: Array<{ person: string; problem: string }>
+}
+
+export type RecordsMode = 'auxhr' | 'hr_system'
+
+export interface HrSystemView {
+  mode: RecordsMode
+  syncHours: number
+  bringsIn: string
+  systems: Array<{
+    provider: string
+    label: string
+    connectFields: ToolField[]
+  }>
+  connection: {
+    provider: string
+    settings: Record<string, string>
+    status: 'connected' | 'failing'
+    lastSyncedAt: string | null
+    lastError: string | null
+    lastSummary: HrSyncSummary | null
+  } | null
+  openDifferences: number
+  lastUpload: string | null
+}
+
+export interface HrDifference {
+  id: string
+  staffId: string
+  staffName: string
+  field: 'fullName' | 'jobTitle' | 'department' | 'manager'
+  auxhrValue: string | null
+  hrValue: string | null
+  createdAt: string
 }

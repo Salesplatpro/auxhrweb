@@ -3,6 +3,7 @@ export const peoplePaths = {
   employee: (staffId: string) =>
     `/recruiterDashboard/people/employees/${staffId}`,
   importStaff: '/recruiterDashboard/people/employees/import',
+  hrSystem: '/recruiterDashboard/people/employees/hr-system',
   employeeDocument: (staffId: string, documentId: string) =>
     `/recruiterDashboard/people/employees/${staffId}/documents/${documentId}`,
   onboardingPlan: (staffId: string) =>

@@ -2,11 +2,8 @@ import React, { useRef, useState } from 'react'
 import { Modal } from 'react-responsive-modal'
 import useSWR from 'swr'
 
-import { Alert } from '@/components/feedback/Alert'
 import { ConfirmDialog } from '@/components/feedback/ConfirmDialog'
-import { Select } from '@/components/forms/Select'
 import { TextArea } from '@/components/forms/TextArea'
-import { TextInput } from '@/components/forms/TextInput'
 import { PageHero } from '@/components/layout/PageHero'
 import { PagePanel } from '@/components/layout/PagePanel'
 import { PageShell } from '@/components/layout/PageShell'
@@ -14,6 +11,7 @@ import { Button, EmptyState } from '@/components/ui'
 import { Breadcrumb } from '@/components/ui/Breadcrumb'
 import { ColumnDef, DataTable } from '@/components/ui/DataTable'
 import { Pill, PillTone } from '@/components/ui/Pill'
+import { ConnectFieldsDialog } from '@/features/people/components/connect/ConnectFieldsDialog'
 import {
   ConnectedToolRow,
   ConnectedTools as ConnectedToolsData,
@@ -64,94 +62,6 @@ const rules = (refreshHours: number) => [
     value: 'Owner, HR',
   },
 ]
-
-const ConnectDialog: React.FC<{
-  organizationId: string
-  tool: ConnectedToolRow
-  onClose: () => void
-  onSaved: (data: ConnectedToolsData) => void
-}> = ({ organizationId, tool, onClose, onSaved }) => {
-  const connected = tool.status !== 'not_connected'
-  const [values, setValues] = useState<Record<string, string>>(tool.settings)
-  const [saving, setSaving] = useState(false)
-  const [problem, setProblem] = useState<string | null>(null)
-
-  const save = async () => {
-    setSaving(true)
-    setProblem(null)
-    try {
-      onSaved(await connectTool(organizationId, tool.provider, values))
-      notify('success', `${tool.label} connected.`)
-      onClose()
-    } catch (error) {
-      setProblem(getErrorMessage(error, `Could not connect ${tool.label}.`))
-    } finally {
-      setSaving(false)
-    }
-  }
-
-  return (
-    <Modal
-      open
-      onClose={onClose}
-      center
-      classNames={{ overlay: 'dashboard-modal-overlay' }}>
-      <div className={styles.modal}>
-        <div>
-          <h3 className={styles.title}>
-            {connected ? `Manage ${tool.label}` : `Connect ${tool.label}`}
-          </h3>
-          <p className={styles.muted}>
-            {connected
-              ? 'Saved keys are never shown. Leave a key blank to keep it.'
-              : 'Paste the details from your account. Keys are stored encrypted and never shown again.'}
-          </p>
-        </div>
-        {problem && <Alert variant="error">{problem}</Alert>}
-        {tool.connectFields.map((field) =>
-          field.options ? (
-            <Select
-              key={field.key}
-              label={field.label}
-              name={field.key}
-              options={field.options.map((option) => ({
-                value: option,
-                label: option,
-              }))}
-              value={values[field.key] ?? null}
-              onChange={(value) => setValues({ ...values, [field.key]: value })}
-            />
-          ) : (
-            <TextInput
-              key={field.key}
-              title={field.label}
-              label={field.label}
-              name={field.key}
-              type={field.secret ? 'password' : 'text'}
-              placeholder={
-                field.secret && connected
-                  ? 'Saved, leave blank to keep'
-                  : field.hint
-              }
-              value={values[field.key] ?? ''}
-              onChange={(event) =>
-                setValues({ ...values, [field.key]: event.target.value })
-              }
-            />
-          ),
-        )}
-        <div className={styles.actions}>
-          <Button variant="outline" onClick={onClose}>
-            Cancel
-          </Button>
-          <Button loading={saving} onClick={() => void save()}>
-            {connected ? 'Save' : 'Connect'}
-          </Button>
-        </div>
-      </div>
-    </Modal>
-  )
-}
 
 const RequestDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const [text, setText] = useState('')
@@ -341,11 +251,15 @@ export const ConnectedTools = () => {
         </>
       )}
       {managing && organizationId && (
-        <ConnectDialog
-          organizationId={organizationId}
-          tool={managing}
+        <ConnectFieldsDialog
+          label={managing.label}
+          fields={managing.connectFields}
+          settings={managing.settings}
+          connected={managing.status !== 'not_connected'}
+          onSubmit={async (values) =>
+            saved(await connectTool(organizationId, managing.provider, values))
+          }
           onClose={() => setManaging(null)}
-          onSaved={saved}
         />
       )}
       {requesting && <RequestDialog onClose={() => setRequesting(false)} />}

@@ -873,7 +873,12 @@ export interface LeadershipView {
   weeks: number
   weekStart: string
   cards: {
-    goalsOnTrack: { percent: number | null; onTrack: number; approved: number }
+    goalsOnTrack: {
+      percent: number | null
+      onTrack: number
+      approved: number
+      trend: number | null
+    }
     reportsOnTime: { percent: number | null; sent: number; expected: number }
     goalsWaiting: { count: number; oldestDays: number | null }
     heavyWorkload: { count: number; mostIn: string | null }

@@ -38,7 +38,7 @@ const view: View = {
   weeks: 13,
   weekStart: '2027-02-22',
   cards: {
-    goalsOnTrack: { percent: 71, onTrack: 5, approved: 7 },
+    goalsOnTrack: { percent: 71, onTrack: 5, approved: 7, trend: null },
     reportsOnTime: { percent: 65, sent: 13, expected: 20 },
     goalsWaiting: { count: 3, oldestDays: 9 },
     heavyWorkload: { count: 4, mostIn: 'Operations' },
@@ -132,6 +132,25 @@ describe('LeadershipView', () => {
     expect(
       await screen.findByRole('button', { name: 'Every Wednesday' }),
     ).toBeTruthy()
+  })
+
+  it('shows the change since last month only when there is one', async () => {
+    renderPage()
+    expect(await screen.findByText('5 of 7 approved goals')).toBeTruthy()
+    expect(screen.queryByText(/since last month/)).toBeNull()
+  })
+
+  it('shows goals on track up 4 points since last month', async () => {
+    mocks.fetchLeadershipView.mockResolvedValue({
+      ...view,
+      cards: {
+        ...view.cards,
+        goalsOnTrack: { ...view.cards.goalsOnTrack, trend: 4 },
+      },
+    })
+    renderPage()
+    expect(await screen.findByText('points since last month')).toBeTruthy()
+    expect(screen.getByText('+4')).toBeTruthy()
   })
 
   it('links each named department to its own view', async () => {

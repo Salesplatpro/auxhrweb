@@ -192,6 +192,13 @@ export const LeadershipView = () => {
                   ? `${cards.goalsOnTrack.onTrack} of ${cards.goalsOnTrack.approved} approved goals`
                   : undefined
               }
+              delta={cards?.goalsOnTrack.trend}
+              deltaFormat="count"
+              deltaLabel={
+                Math.abs(cards?.goalsOnTrack.trend ?? 0) === 1
+                  ? 'point since last month'
+                  : 'points since last month'
+              }
               loading={isLoading}
             />
             <MetricCard

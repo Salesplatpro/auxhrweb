@@ -33,6 +33,8 @@ export const peoplePaths = {
     `/recruiterDashboard/people/employees/${staffId}/role-and-reporting-line`,
   quarterlyReview: '/recruiterDashboard/people/quarterly-review',
   leadership: '/recruiterDashboard/people/leadership',
+  leadershipDepartment: (departmentId: string) =>
+    `/recruiterDashboard/people/leadership/${departmentId}`,
   goalCycles: '/recruiterDashboard/people/goal-cycles',
   connectedTools: '/recruiterDashboard/people/goal-cycles/connected-tools',
   newGoalCycle: '/recruiterDashboard/people/goal-cycles/new',
@@ -43,6 +45,8 @@ export const peoplePaths = {
   goalCycleReview: (cycleId: string) =>
     `/recruiterDashboard/people/goal-cycles/${cycleId}/review`,
   weeklyReports: '/recruiterDashboard/people/weekly-reports',
+  weeklyReportsIn: (departmentId: string) =>
+    `/recruiterDashboard/people/weekly-reports?departmentId=${departmentId}`,
   weeklyReport: (staffId: string, week: string) =>
     `/recruiterDashboard/people/weekly-reports/${staffId}?week=${week}`,
   reportSettings: '/recruiterDashboard/people/weekly-reports/settings',

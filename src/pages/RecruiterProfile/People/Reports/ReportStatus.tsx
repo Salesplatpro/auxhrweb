@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react'
 import { HiOutlineArrowDownTray } from 'react-icons/hi2'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 
 import { PageHero } from '@/components/layout/PageHero'
 import { PagePanel, StatCard, StatGrid } from '@/components/layout/PagePanel'
@@ -114,7 +114,11 @@ export const ReportStatus = () => {
     capabilities = PEOPLE_CAPABILITIES,
   } = usePeopleAccess()
   const canRemind = capabilities.includes('reminders')
-  const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS)
+  const [searchParams] = useSearchParams()
+  const [filters, setFilters] = useState<Filters>(() => ({
+    ...DEFAULT_FILTERS,
+    departmentId: searchParams.get('departmentId') ?? '',
+  }))
   const [page, setPage] = useState(1)
   const [reminding, setReminding] = useState(false)
   const [exporting, setExporting] = useState(false)

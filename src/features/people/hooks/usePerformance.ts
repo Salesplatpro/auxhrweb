@@ -93,10 +93,14 @@ export const useQuarterlyReview = (
   return { review: data ?? null, isLoading, hasError: !!error, mutate }
 }
 
-export const useLeadershipView = (organizationId: string | null) => {
+export const useLeadershipView = (
+  organizationId: string | null,
+  departmentId?: string,
+) => {
   const { data, error, isLoading, mutate } = useSWR(
-    organizationId ? leadershipViewKey(organizationId) : null,
-    () => (organizationId ? fetchLeadershipView(organizationId) : null),
+    organizationId ? leadershipViewKey(organizationId, departmentId) : null,
+    () =>
+      organizationId ? fetchLeadershipView(organizationId, departmentId) : null,
     VIEW_LOGGED_OPTIONS,
   )
   return { view: data ?? null, isLoading, hasError: !!error, mutate }

@@ -867,6 +867,7 @@ export interface LeadershipDigest {
 }
 
 export interface LeadershipView {
+  department: { id: string; name: string } | null
   quarter: string
   week: number
   weeks: number

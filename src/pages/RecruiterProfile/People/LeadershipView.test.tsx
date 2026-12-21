@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import React from 'react'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { SWRConfig } from 'swr'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -12,6 +12,7 @@ const mocks = vi.hoisted(() => ({
   fetchLeadershipView: vi.fn(),
   saveLeadershipDigest: vi.fn(),
   exportRowsToCsv: vi.fn(),
+  capabilities: [] as string[],
 }))
 
 vi.mock('@/features/people/services/peopleService', async (importOriginal) => ({
@@ -20,7 +21,10 @@ vi.mock('@/features/people/services/peopleService', async (importOriginal) => ({
   saveLeadershipDigest: mocks.saveLeadershipDigest,
 }))
 vi.mock('@/features/people/hooks/usePeopleAccess', () => ({
-  usePeopleAccess: () => ({ organizationId: 'o-1' }),
+  usePeopleAccess: () => ({
+    organizationId: 'o-1',
+    capabilities: mocks.capabilities,
+  }),
 }))
 vi.mock('@/utils/exportRowsToCsv', () => ({
   exportRowsToCsv: mocks.exportRowsToCsv,
@@ -28,6 +32,7 @@ vi.mock('@/utils/exportRowsToCsv', () => ({
 vi.mock('@/utils/toastNotifications', () => ({ notify: vi.fn() }))
 
 const view: View = {
+  department: null,
   quarter: '2027-Q1',
   week: 8,
   weeks: 13,
@@ -60,11 +65,17 @@ const view: View = {
   digest: null,
 }
 
-const renderPage = () =>
+const renderPage = (path = '/people/leadership') =>
   render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[path]}>
       <SWRConfig value={{ provider: () => new Map(), dedupingInterval: 0 }}>
-        <LeadershipView />
+        <Routes>
+          <Route path="/people/leadership" element={<LeadershipView />} />
+          <Route
+            path="/people/leadership/:departmentId"
+            element={<LeadershipView />}
+          />
+        </Routes>
       </SWRConfig>
     </MemoryRouter>,
   )
@@ -72,6 +83,7 @@ const renderPage = () =>
 describe('LeadershipView', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    mocks.capabilities = []
     mocks.fetchLeadershipView.mockResolvedValue(view)
   })
 
@@ -120,5 +132,48 @@ describe('LeadershipView', () => {
     expect(
       await screen.findByRole('button', { name: 'Every Wednesday' }),
     ).toBeTruthy()
+  })
+
+  it('links each named department to its own view', async () => {
+    renderPage()
+    const link = await screen.findByRole('link', { name: 'Operations' })
+    expect(link.getAttribute('href')).toBe(
+      '/recruiterDashboard/people/leadership/d-1',
+    )
+  })
+
+  it('shows one department with a link to its report status', async () => {
+    mocks.capabilities = ['reports']
+    mocks.fetchLeadershipView.mockResolvedValue({
+      ...view,
+      department: { id: 'd-1', name: 'Operations' },
+      departments: [view.departments[0]!],
+      lookFirst: null,
+    })
+    renderPage('/people/leadership/d-1')
+
+    const link = await screen.findByRole('link', {
+      name: 'See report status for Operations',
+    })
+    expect(link.getAttribute('href')).toBe(
+      '/recruiterDashboard/people/weekly-reports?departmentId=d-1',
+    )
+    expect(mocks.fetchLeadershipView).toHaveBeenCalledWith('o-1', 'd-1')
+    expect(screen.getByText('13 of 20 this week')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Export' })).toBeNull()
+    expect(screen.queryByText('Departments')).toBeNull()
+  })
+
+  it('hides the report status link from someone without weekly reports', async () => {
+    mocks.fetchLeadershipView.mockResolvedValue({
+      ...view,
+      department: { id: 'd-1', name: 'Operations' },
+    })
+    renderPage('/people/leadership/d-1')
+
+    expect(await screen.findByText('13 of 20 this week')).toBeTruthy()
+    expect(
+      screen.queryByRole('link', { name: 'See report status for Operations' }),
+    ).toBeNull()
   })
 })

@@ -989,11 +989,21 @@ export const fetchQuarterlyReview = (organizationId: string, quarter: string) =>
     httpClient.get(quarterlyReviewKey(organizationId, quarter)),
   )
 
-export const leadershipViewKey = (organizationId: string) =>
-  `${staffBase(organizationId)}/leadership`
+export const leadershipViewKey = (
+  organizationId: string,
+  departmentId?: string,
+) =>
+  `${staffBase(organizationId)}/leadership${
+    departmentId ? `?departmentId=${departmentId}` : ''
+  }`
 
-export const fetchLeadershipView = (organizationId: string) =>
-  unwrap<LeadershipView>(httpClient.get(leadershipViewKey(organizationId)))
+export const fetchLeadershipView = (
+  organizationId: string,
+  departmentId?: string,
+) =>
+  unwrap<LeadershipView>(
+    httpClient.get(leadershipViewKey(organizationId, departmentId)),
+  )
 
 export const saveLeadershipDigest = (
   organizationId: string,

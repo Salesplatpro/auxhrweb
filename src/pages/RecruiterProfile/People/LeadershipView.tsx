@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { HiOutlineChartBar } from 'react-icons/hi2'
+import { Link, useParams } from 'react-router-dom'
 
 import { Alert } from '@/components/feedback/Alert'
 import { Select } from '@/components/forms/Select'
@@ -54,7 +55,16 @@ const columns: ColumnDef<LeadershipDepartment>[] = [
   {
     key: 'name',
     header: 'Department',
-    render: (row) => <span className={styles.department}>{row.name}</span>,
+    render: (row) =>
+      row.departmentId ? (
+        <Link
+          to={peoplePaths.leadershipDepartment(row.departmentId)}
+          className={styles.department}>
+          {row.name}
+        </Link>
+      ) : (
+        <span className={styles.department}>{row.name}</span>
+      ),
   },
   { key: 'people', header: 'People', render: (row) => row.people },
   {
@@ -71,9 +81,12 @@ const columns: ColumnDef<LeadershipDepartment>[] = [
 ]
 
 export const LeadershipView = () => {
-  const { organizationId } = usePeopleAccess()
-  const { view, isLoading, hasError, mutate } =
-    useLeadershipView(organizationId)
+  const { departmentId } = useParams<{ departmentId: string }>()
+  const { organizationId, capabilities = [] } = usePeopleAccess()
+  const { view, isLoading, hasError, mutate } = useLeadershipView(
+    organizationId,
+    departmentId,
+  )
   const [saving, setSaving] = useState(false)
 
   const downloadCsv = () => {
@@ -115,15 +128,19 @@ export const LeadershipView = () => {
   }
 
   const cards = view?.cards
+  const department = view?.department ?? null
 
   return (
     <PageShell wide>
       <PageHeaderTitle
         breadcrumbs={[
           { label: 'Quarterly review', to: peoplePaths.quarterlyReview },
-          { label: 'Performance by department' },
+          departmentId
+            ? { label: 'Performance by department', to: peoplePaths.leadership }
+            : { label: 'Performance by department' },
+          ...(department ? [{ label: department.name }] : []),
         ]}
-        title="Performance by department"
+        title={department?.name ?? 'Performance by department'}
         description={
           view
             ? `${quarterLabel(view.quarter)}, week ${view.week} of ${
@@ -132,22 +149,30 @@ export const LeadershipView = () => {
             : undefined
         }
         actions={
-          view && (
-            <div className={styles.actions}>
-              <Select
-                name="digest"
-                options={WEEKDAY_OPTIONS}
-                value={view.digest ? String(view.digest.weekday) : OFF}
-                disabled={saving}
-                onChange={(value) => void changeDigest(value)}
-              />
-              {view.departments.length > 0 && (
-                <Button variant="outline" onClick={downloadCsv}>
-                  Export
-                </Button>
-              )}
-            </div>
-          )
+          department
+            ? capabilities.includes('reports') && (
+                <Link to={peoplePaths.weeklyReportsIn(department.id)}>
+                  <Button variant="outline">
+                    See report status for {department.name}
+                  </Button>
+                </Link>
+              )
+            : view && (
+                <div className={styles.actions}>
+                  <Select
+                    name="digest"
+                    options={WEEKDAY_OPTIONS}
+                    value={view.digest ? String(view.digest.weekday) : OFF}
+                    disabled={saving}
+                    onChange={(value) => void changeDigest(value)}
+                  />
+                  {view.departments.length > 0 && (
+                    <Button variant="outline" onClick={downloadCsv}>
+                      Export
+                    </Button>
+                  )}
+                </div>
+              )
         }
       />
 
@@ -203,23 +228,25 @@ export const LeadershipView = () => {
             />
           </div>
 
-          <PagePanel flush title="Departments">
-            <DataTable
-              columns={columns}
-              data={view?.departments ?? []}
-              isLoading={isLoading}
-              getRowKey={(row) => row.departmentId ?? row.name}
-              ariaLabel="Performance by department"
-              showRowNumber={false}
-              emptyState={
-                <EmptyState
-                  icon={<HiOutlineChartBar />}
-                  title="No current staff yet"
-                  description="Add employees to see how each department is doing."
-                />
-              }
-            />
-          </PagePanel>
+          {!departmentId && (
+            <PagePanel flush title="Departments">
+              <DataTable
+                columns={columns}
+                data={view?.departments ?? []}
+                isLoading={isLoading}
+                getRowKey={(row) => row.departmentId ?? row.name}
+                ariaLabel="Performance by department"
+                showRowNumber={false}
+                emptyState={
+                  <EmptyState
+                    icon={<HiOutlineChartBar />}
+                    title="No current staff yet"
+                    description="Add employees to see how each department is doing."
+                  />
+                }
+              />
+            </PagePanel>
+          )}
 
           {view?.lookFirst && (
             <Alert variant="info" title="What to look at first">

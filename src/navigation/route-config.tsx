@@ -684,6 +684,10 @@ export const routeConfig: RouteObject[] = [
                         ),
                         children: [
                           { index: true, element: <LeadershipView /> },
+                          {
+                            path: ':departmentId',
+                            element: <LeadershipView />,
+                          },
                         ],
                       },
                       {

@@ -42,7 +42,7 @@ export const WhatsappConsentPrompt: React.FC<{ staffId: string }> = ({
   return (
     <PagePanel
       title="Get report reminders on WhatsApp?"
-      hint="Your company sends reminders by WhatsApp to people who agree. Everyone else gets email. You can change this later in My data.">
+      hint="Your company sends reminders by WhatsApp to people who agree. Everyone else gets email. You can change this later in the Notifications tab.">
       <div className={styles.consent}>
         <FaWhatsapp aria-hidden className={styles.consentIcon} />
         <TextInput

@@ -31,6 +31,7 @@ import { MyGoals } from './goals/MyGoals'
 import { MyPerformance } from './MyPerformance'
 import { MyTeam } from './MyTeam'
 import styles from './MyWork.module.scss'
+import { NotificationSettings } from './notifications/NotificationSettings'
 import { PlanCard } from './onboarding/PlanCard'
 import { SetupTasks } from './onboarding/SetupTasks'
 import { PendingInvites } from './PendingInvites'
@@ -327,6 +328,7 @@ const RecordViews: React.FC<{ record: MyWorkRecord; firstName: string }> = ({
     { key: 'pay', label: 'Pay & shares' },
     ...(record.hasTeam ? [{ key: 'team', label: 'My team' }] : []),
     { key: 'data', label: 'My data' },
+    { key: 'notifications', label: 'Notifications' },
   ]
   const activeView = tabs.some((tab) => tab.key === view) ? view : 'overview'
 
@@ -350,6 +352,8 @@ const RecordViews: React.FC<{ record: MyWorkRecord; firstName: string }> = ({
           companyName={record.companyName}
           onOpenTab={setView}
         />
+      ) : activeView === 'notifications' ? (
+        <NotificationSettings staffId={record.staffId} />
       ) : activeView === 'pay' ? (
         <PayAndShares staffId={record.staffId} firstName={firstName} />
       ) : (

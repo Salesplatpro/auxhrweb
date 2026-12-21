@@ -36,6 +36,8 @@ export const peoplePaths = {
     `/recruiterDashboard/people/goal-cycles/${cycleId}/edit`,
   goalTree: (cycleId: string) =>
     `/recruiterDashboard/people/goal-cycles/${cycleId}/tree`,
+  goalCycleReview: (cycleId: string) =>
+    `/recruiterDashboard/people/goal-cycles/${cycleId}/review`,
   weeklyReports: '/recruiterDashboard/people/weekly-reports',
   weeklyReport: (staffId: string, week: string) =>
     `/recruiterDashboard/people/weekly-reports/${staffId}?week=${week}`,

@@ -129,6 +129,12 @@ export const GoalCycles = () => {
                 </Button>
               )}
               <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => navigate(peoplePaths.goalCycleReview(cycle.id))}>
+                Review
+              </Button>
+              <Button
                 variant="outline"
                 size="sm"
                 onClick={() => navigate(peoplePaths.goalTree(cycle.id))}>

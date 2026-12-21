@@ -34,6 +34,7 @@ import { MyAccount } from './account/MyAccount'
 import { MyData } from './data/MyData'
 import { GoalsSummary } from './goals/GoalsSummary'
 import { MyGoals } from './goals/MyGoals'
+import { SelfReviewCard } from './goals/SelfReviewCard'
 import { MyPerformance } from './MyPerformance'
 import { MyTeam } from './MyTeam'
 import styles from './MyWork.module.scss'
@@ -345,7 +346,10 @@ const RecordViews: React.FC<{ record: MyWorkRecord; firstName: string }> = ({
       {activeView === 'team' ? (
         <MyTeam managerStaffId={record.staffId} />
       ) : activeView === 'goals' ? (
-        <MyGoals staffId={record.staffId} />
+        <>
+          <SelfReviewCard staffId={record.staffId} />
+          <MyGoals staffId={record.staffId} />
+        </>
       ) : activeView === 'report' ? (
         <WeeklyReportTab
           staffId={record.staffId}

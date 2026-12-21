@@ -6,8 +6,12 @@ import {
   CycleReviewInput,
   FeedbackForm,
   FeedbackInput,
+  MyReview,
+  ReviewSetup,
+  ReviewSetupInput,
 } from '../reviewTypes'
 import { Envelope, MonthlyFeedback } from '../types'
+import { MY_WORK_KEY } from './peopleService'
 
 const unwrap = <T>(promise: Promise<{ data: Envelope<T> }>) =>
   promise.then((response) => response.data.data)
@@ -59,3 +63,42 @@ export const sendCycleReview = (
   unwrap<{ review: CycleReview }>(
     httpClient.post(`${base}/quarterly-review/${cycleId}/send`, input),
   ).then((data) => data.review)
+
+export const addDottedComment = (
+  base: string,
+  cycleId: string,
+  comment: string,
+) =>
+  unwrap<CycleReviewForm>(
+    httpClient.post(`${base}/quarterly-review/${cycleId}/dotted-comment`, {
+      comment,
+    }),
+  )
+
+export const reviewSetupKey = (organizationId: string, goalCycleId: string) =>
+  `/organizations/${organizationId}/goal-cycles/${goalCycleId}/review`
+
+export const fetchReviewSetup = (key: string) =>
+  unwrap<ReviewSetup>(httpClient.get(key))
+
+export const saveReviewSetup = (key: string, input: ReviewSetupInput) =>
+  unwrap<ReviewSetup>(httpClient.put(key, input))
+
+export type ReviewStep = 'open' | 'release' | 'close'
+
+export const moveReview = (key: string, step: ReviewStep) =>
+  unwrap<ReviewSetup>(httpClient.post(`${key}/${step}`))
+
+export const myReviewKey = (staffId: string) =>
+  `${MY_WORK_KEY}/${staffId}/self-review`
+
+export const fetchMyReview = (key: string) =>
+  unwrap<MyReview>(httpClient.get(key))
+
+export const submitSelfReview = (
+  staffId: string,
+  input: {
+    text: string
+    answers: Array<{ questionId: string; answer: string }>
+  },
+) => unwrap<MyReview>(httpClient.post(myReviewKey(staffId), input))

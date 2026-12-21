@@ -109,6 +109,7 @@ import { Employees } from '@/pages/RecruiterProfile/People/Employees'
 import { CycleSetup } from '@/pages/RecruiterProfile/People/Goals/CycleSetup'
 import { GoalCycles } from '@/pages/RecruiterProfile/People/Goals/GoalCycles'
 import { GoalTree } from '@/pages/RecruiterProfile/People/Goals/GoalTree'
+import { ReviewSetup } from '@/pages/RecruiterProfile/People/Goals/ReviewSetup'
 import { HeadcountCost } from '@/pages/RecruiterProfile/People/HeadcountCost'
 import { HrAdmins } from '@/pages/RecruiterProfile/People/HrAdmins'
 import { ImportStaff } from '@/pages/RecruiterProfile/People/ImportStaff'
@@ -764,6 +765,10 @@ export const routeConfig: RouteObject[] = [
                               {
                                 path: 'goal-cycles/:cycleId/tree',
                                 element: <GoalTree />,
+                              },
+                              {
+                                path: 'goal-cycles/:cycleId/review',
+                                element: <ReviewSetup />,
                               },
                             ],
                           },

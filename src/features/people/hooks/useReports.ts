@@ -4,6 +4,7 @@ import { StatusFilters } from '../reportTypes'
 import {
   fetchQuestionSets,
   fetchReceivedTeamReports,
+  fetchReminderTexts,
   fetchReportDetail,
   fetchReportForm,
   fetchReportSettings,
@@ -14,6 +15,7 @@ import {
   fetchWhatsappConsent,
   questionSetsKey,
   receivedTeamReportsKey,
+  reminderTextsKey,
   reportDetailKey,
   reportFormKey,
   reportSettingsKey,
@@ -129,4 +131,13 @@ export const useWhatsapp = (organizationId: string | null) => {
     quiet,
   )
   return { whatsapp: data ?? null, isLoading, hasError: !!error, mutate }
+}
+
+export const useReminderTexts = (organizationId: string | null) => {
+  const { data, error, isLoading, mutate } = useSWR(
+    organizationId ? reminderTextsKey(organizationId) : null,
+    () => fetchReminderTexts(organizationId!),
+    quiet,
+  )
+  return { texts: data ?? null, isLoading, hasError: !!error, mutate }
 }

@@ -46,6 +46,7 @@ export const peoplePaths = {
   reportSettings: '/recruiterDashboard/people/weekly-reports/settings',
   reportQuestions: '/recruiterDashboard/people/weekly-reports/questions',
   reminderChannels: '/recruiterDashboard/people/weekly-reports/channels',
+  reminderTexts: '/recruiterDashboard/people/weekly-reports/reminder-text',
 }
 
 export const myWorkPath = '/talentDashboard/my-work'

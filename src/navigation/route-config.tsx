@@ -124,6 +124,7 @@ import { OrgChart } from '@/pages/RecruiterProfile/People/OrgChart'
 import { PayList } from '@/pages/RecruiterProfile/People/PayList'
 import { QuarterlyReview } from '@/pages/RecruiterProfile/People/QuarterlyReview'
 import { ReminderChannels } from '@/pages/RecruiterProfile/People/Reports/ReminderChannels'
+import { ReminderTexts } from '@/pages/RecruiterProfile/People/Reports/ReminderTexts'
 import { ReportDetail } from '@/pages/RecruiterProfile/People/Reports/ReportDetail'
 import { ReportQuestions } from '@/pages/RecruiterProfile/People/Reports/ReportQuestions'
 import { ReportSettings } from '@/pages/RecruiterProfile/People/Reports/ReportSettings'
@@ -820,6 +821,10 @@ export const routeConfig: RouteObject[] = [
                               {
                                 path: 'weekly-reports/channels',
                                 element: <ReminderChannels />,
+                              },
+                              {
+                                path: 'weekly-reports/reminder-text',
+                                element: <ReminderTexts />,
                               },
                             ],
                           },

@@ -13,6 +13,7 @@ import { Drawer } from '@/components/ui/Drawer/Drawer'
 import { Pill, PillTone } from '@/components/ui/Pill'
 import { Spinner } from '@/components/ui/Spinner'
 import { Switch } from '@/components/ui/Switch'
+import { TextLink } from '@/components/ui/TextLink'
 import { usePeopleAccess } from '@/features/people/hooks/usePeopleAccess'
 import { useWhatsapp } from '@/features/people/hooks/useReports'
 import { peoplePaths } from '@/features/people/paths'
@@ -451,6 +452,16 @@ export const ReminderChannels = () => {
           </PagePanel>
         </div>
       )}
+      <PagePanel
+        title="Reminder text"
+        hint="Choose what the reminder email says, for the whole company or one department."
+        action={
+          <TextLink to={peoplePaths.reminderTexts}>Edit reminder text</TextLink>
+        }>
+        <span className={styles.muted}>
+          WhatsApp reminders use the message Meta approved.
+        </span>
+      </PagePanel>
       {organizationId && (
         <TestDrawer
           open={testing}

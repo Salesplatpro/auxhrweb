@@ -265,6 +265,13 @@ export interface QuestionSets {
   nextWeek: string
 }
 
+export interface ReminderTexts {
+  defaultText: string
+  placeholders: string[]
+  company: string | null
+  departments: Array<{ id: string; name: string; text: string | null }>
+}
+
 export interface RemindInput {
   week?: string
   departmentId?: string | null

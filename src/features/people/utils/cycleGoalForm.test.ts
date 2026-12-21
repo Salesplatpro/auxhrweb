@@ -92,6 +92,7 @@ describe('draftFromForm', () => {
         startValue: 0,
         targetValue: 40,
         weight: null,
+        connection: null,
       },
     ])
     expect(draft).toMatchObject({

@@ -48,6 +48,8 @@ export const myWorkPath = '/talentDashboard/my-work'
 
 export const myPlanPath = `${myWorkPath}/first-90-days`
 
+export const myFormerWorkPath = `${myWorkPath}/former`
+
 export const myPlanChangesPath = `${myPlanPath}/changes`
 
 export const myWorkDocumentPath = (documentId: string) =>

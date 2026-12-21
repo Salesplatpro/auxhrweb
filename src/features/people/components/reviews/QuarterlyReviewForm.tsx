@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 
 import { Alert } from '@/components/feedback/Alert'
+import { Select } from '@/components/forms/Select'
 import { TextArea } from '@/components/forms/TextArea/TextArea'
 import { TextInput } from '@/components/forms/TextInput'
 import { PagePanel } from '@/components/layout/PagePanel'
@@ -44,7 +45,18 @@ const startInput = (form: CycleReviewForm): CycleReviewInput => {
     }),
     summary: draft?.summary ?? '',
     focus: draft?.focus ?? '',
+    ...(draft?.rating ? { rating: draft.rating } : {}),
   }
+}
+
+const NO_RATING = ''
+
+const ratingLabel = (
+  form: CycleReviewForm,
+  level: number | null | undefined,
+) => {
+  const item = form.ratingScale?.find((entry) => entry.level === level)
+  return item ? `${item.level}, ${item.name}. ${item.meaning}` : null
 }
 
 const Editor: React.FC<{
@@ -175,6 +187,25 @@ const Editor: React.FC<{
               setInput({ ...input, focus: event.target.value })
             }
           />
+          {form.ratingScale && (
+            <Select
+              label="Overall rating (optional)"
+              name="rating"
+              placeholder="No overall rating"
+              value={input.rating ? String(input.rating) : NO_RATING}
+              options={[
+                { value: NO_RATING, label: 'No overall rating' },
+                ...form.ratingScale.map((item) => ({
+                  value: String(item.level),
+                  label: `${item.level}, ${item.name}`,
+                  description: item.meaning,
+                })),
+              ]}
+              onChange={(value) =>
+                setInput({ ...input, rating: value ? Number(value) : null })
+              }
+            />
+          )}
           <div className={styles.actions}>
             {savedAt && (
               <span className={styles.muted}>
@@ -233,6 +264,12 @@ const SentReview: React.FC<{ form: CycleReviewForm }> = ({ form }) => {
             <div>
               <dt>Focus for next quarter</dt>
               <dd>{review.focus}</dd>
+            </div>
+          )}
+          {ratingLabel(form, review.rating) && (
+            <div>
+              <dt>Overall rating</dt>
+              <dd>{ratingLabel(form, review.rating)}</dd>
             </div>
           )}
         </dl>

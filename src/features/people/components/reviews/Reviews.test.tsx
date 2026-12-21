@@ -281,4 +281,49 @@ describe('QuarterlyReviewForm', () => {
     expect(screen.getByText('Sent')).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Send review' })).toBeNull()
   })
+
+  it('offers an optional overall rating from the scale and names it on a sent review', async () => {
+    const ratingScale = [
+      { level: 4, name: 'Strong', meaning: 'Above the goals most of the time' },
+      { level: 3, name: 'On track', meaning: 'Meets the goals' },
+    ]
+    mocks.fetchCycleReviewForm.mockResolvedValueOnce({
+      ...reviewForm,
+      ratingScale,
+    })
+    const editing = wrap(
+      <QuarterlyReviewForm
+        base="/base"
+        fullName="Ifeoma Nnadi"
+        onBack={vi.fn()}
+      />,
+    )
+    expect(await screen.findByText('Overall rating (optional)')).toBeTruthy()
+    editing.unmount()
+
+    mocks.fetchCycleReviewForm.mockResolvedValueOnce({
+      ...reviewForm,
+      ratingScale,
+      draft: null,
+      review: {
+        id: 'r-1',
+        goals: [],
+        summary: 'A strong quarter',
+        focus: '',
+        rating: 4,
+        authorName: 'Amaka Obi',
+        sentAt: '2027-03-30T10:00:00.000Z',
+      },
+    })
+    wrap(
+      <QuarterlyReviewForm
+        base="/base"
+        fullName="Ifeoma Nnadi"
+        onBack={vi.fn()}
+      />,
+    )
+    expect(
+      await screen.findByText('4, Strong. Above the goals most of the time'),
+    ).toBeTruthy()
+  })
 })

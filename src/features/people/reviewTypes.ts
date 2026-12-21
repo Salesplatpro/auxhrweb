@@ -40,6 +40,7 @@ export interface CycleReview {
   goals: ReviewedGoal[]
   summary: string
   focus: string
+  rating?: number | null
   authorName: string
   sentAt: string
 }
@@ -48,6 +49,13 @@ export interface CycleReviewInput {
   goals: Array<{ goalId: string; score: number | null; comment: string }>
   summary: string
   focus: string
+  rating?: number | null
+}
+
+export interface RatingLevel {
+  level: number
+  name: string
+  meaning: string
 }
 
 export interface CycleReviewForm {
@@ -66,4 +74,5 @@ export interface CycleReviewForm {
   }>
   review: CycleReview | null
   draft: Draft<CycleReviewInput> | null
+  ratingScale?: RatingLevel[]
 }

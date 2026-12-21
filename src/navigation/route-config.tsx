@@ -44,6 +44,7 @@ import { OrderChecksPage } from '@/features/checks/OrderChecksPage'
 import { VerificationSummaryPage } from '@/features/checks/VerificationSummaryPage'
 import AccountEmailVerification from '@/features/email-verification/pages/AccountEmailVerification'
 import JoinStaffPage from '@/features/join-staff/JoinStaffPage'
+import { FormerEmployment } from '@/features/my-work/account/FormerEmployment'
 import { MyWork } from '@/features/my-work/MyWork'
 import { MyWorkDocument } from '@/features/my-work/MyWorkDocument'
 import { MyFirst90Days } from '@/features/my-work/onboarding/MyFirst90Days'
@@ -373,6 +374,10 @@ export const routeConfig: RouteObject[] = [
                   {
                     path: 'my-work',
                     element: <MyWork />,
+                  },
+                  {
+                    path: 'my-work/former',
+                    element: <FormerEmployment />,
                   },
                   {
                     path: 'my-work/first-90-days',

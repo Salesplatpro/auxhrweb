@@ -102,3 +102,20 @@ export const submitSelfReview = (
     answers: Array<{ questionId: string; answer: string }>
   },
 ) => unwrap<MyReview>(httpClient.post(myReviewKey(staffId), input))
+
+export interface FeedbackQuestion {
+  key: string
+  label: string
+}
+
+export const feedbackQuestionsKey = (organizationId: string) =>
+  `/organizations/${organizationId}/feedback-questions`
+
+export const fetchFeedbackQuestions = (key: string) =>
+  unwrap<{ questions: FeedbackQuestion[] }>(httpClient.get(key))
+
+export const saveFeedbackQuestions = (
+  key: string,
+  questions: Array<{ key: string | null; label: string }>,
+) =>
+  unwrap<{ questions: FeedbackQuestion[] }>(httpClient.put(key, { questions }))

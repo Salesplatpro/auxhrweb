@@ -20,6 +20,7 @@ import { getErrorMessage } from '@/utils/getErrorMessage'
 import { notify } from '@/utils/toastNotifications'
 
 import { CopyCycleDialog } from './CopyCycleDialog'
+import { FeedbackQuestionsDialog } from './FeedbackQuestionsDialog'
 import styles from './Goals.module.scss'
 
 const stateOf = (cycle: GoalCycle): { label: string; tone: PillTone } => {
@@ -46,6 +47,7 @@ export const GoalCycles = () => {
   const [copying, setCopying] = useState<GoalCycle | null>(null)
   const [deleting, setDeleting] = useState<GoalCycle | null>(null)
   const [isDeleting, setIsDeleting] = useState(false)
+  const [editingQuestions, setEditingQuestions] = useState(false)
 
   const remove = async () => {
     if (!organizationId || !deleting) return
@@ -160,14 +162,30 @@ export const GoalCycles = () => {
         title="Goal cycles"
         lead="Each cycle has dates, one goal template and the people it applies to. Staff set their goals inside the cycle that covers them."
         actions={
-          <Button
-            variant="ink"
-            pill
-            onClick={() => navigate(peoplePaths.newGoalCycle)}>
-            New cycle
-          </Button>
+          <>
+            <Button
+              variant="outline"
+              pill
+              disabled={!organizationId}
+              onClick={() => setEditingQuestions(true)}>
+              Feedback questions
+            </Button>
+            <Button
+              variant="ink"
+              pill
+              onClick={() => navigate(peoplePaths.newGoalCycle)}>
+              New cycle
+            </Button>
+          </>
         }
       />
+      {organizationId && (
+        <FeedbackQuestionsDialog
+          organizationId={organizationId}
+          open={editingQuestions}
+          onClose={() => setEditingQuestions(false)}
+        />
+      )}
       <PagePanel flush>
         <DataTable
           ariaLabel="Goal cycles"

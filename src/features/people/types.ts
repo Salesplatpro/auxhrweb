@@ -62,11 +62,18 @@ export interface StaffMember {
   isExecutive: boolean
   phone: string | null
   homeAddress: string | null
+  erasedAt: string | null
   hasAccount: boolean
   invite: StaffInvite
   createdAt: string
   role?: StaffRoleSummary | null
   dottedManager?: { id: string; fullName: string } | null
+}
+
+export interface StaffErasure {
+  dryRun: boolean
+  counts: Record<string, number>
+  erasedAt: string | null
 }
 
 export interface StaffRoleSummary {

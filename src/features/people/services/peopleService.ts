@@ -61,6 +61,7 @@ import {
   SigningDocument,
   StaffActivity,
   StaffDocument,
+  StaffErasure,
   StaffExportRow,
   StaffInvitePreview,
   StaffListData,
@@ -182,6 +183,17 @@ export interface EndRecord {
   unmetOutcomeIds: string[]
   note: string | null
 }
+
+export const eraseStaffRecords = (
+  organizationId: string,
+  staffId: string,
+  dryRun: boolean,
+) =>
+  unwrap<StaffErasure>(
+    httpClient.post(`${staffBase(organizationId)}/${staffId}/erase`, {
+      dryRun,
+    }),
+  )
 
 export const endStaff = (
   organizationId: string,

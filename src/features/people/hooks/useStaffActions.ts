@@ -22,6 +22,7 @@ import {
   downloadStaffDocument,
   EndRecord,
   endStaff,
+  eraseStaffRecords,
   fetchAccessLogRows,
   fetchStaffExport,
   fillCompanyProfileFromFile,
@@ -173,6 +174,16 @@ export const useStaffActions = (organizationId: string | null) => {
       })
     }
     return staff
+  }
+
+  const eraseRecords = async (staff: StaffMember) => {
+    const result = await run(async (orgId) => {
+      const erased = await eraseStaffRecords(orgId, staff.id, false)
+      await cacheChange(orgId, { ...staff, erasedAt: erased.erasedAt })
+      return erased
+    }, 'Could not erase these records')
+    if (result) notify('success', `${staff.fullName}'s records were erased`)
+    return result
   }
 
   const sendInvite = async (staffId: string) => {
@@ -628,6 +639,7 @@ export const useStaffActions = (organizationId: string | null) => {
     addStaff,
     saveStaff,
     endEmployment,
+    eraseRecords,
     sendInvite,
     savePayPackage,
     addGrant,

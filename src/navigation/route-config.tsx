@@ -106,6 +106,7 @@ import { CompanyProfile } from '@/pages/RecruiterProfile/People/CompanyProfile'
 import { DocumentPreviewPage } from '@/pages/RecruiterProfile/People/DocumentPreviewPage'
 import { EmployeeDetail } from '@/pages/RecruiterProfile/People/EmployeeDetail'
 import { Employees } from '@/pages/RecruiterProfile/People/Employees'
+import { ConnectedTools } from '@/pages/RecruiterProfile/People/Goals/ConnectedTools'
 import { CycleSetup } from '@/pages/RecruiterProfile/People/Goals/CycleSetup'
 import { GoalCycles } from '@/pages/RecruiterProfile/People/Goals/GoalCycles'
 import { GoalTree } from '@/pages/RecruiterProfile/People/Goals/GoalTree'
@@ -767,6 +768,10 @@ export const routeConfig: RouteObject[] = [
                               {
                                 path: 'goal-cycles',
                                 element: <GoalCycles />,
+                              },
+                              {
+                                path: 'goal-cycles/connected-tools',
+                                element: <ConnectedTools />,
                               },
                               {
                                 path: 'goal-cycles/new',

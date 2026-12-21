@@ -32,6 +32,7 @@ export const peoplePaths = {
   quarterlyReview: '/recruiterDashboard/people/quarterly-review',
   leadership: '/recruiterDashboard/people/leadership',
   goalCycles: '/recruiterDashboard/people/goal-cycles',
+  connectedTools: '/recruiterDashboard/people/goal-cycles/connected-tools',
   newGoalCycle: '/recruiterDashboard/people/goal-cycles/new',
   editGoalCycle: (cycleId: string) =>
     `/recruiterDashboard/people/goal-cycles/${cycleId}/edit`,

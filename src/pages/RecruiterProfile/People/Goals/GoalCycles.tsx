@@ -171,6 +171,12 @@ export const GoalCycles = () => {
               Feedback questions
             </Button>
             <Button
+              variant="outline"
+              pill
+              onClick={() => navigate(peoplePaths.connectedTools)}>
+              Connected tools
+            </Button>
+            <Button
               variant="ink"
               pill
               onClick={() => navigate(peoplePaths.newGoalCycle)}>

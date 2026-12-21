@@ -17,6 +17,8 @@ const mocks = vi.hoisted(() => ({
   withdraw: vi.fn(),
   update: vi.fn(),
   propose: vi.fn(),
+  edit: vi.fn(),
+  note: vi.fn(),
   suggestions: vi.fn(),
   notify: vi.fn(),
 }))
@@ -42,6 +44,8 @@ vi.mock('@/features/people/services/goalService', async (importOriginal) => ({
   withdrawMyGoal: mocks.withdraw,
   updateKeyResult: mocks.update,
   proposeGoal: mocks.propose,
+  editMyGoal: mocks.edit,
+  saveSourceNote: mocks.note,
   fetchGoalSuggestions: mocks.suggestions,
 }))
 vi.mock('@/utils/toastNotifications', () => ({ notify: mocks.notify }))
@@ -57,7 +61,11 @@ const measure = (extra: Partial<KeyResult> = {}): KeyResult => ({
   weight: null,
   source: 'entered',
   sourceProvider: null,
+  sourceLabel: null,
   sourceSyncedAt: null,
+  sourceConfig: null,
+  sourceNote: null,
+  sourceStale: false,
   attainment: 67,
   ...extra,
 })
@@ -122,6 +130,7 @@ const data = (goals: CycleGoal[]): Data => ({
   approverName: 'Tunde Bakare',
   allowedScopes: ['self'],
   companyValues: ['Craft', 'Ownership'],
+  tools: [],
   goals,
 })
 
@@ -262,6 +271,81 @@ describe('MyGoals', () => {
     expect(draft).toMatchObject({
       title: 'Raise first-review approval',
       companyPriorityId: 'p-1',
+    })
+  })
+
+  it('shows a number from a connected tool, offers no typing and takes a note', async () => {
+    mocks.data = data([
+      goal({
+        measures: [
+          measure({
+            source: 'connected',
+            sourceProvider: 'datadog',
+            sourceLabel: 'Datadog',
+            sourceSyncedAt: new Date(Date.now() - 2 * 3_600_000).toISOString(),
+            sourceStale: true,
+          }),
+        ],
+      }),
+    ])
+    mocks.note.mockResolvedValue(goal({}))
+    render(<MyGoals staffId="s-1" />)
+    expect(
+      screen.getByText(
+        'From Datadog, 2 hours ago. Datadog did not answer on the last refresh, so this is its last number.',
+      ),
+    ).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Update' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Add a note' }))
+    fireEvent.change(screen.getByLabelText('Note'), {
+      target: { value: 'Includes the old checkout service' },
+    })
+    fireEvent.click(screen.getByText('Save note'))
+    await waitFor(() =>
+      expect(mocks.note).toHaveBeenCalledWith(
+        's-1',
+        'g-1',
+        'kr-1',
+        'Includes the old checkout service',
+      ),
+    )
+  })
+
+  it('links a key result to a connected tool in the goal form', async () => {
+    mocks.data = {
+      ...data([
+        goal({
+          id: 'g-3',
+          title: 'Document the design token rules',
+          status: 'returned',
+        }),
+      ]),
+      tools: [
+        {
+          provider: 'datadog',
+          label: 'Datadog',
+          configFields: [{ key: 'query', label: 'Metric query' }],
+        },
+      ],
+    }
+    mocks.edit.mockResolvedValue(goal({ id: 'g-3', status: 'submitted' }))
+    render(<MyGoals staffId="s-1" />)
+    fireEvent.click(screen.getByText('Edit and resubmit'))
+    fireEvent.click(
+      screen.getAllByRole('button', { name: 'Entered by you' })[0]!,
+    )
+    fireEvent.click(screen.getByText('Datadog'))
+    fireEvent.change(screen.getByLabelText('Metric query'), {
+      target: { value: 'avg:api.latency{*}' },
+    })
+    fireEvent.click(screen.getAllByText('Submit for approval').at(-1)!)
+    await waitFor(() => expect(mocks.edit).toHaveBeenCalled())
+    const draft = mocks.edit.mock.calls[0]![2] as {
+      keyResults: Array<{ connection: unknown }>
+    }
+    expect(draft.keyResults[0]!.connection).toEqual({
+      provider: 'datadog',
+      config: { query: 'avg:api.latency{*}' },
     })
   })
 

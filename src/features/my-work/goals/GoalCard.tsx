@@ -5,7 +5,10 @@ import { Button } from '@/components/ui'
 import { Pill } from '@/components/ui/Pill'
 import styles from '@/features/people/components/goals/Goals.module.scss'
 import { CycleGoal, KeyResult } from '@/features/people/goalTypes'
-import { updateKeyResult } from '@/features/people/services/goalService'
+import {
+  saveSourceNote,
+  updateKeyResult,
+} from '@/features/people/services/goalService'
 import { measureNow } from '@/features/people/utils/cycleGoalForm'
 import { formatDateOnly } from '@/features/people/utils/formatDate'
 import {
@@ -30,12 +33,16 @@ const statusLine = (goal: CycleGoal, approverName: string | null) => {
   return 'Not sent yet'
 }
 
-const sourceLine = (measure: KeyResult) =>
-  measure.source === 'connected'
-    ? `From ${measure.sourceProvider ?? 'a connected tool'}, ${formatTimeAgo(
-        measure.sourceSyncedAt,
-      )}`
-    : 'Entered by you'
+const sourceLine = (measure: KeyResult) => {
+  if (measure.source !== 'connected') return 'Entered by you'
+  const tool = measure.sourceLabel ?? 'a connected tool'
+  if (!measure.sourceSyncedAt)
+    return `Waiting for the first number from ${tool}`
+  const line = `From ${tool}, ${formatTimeAgo(measure.sourceSyncedAt)}`
+  return measure.sourceStale
+    ? `${line}. ${tool} did not answer on the last refresh, so this is its last number.`
+    : line
+}
 
 export type GoalAction = 'edit' | 'submit' | 'withdraw' | 'delete' | 'history'
 
@@ -53,6 +60,8 @@ export const GoalCard: React.FC<{
   const [value, setValue] = useState('')
   const [note, setNote] = useState('')
   const [saving, setSaving] = useState(false)
+  const [noting, setNoting] = useState<KeyResult | null>(null)
+  const [sourceNote, setSourceNote] = useState('')
   const approved = goal.status === 'approved'
   const open = approved && !goal.completedAt
   const status = goal.completedAt
@@ -86,6 +95,31 @@ export const GoalCard: React.FC<{
       notify('success', 'Progress saved.')
     } catch (err) {
       notify('error', getErrorMessage(err, 'We could not save the number.'))
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const startNote = (measure: KeyResult) => {
+    setNoting(measure)
+    setSourceNote(measure.sourceNote ?? '')
+  }
+
+  const saveNote = async () => {
+    if (!noting) return
+    setSaving(true)
+    try {
+      const updated = await saveSourceNote(
+        staffId,
+        goal.id,
+        noting.id,
+        sourceNote.trim() || null,
+      )
+      setNoting(null)
+      onUpdated(updated)
+      notify('success', 'Note saved.')
+    } catch (err) {
+      notify('error', getErrorMessage(err, 'We could not save the note.'))
     } finally {
       setSaving(false)
     }
@@ -142,6 +176,9 @@ export const GoalCard: React.FC<{
               {approved && (
                 <span className={styles.muted}>{sourceLine(measure)}</span>
               )}
+              {measure.source === 'connected' && measure.sourceNote && (
+                <span className={styles.muted}>Note: {measure.sourceNote}</span>
+              )}
             </span>
             <span className={styles.measureNow}>{measureNow(measure)}</span>
             {open && !goal.rollUp && measure.source === 'entered' && (
@@ -151,6 +188,15 @@ export const GoalCard: React.FC<{
                 disabled={!!editing}
                 onClick={() => startUpdate(measure)}>
                 Update
+              </Button>
+            )}
+            {open && measure.source === 'connected' && (
+              <Button
+                variant="ghost"
+                size="sm"
+                disabled={!!noting}
+                onClick={() => startNote(measure)}>
+                {measure.sourceNote ? 'Edit note' : 'Add a note'}
               </Button>
             )}
           </li>
@@ -188,6 +234,35 @@ export const GoalCard: React.FC<{
               loading={saving}
               onClick={() => void saveValue()}>
               Save progress
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {noting && (
+        <div className={styles.update}>
+          <span className={styles.strong}>Note: {noting.title}</span>
+          <span className={styles.muted}>
+            The number comes from {noting.sourceLabel ?? 'a connected tool'} and
+            can&apos;t be typed over. Say what is behind it.
+          </span>
+          <TextInput
+            title="Note"
+            label="Note"
+            name={`source-note-${noting.id}`}
+            maxLength={500}
+            value={sourceNote}
+            onChange={(event) => setSourceNote(event.target.value)}
+          />
+          <div className={styles.actions}>
+            <Button variant="outline" onClick={() => setNoting(null)}>
+              Cancel
+            </Button>
+            <Button
+              variant="ink"
+              loading={saving}
+              onClick={() => void saveNote()}>
+              Save note
             </Button>
           </div>
         </div>

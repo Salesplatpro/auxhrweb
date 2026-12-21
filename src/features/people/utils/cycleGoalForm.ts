@@ -19,6 +19,9 @@ export interface ResultRow {
   start: string
   target: string
   weight: string
+  /** A connected tool's provider, or empty when the number is entered by hand. */
+  source: string
+  sourceConfig: Record<string, string>
 }
 
 export interface GoalFormState {
@@ -50,6 +53,8 @@ export const emptyRow = (): ResultRow => {
     start: '',
     target: '',
     weight: '',
+    source: '',
+    sourceConfig: {},
   }
 }
 
@@ -94,6 +99,8 @@ export const formFromGoal = (goal: CycleGoal): GoalFormState => ({
     start: text(measure.startValue),
     target: text(measure.targetValue),
     weight: measure.weight === null ? '' : text(measure.weight),
+    source: measure.source === 'connected' ? measure.sourceProvider ?? '' : '',
+    sourceConfig: measure.sourceConfig ?? {},
   })),
   parentGoalId: goal.parentGoal?.id ?? null,
   companyPriorityId: goal.companyPriority?.id ?? null,
@@ -213,6 +220,9 @@ export const draftFromForm = (
         startValue: toNumber(row.start) ?? 0,
         targetValue: toNumber(row.target) ?? 0,
         weight: toNumber(row.weight),
+        connection: row.source
+          ? { provider: row.source, config: row.sourceConfig }
+          : null,
       }
     }),
     parentGoalId: form.parentGoalId,

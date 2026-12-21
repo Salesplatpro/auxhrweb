@@ -1,6 +1,7 @@
 import { httpClient } from '@/features/auth/services/httpClient'
 
 import {
+  ConnectedTools,
   CycleGoal,
   CycleGoalDraft,
   CycleInput,
@@ -32,6 +33,28 @@ const goalOf = (promise: Promise<{ data: Envelope<{ goal: CycleGoal }> }>) =>
 
 export const goalCyclesKey = (organizationId: string) =>
   `/organizations/${organizationId}/goal-cycles`
+
+export const connectedToolsKey = (organizationId: string) =>
+  `/organizations/${organizationId}/connected-tools`
+
+export const fetchConnectedTools = (key: string) =>
+  unwrap<ConnectedTools>(httpClient.get(key))
+
+export const connectTool = (
+  organizationId: string,
+  provider: string,
+  values: Record<string, string>,
+) =>
+  unwrap<ConnectedTools>(
+    httpClient.put(`${connectedToolsKey(organizationId)}/${provider}`, {
+      values,
+    }),
+  )
+
+export const disconnectTool = (organizationId: string, provider: string) =>
+  unwrap<ConnectedTools>(
+    httpClient.delete(`${connectedToolsKey(organizationId)}/${provider}`),
+  )
 
 export const goalCycleKey = (organizationId: string, cycleId: string) =>
   `${goalCyclesKey(organizationId)}/${cycleId}`
@@ -160,6 +183,19 @@ export const updateKeyResult = (
     httpClient.put(
       `${myGoalsKey(staffId)}/${goalId}/key-results/${keyResultId}`,
       { value, note },
+    ),
+  )
+
+export const saveSourceNote = (
+  staffId: string,
+  goalId: string,
+  keyResultId: string,
+  note: string | null,
+) =>
+  goalOf(
+    httpClient.put(
+      `${myGoalsKey(staffId)}/${goalId}/key-results/${keyResultId}/note`,
+      { note },
     ),
   )
 

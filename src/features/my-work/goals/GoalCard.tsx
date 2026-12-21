@@ -113,6 +113,12 @@ export const GoalCard: React.FC<{
           {approved && (
             <span className={styles.strong}>{goal.progress}% overall</span>
           )}
+          {goal.rollUp && (
+            <span className={styles.muted}>
+              Rolled up from {goal.rolledUpFrom}{' '}
+              {goal.rolledUpFrom === 1 ? 'goal' : 'goals'}
+            </span>
+          )}
         </span>
       </header>
 
@@ -138,7 +144,7 @@ export const GoalCard: React.FC<{
               )}
             </span>
             <span className={styles.measureNow}>{measureNow(measure)}</span>
-            {open && measure.source === 'entered' && (
+            {open && !goal.rollUp && measure.source === 'entered' && (
               <Button
                 variant="ghost"
                 size="sm"

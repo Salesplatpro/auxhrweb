@@ -34,6 +34,7 @@ export interface GoalFormState {
   reportFrequency: 'daily' | 'weekly' | 'monthly' | null
   isPrivate: boolean
   companyValues: string[]
+  rollUp: boolean
 }
 
 let rowCounter = 0
@@ -73,6 +74,7 @@ export const emptyGoalForm = (
   reportFrequency: null,
   isPrivate: false,
   companyValues: [],
+  rollUp: false,
 })
 
 const text = (value: number) => String(value)
@@ -99,6 +101,7 @@ export const formFromGoal = (goal: CycleGoal): GoalFormState => ({
   reportFrequency: goal.reportFrequency,
   isPrivate: goal.visibility === 'private',
   companyValues: goal.companyValues,
+  rollUp: goal.rollUp,
 })
 
 export const formFromSuggestion = (
@@ -218,6 +221,7 @@ export const draftFromForm = (
     reportFrequency: form.reportFrequency,
     visibility: form.isPrivate ? 'private' : 'public',
     companyValues: form.companyValues,
+    rollUp: form.rollUp,
   }
 }
 

@@ -92,6 +92,8 @@ const goal = (extra: Partial<CycleGoal>): CycleGoal => ({
   companyValues: [],
   status: 'approved',
   progress: 55,
+  rollUp: false,
+  rolledUpFrom: 0,
   version: 2,
   source: 'manual',
   submittedAt: '2026-11-20T10:00:00Z',
@@ -162,6 +164,13 @@ describe('MyGoals', () => {
     ).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Changes 1' }))
     expect(screen.queryByText('Publish the hand-off checklist')).toBeNull()
+  })
+
+  it('shows where a roll-up goal gets its progress and offers no number to type', () => {
+    mocks.data = data([goal({ rollUp: true, rolledUpFrom: 2 })])
+    render(<MyGoals staffId="s-1" />)
+    expect(screen.getByText('Rolled up from 2 goals')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Update' })).toBeNull()
   })
 
   it('records a new value with a note', async () => {

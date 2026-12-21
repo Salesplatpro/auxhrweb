@@ -126,6 +126,8 @@ export interface CycleGoal {
   companyValues: string[]
   status: CycleGoalStatus
   progress: number
+  rollUp: boolean
+  rolledUpFrom: number
   version: number
   source: 'manual' | 'ai'
   submittedAt: string | null
@@ -181,6 +183,7 @@ export interface CycleGoalDraft {
   reportFrequency: 'daily' | 'weekly' | 'monthly' | null
   visibility: GoalVisibility
   companyValues: string[]
+  rollUp: boolean
 }
 
 export interface LinkOptions {

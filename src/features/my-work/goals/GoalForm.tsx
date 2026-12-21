@@ -459,6 +459,20 @@ export const GoalForm: React.FC<{
             />
           </div>
         )}
+        {form.scope !== 'self' && (
+          <div className={styles.field}>
+            <CheckBox
+              name="goal-roll-up"
+              label="Roll up progress from linked goals"
+              checked={form.rollUp}
+              onChange={(event) => set({ rollUp: event.target.checked })}
+            />
+            <span className={styles.muted}>
+              Progress becomes the average of the approved goals linked to this
+              one, each counting the same. Its numbers are not entered by hand.
+            </span>
+          </div>
+        )}
         <div className={styles.field}>
           <CheckBox
             name="goal-private"

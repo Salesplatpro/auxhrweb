@@ -6,11 +6,13 @@ import { notify } from '@/utils/toastNotifications'
 
 import {
   fetchGoalReports,
+  fetchLeadershipView,
   fetchMyPerformance,
   fetchMyTeam,
   fetchPerformance,
   fetchQuarterlyReview,
   fetchTeamMemberDetails,
+  leadershipViewKey,
   myPerformanceKey,
   quarterlyReviewKey,
   teamMemberDetailsKey,
@@ -89,6 +91,15 @@ export const useQuarterlyReview = (
     VIEW_LOGGED_OPTIONS,
   )
   return { review: data ?? null, isLoading, hasError: !!error, mutate }
+}
+
+export const useLeadershipView = (organizationId: string | null) => {
+  const { data, error, isLoading, mutate } = useSWR(
+    organizationId ? leadershipViewKey(organizationId) : null,
+    () => (organizationId ? fetchLeadershipView(organizationId) : null),
+    VIEW_LOGGED_OPTIONS,
+  )
+  return { view: data ?? null, isLoading, hasError: !!error, mutate }
 }
 
 const statusOf = (error: unknown) =>

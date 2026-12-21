@@ -830,6 +830,35 @@ export interface QuarterlyReviewPerson {
   capacity: Capacity
 }
 
+export interface LeadershipDepartment {
+  departmentId: string | null
+  name: string
+  people: number
+  reportsOnTime: number | null
+  goalProgress: number | null
+  heavyWorkload: number
+}
+
+export interface LeadershipDigest {
+  weekday: number
+}
+
+export interface LeadershipView {
+  quarter: string
+  week: number
+  weeks: number
+  weekStart: string
+  cards: {
+    goalsOnTrack: { percent: number | null; onTrack: number; approved: number }
+    reportsOnTime: { percent: number | null; sent: number; expected: number }
+    goalsWaiting: { count: number; oldestDays: number | null }
+    heavyWorkload: { count: number; mostIn: string | null }
+  }
+  departments: LeadershipDepartment[]
+  lookFirst: string | null
+  digest: LeadershipDigest | null
+}
+
 export interface QuarterlyReviewData {
   quarter: string
   goal: QuarterGoal | null

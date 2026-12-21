@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react'
 
 import { Alert } from '@/components/feedback/Alert'
-import { PageHero } from '@/components/layout/PageHero'
+import { HeroGhost, PageHero } from '@/components/layout/PageHero'
 import { PagePanel, StatCard, StatGrid } from '@/components/layout/PagePanel'
 import { PageShell } from '@/components/layout/PageShell'
 import { Button, EmptyState } from '@/components/ui'
@@ -11,6 +11,7 @@ import {
   usePerformanceChange,
   useQuarterlyReview,
 } from '@/features/people/hooks/usePerformance'
+import { peoplePaths } from '@/features/people/paths'
 import {
   quarterlyReviewKey,
   saveQuarterGoal,
@@ -191,6 +192,11 @@ export const QuarterlyReview = () => {
         kicker="People"
         title="Quarterly review"
         lead="Compare revenue reached with each person's goal progress."
+        actions={
+          <HeroGhost to={peoplePaths.leadership}>
+            Performance by department
+          </HeroGhost>
+        }
       />
       <label className={styles.field}>
         <span>Quarter</span>

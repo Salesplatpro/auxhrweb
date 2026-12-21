@@ -113,6 +113,7 @@ import { ReviewSetup } from '@/pages/RecruiterProfile/People/Goals/ReviewSetup'
 import { HeadcountCost } from '@/pages/RecruiterProfile/People/HeadcountCost'
 import { HrAdmins } from '@/pages/RecruiterProfile/People/HrAdmins'
 import { ImportStaff } from '@/pages/RecruiterProfile/People/ImportStaff'
+import { LeadershipView } from '@/pages/RecruiterProfile/People/LeadershipView'
 import { EndEmploymentRecord } from '@/pages/RecruiterProfile/People/Onboarding/EndEmploymentRecord'
 import { OnboardingList } from '@/pages/RecruiterProfile/People/Onboarding/OnboardingList'
 import { OnboardingPlanPage } from '@/pages/RecruiterProfile/People/Onboarding/OnboardingPlanPage'
@@ -666,6 +667,19 @@ export const routeConfig: RouteObject[] = [
                         ),
                         children: [
                           { index: true, element: <QuarterlyReview /> },
+                        ],
+                      },
+                      {
+                        path: 'people/leadership',
+                        element: (
+                          <RequirePermission
+                            area="performance"
+                            levels={['all', 'summary']}
+                            fallback={<RequirePeopleAccess level="scoped" />}
+                          />
+                        ),
+                        children: [
+                          { index: true, element: <LeadershipView /> },
                         ],
                       },
                       {

@@ -40,6 +40,8 @@ import {
   InviteStaffResult,
   JobDescription,
   JoinedStaff,
+  LeadershipDigest,
+  LeadershipView,
   ManagedPerformance,
   MyPerformance,
   MyStaffInvite,
@@ -973,6 +975,23 @@ export const quarterlyReviewKey = (organizationId: string, quarter: string) =>
 export const fetchQuarterlyReview = (organizationId: string, quarter: string) =>
   unwrap<QuarterlyReviewData>(
     httpClient.get(quarterlyReviewKey(organizationId, quarter)),
+  )
+
+export const leadershipViewKey = (organizationId: string) =>
+  `${staffBase(organizationId)}/leadership`
+
+export const fetchLeadershipView = (organizationId: string) =>
+  unwrap<LeadershipView>(httpClient.get(leadershipViewKey(organizationId)))
+
+export const saveLeadershipDigest = (
+  organizationId: string,
+  weekday: number | null,
+) =>
+  unwrap<{ digest: LeadershipDigest | null }>(
+    httpClient.put(
+      `${leadershipViewKey(organizationId)}/digest`,
+      weekday === null ? {} : { weekday },
+    ),
   )
 
 export const saveQuarterGoal = (

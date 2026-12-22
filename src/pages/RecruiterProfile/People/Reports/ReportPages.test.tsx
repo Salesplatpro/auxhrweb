@@ -94,6 +94,7 @@ const detail: Detail = {
     managerNoteAt: '2026-11-28T08:10:00.000Z',
     noteVersion: 1,
     advice: null,
+    adviceItems: null,
     adviceAt: null,
     workload: 'about_right',
     answers: {

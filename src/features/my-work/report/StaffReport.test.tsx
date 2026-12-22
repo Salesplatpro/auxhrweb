@@ -25,6 +25,7 @@ const mocks = vi.hoisted(() => ({
   fetchWhatsappConsent: vi.fn(),
   saveWhatsappConsent: vi.fn(),
   requestMyAdvice: vi.fn(),
+  answerMyAdvice: vi.fn(),
   fetchMyPerformance: vi.fn(),
   notify: vi.fn(),
 }))
@@ -43,6 +44,7 @@ vi.mock('@/features/people/services/reportService', async (importOriginal) => ({
 vi.mock('@/features/people/services/peopleService', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   requestMyAdvice: mocks.requestMyAdvice,
+  answerMyAdvice: mocks.answerMyAdvice,
   fetchMyPerformance: mocks.fetchMyPerformance,
 }))
 
@@ -77,6 +79,7 @@ const form: ReportForm = {
   report: null,
   absence: null,
   noReport: { allowed: true, reasons: ['annual_leave', 'other'] },
+  adviceOffered: true,
   canEdit: true,
 }
 
@@ -93,6 +96,7 @@ const sent: StaffReportData = {
   managerNoteAt: null,
   noteVersion: 0,
   advice: null,
+  adviceItems: null,
   adviceAt: null,
   workload: 'about_right',
   answers: { questions: [], goals: [] },
@@ -100,10 +104,7 @@ const sent: StaffReportData = {
   isLate: false,
 }
 
-const renderPage = (
-  overrides: Partial<ReportForm> = {},
-  isExecutive = false,
-) => {
+const renderPage = (overrides: Partial<ReportForm> = {}) => {
   mocks.fetchReportForm.mockResolvedValue({ ...form, ...overrides })
   mocks.fetchWhatsappConsent.mockResolvedValue({
     answered: true,
@@ -114,11 +115,7 @@ const renderPage = (
   mocks.fetchMyPerformance.mockResolvedValue(null)
   return render(
     <SWRConfig value={{ provider: () => new Map(), dedupingInterval: 0 }}>
-      <StaffReport
-        staffId="s-1"
-        isExecutive={isExecutive}
-        onOpenGoals={vi.fn()}
-      />
+      <StaffReport staffId="s-1" onOpenGoals={vi.fn()} />
     </SWRConfig>,
   )
 }
@@ -252,8 +249,13 @@ describe('StaffReport', () => {
     )
   })
 
-  it('hides advice for an executive', async () => {
-    renderPage({ status: 'sent', report: sent, canEdit: false }, true)
+  it('hides advice when it is not offered for the level', async () => {
+    renderPage({
+      status: 'sent',
+      report: sent,
+      canEdit: false,
+      adviceOffered: false,
+    })
     await screen.findByText('Report sent')
     expect(screen.queryByRole('button', { name: 'Get advice' })).toBeNull()
   })
@@ -261,13 +263,56 @@ describe('StaffReport', () => {
   it('shows saved tips with the AI warning', async () => {
     renderPage({
       status: 'sent',
-      report: { ...sent, advice: ['Tip one', 'Tip two', 'Tip three'] },
+      report: {
+        ...sent,
+        advice: ['Tip one', 'Tip two', 'Tip three'],
+        adviceItems: ['Tip one', 'Tip two', 'Tip three'].map((tip, index) => ({
+          index,
+          tip,
+          source:
+            index === 0
+              ? 'From your report and goal 1: Launch'
+              : 'From your report',
+          helpful: false,
+        })),
+      },
       canEdit: false,
     })
     expect(await screen.findByText('Tip one')).toBeTruthy()
+    expect(screen.getByText('From your report and goal 1: Launch')).toBeTruthy()
     expect(
       screen.getByText('AI can be wrong. Use what helps you.'),
     ).toBeTruthy()
+  })
+
+  it('saves a dismissed tip and reloads', async () => {
+    mocks.answerMyAdvice.mockResolvedValue({ advice: [], adviceItems: [] })
+    renderPage({
+      status: 'sent',
+      report: {
+        ...sent,
+        advice: ['Tip one'],
+        adviceItems: [
+          {
+            index: 0,
+            tip: 'Tip one',
+            source: 'From your report',
+            helpful: false,
+          },
+        ],
+      },
+      canEdit: false,
+    })
+    await screen.findByText('Tip one')
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }))
+    await waitFor(() =>
+      expect(mocks.answerMyAdvice).toHaveBeenCalledWith(
+        's-1',
+        'r-1',
+        0,
+        'dismissed',
+      ),
+    )
   })
 
   it('explains that advice failed, keeping the report sent', async () => {

@@ -85,6 +85,7 @@ export interface ReportForm {
     createdAt: string
   } | null
   noReport: { allowed: boolean; reasons: NoReportReason[] }
+  adviceOffered: boolean
   canEdit: boolean
 }
 

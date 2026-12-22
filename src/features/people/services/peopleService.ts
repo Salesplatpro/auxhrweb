@@ -7,6 +7,7 @@ import {
   AccessLogData,
   AccessLogEntry,
   AccessLogQuery,
+  AdviceItem,
   Benefit,
   BenefitPayload,
   ChecklistTask,
@@ -936,6 +937,19 @@ export const requestMyAdvice = (staffId: string, reportId: string) =>
       AI_TIMEOUT,
     ),
   ).then((data) => data.report)
+
+export const answerMyAdvice = (
+  staffId: string,
+  reportId: string,
+  index: number,
+  state: 'helpful' | 'dismissed',
+) =>
+  unwrap<{ advice: string[] | null; adviceItems: AdviceItem[] | null }>(
+    httpClient.post(
+      `${MY_WORK_KEY}/${staffId}/reports/${reportId}/advice/${index}`,
+      { state },
+    ),
+  )
 
 export const addDevelopmentItem = (base: string, item: DevelopmentPayload) =>
   unwrap<{ item: DevelopmentItem }>(

@@ -98,8 +98,13 @@ import RecruiterGuide from '@/pages/RecruiterProfile/Guide/Guide'
 import JobDetail from '@/pages/RecruiterProfile/JobDetail'
 import { ApplicantsRedirect } from '@/pages/RecruiterProfile/JobDetail/ApplicantsRedirect'
 import { AccessLog } from '@/pages/RecruiterProfile/People/AccessLog'
+import { AdviceSettings } from '@/pages/RecruiterProfile/People/AdviceSettings'
 import { Benefits } from '@/pages/RecruiterProfile/People/Benefits'
 import { CapacityForecast } from '@/pages/RecruiterProfile/People/CapacityForecast'
+import {
+  CoachedPersonPage,
+  CoachingList,
+} from '@/pages/RecruiterProfile/People/Coaching'
 import { CommissionPlanEditor } from '@/pages/RecruiterProfile/People/CommissionPlanEditor'
 import { CommissionPlans } from '@/pages/RecruiterProfile/People/CommissionPlans'
 import { CompanyPriorities } from '@/pages/RecruiterProfile/People/CompanyPriorities'
@@ -660,6 +665,13 @@ export const routeConfig: RouteObject[] = [
                         ],
                       },
                       {
+                        path: 'people/coaching',
+                        children: [
+                          { index: true, element: <CoachingList /> },
+                          { path: ':staffId', element: <CoachedPersonPage /> },
+                        ],
+                      },
+                      {
                         path: 'people/pay',
                         element: <RequirePermission area="pay" />,
                         children: [{ index: true, element: <PayList /> }],
@@ -763,6 +775,10 @@ export const routeConfig: RouteObject[] = [
                               },
                               { path: 'org-chart', element: <OrgChart /> },
                               { path: 'org-chart/levels', element: <Levels /> },
+                              {
+                                path: 'org-chart/advice',
+                                element: <AdviceSettings />,
+                              },
                               {
                                 path: 'org-chart/roles',
                                 element: <RoleDescriptions />,

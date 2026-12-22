@@ -387,6 +387,11 @@ export const Levels = () => {
               onClick={() => navigate(peoplePaths.roleDescriptions)}>
               Role job descriptions
             </Button>
+            <Button
+              variant="outline"
+              onClick={() => navigate(peoplePaths.adviceSettings)}>
+              Weekly AI advice
+            </Button>
             <Button variant="outline" onClick={() => setExpertOpen(true)}>
               Build from scratch
             </Button>

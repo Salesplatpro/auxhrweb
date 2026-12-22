@@ -715,8 +715,16 @@ export interface WeeklyReport extends WeeklyReportText {
   managerNoteAt: string | null
   noteVersion: number
   advice: string[] | null
+  adviceItems: AdviceItem[] | null
   adviceAt: string | null
   workload?: Workload | null
+}
+
+export interface AdviceItem {
+  index: number
+  tip: string
+  source: string
+  helpful: boolean
 }
 
 export interface DevelopmentPayload {

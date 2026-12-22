@@ -73,6 +73,7 @@ const performance: ManagedPerformance = {
         managerNoteAt: null,
         noteVersion: 0,
         advice: null,
+        adviceItems: null,
         adviceAt: null,
       },
     ],

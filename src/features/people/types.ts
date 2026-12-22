@@ -731,13 +731,42 @@ export interface DevelopmentPayload {
   weakArea: string
   action: string
   dueOn: string | null
+  yearGoal: string | null
 }
+
+export type DevelopmentState =
+  | 'not_started'
+  | 'in_progress'
+  | 'almost_done'
+  | 'done'
 
 export interface DevelopmentItem extends DevelopmentPayload {
   id: string
   status: 'proposed' | 'open' | 'done'
+  state: DevelopmentState
   source: 'manual' | 'ai' | 'skill_test'
+  progress: number
+  agreedByName: string | null
+  agreedAt: string | null
+  waitingForManager: boolean
   version: number
+}
+
+export interface DevelopmentChange {
+  id: string
+  itemId: string
+  skill: string
+  kind:
+    | 'added'
+    | 'edited'
+    | 'progress'
+    | 'agreed'
+    | 'done'
+    | 'reopened'
+    | 'removed'
+  summary: string
+  changedByName: string
+  createdAt: string
 }
 
 export interface FeedbackScores {

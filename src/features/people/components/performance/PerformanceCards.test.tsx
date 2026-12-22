@@ -17,6 +17,8 @@ const mocks = vi.hoisted(() => ({
   requestEfficiencyTip: vi.fn(),
   saveReportNote: vi.fn(),
   editDevelopmentItem: vi.fn(),
+  agreeDevelopmentItem: vi.fn(),
+  fetchDevelopmentChanges: vi.fn(),
   writeJobDescription: vi.fn(),
   saveJobDescription: vi.fn(),
   approveCompletion: vi.fn(),
@@ -84,9 +86,30 @@ const performance: ManagedPerformance = {
       weakArea: 'SQL',
       action: 'Take the course',
       dueOn: null,
+      yearGoal: null,
       status: 'proposed',
+      state: 'not_started',
       source: 'ai',
+      progress: 0,
+      agreedByName: null,
+      agreedAt: null,
+      waitingForManager: false,
       version: 1,
+    },
+    {
+      id: 'd-2',
+      weakArea: 'Negotiation',
+      action: 'Take the course',
+      dueOn: null,
+      yearGoal: 'Close a deal alone',
+      status: 'open',
+      state: 'in_progress',
+      source: 'manual',
+      progress: 40,
+      agreedByName: null,
+      agreedAt: null,
+      waitingForManager: true,
+      version: 2,
     },
   ],
   feedback: [],
@@ -125,6 +148,7 @@ const renderCards = (
 describe('PerformanceCards', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    mocks.fetchDevelopmentChanges.mockResolvedValue([])
   })
 
   it('explains a load failure, such as a person leaving the team', async () => {
@@ -328,7 +352,24 @@ describe('PerformanceCards', () => {
         'open',
       ),
     )
-    expect(await screen.findByText('Open')).toBeTruthy()
+    expect(await screen.findAllByText('Open')).toHaveLength(2)
+  })
+
+  it('lets the manager agree a skill the employee added', async () => {
+    mocks.agreeDevelopmentItem.mockResolvedValue({
+      ...performance.development[1],
+      waitingForManager: false,
+      agreedByName: 'Mo',
+      agreedAt: '2027-01-12T09:00:00.000Z',
+    })
+    renderCards()
+    fireEvent.click(await screen.findByRole('button', { name: 'Agree' }))
+    await waitFor(() =>
+      expect(mocks.agreeDevelopmentItem).toHaveBeenCalledWith('/base', 'd-2'),
+    )
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Agree' })).toBeNull(),
+    )
   })
 
   it('shows monthly feedback as a trend with no form, as it is written on its own screen', async () => {

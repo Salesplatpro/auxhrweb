@@ -18,6 +18,7 @@ import {
   CompletionReviewResult,
   CreateStaffPayload,
   CreateStaffResult,
+  DevelopmentChange,
   DevelopmentItem,
   DevelopmentPayload,
   DocumentCheck,
@@ -966,6 +967,7 @@ export const editDevelopmentItem = (
       weakArea: item.weakArea,
       action: item.action,
       dueOn: item.dueOn,
+      yearGoal: item.yearGoal,
       status,
       version: item.version,
     }),
@@ -989,6 +991,36 @@ export const setMyDevelopmentDone = (
       done,
     }),
   ).then((data) => data.item)
+
+export const addMyDevelopmentItem = (
+  staffId: string,
+  item: DevelopmentPayload,
+) =>
+  unwrap<{ item: DevelopmentItem }>(
+    httpClient.post(`${MY_WORK_KEY}/${staffId}/development`, item),
+  ).then((data) => data.item)
+
+export const setMyDevelopmentProgress = (
+  staffId: string,
+  itemId: string,
+  progress: number,
+) =>
+  unwrap<{ item: DevelopmentItem }>(
+    httpClient.patch(
+      `${MY_WORK_KEY}/${staffId}/development/${itemId}/progress`,
+      { progress },
+    ),
+  ).then((data) => data.item)
+
+export const agreeDevelopmentItem = (base: string, itemId: string) =>
+  unwrap<{ item: DevelopmentItem }>(
+    httpClient.post(`${base}/development/${itemId}/agree`),
+  ).then((data) => data.item)
+
+export const fetchDevelopmentChanges = (base: string) =>
+  unwrap<{ changes: DevelopmentChange[] }>(
+    httpClient.get(`${base}/development/changes`),
+  ).then((data) => data.changes)
 
 export const requestEfficiencyTip = (base: string) =>
   unwrap<{ tip: EfficiencyTip }>(

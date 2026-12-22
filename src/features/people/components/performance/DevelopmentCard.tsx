@@ -10,18 +10,27 @@ import { Button } from '@/components/ui/Button'
 import { usePerformanceChange } from '../../hooks/usePerformance'
 import {
   addDevelopmentItem,
+  agreeDevelopmentItem,
   editDevelopmentItem,
   removeDevelopmentItem,
   suggestDevelopmentItems,
 } from '../../services/peopleService'
 import { DevelopmentItem, ManagedPerformance } from '../../types'
 import { formatDateOnly } from '../../utils/formatDate'
+import { DevelopmentChanges } from './DevelopmentChanges'
 import styles from './Performance.module.scss'
 import { TextAreaField } from './TextAreaField'
 
 const STATUS_LABELS: Record<DevelopmentItem['status'], string> = {
   proposed: 'AI suggestion',
   open: 'Open',
+  done: 'Done',
+}
+
+const STATE_LABELS: Record<DevelopmentItem['state'], string> = {
+  not_started: 'Not started',
+  in_progress: 'In progress',
+  almost_done: 'Almost done',
   done: 'Done',
 }
 
@@ -35,6 +44,7 @@ const itemSchema = Yup.object({
     .required('Write the action')
     .max(1000, 'Keep it under 1000 characters'),
   dueOn: Yup.string(),
+  yearGoal: Yup.string().trim().max(500, 'Keep it under 500 characters'),
 })
 
 interface DevelopmentCardProps {
@@ -56,6 +66,7 @@ export const DevelopmentCard: React.FC<DevelopmentCardProps> = ({
     weakArea: string
     action: string
     dueOn: string
+    yearGoal: string
   }) => {
     await run(
       'add',
@@ -64,6 +75,7 @@ export const DevelopmentCard: React.FC<DevelopmentCardProps> = ({
           weakArea: values.weakArea.trim(),
           action: values.action.trim(),
           dueOn: values.dueOn || null,
+          yearGoal: values.yearGoal.trim() || null,
         })
         await updateCache((current) => ({
           ...current,
@@ -88,6 +100,21 @@ export const DevelopmentCard: React.FC<DevelopmentCardProps> = ({
         }))
       },
       'Could not accept this item.',
+    )
+
+  const agree = (item: DevelopmentItem) =>
+    run(
+      item.id,
+      async () => {
+        const saved = await agreeDevelopmentItem(base, item.id)
+        await updateCache((current) => ({
+          ...current,
+          development: current.development.map((row) =>
+            row.id === saved.id ? saved : row,
+          ),
+        }))
+      },
+      'Could not agree this item.',
     )
 
   const remove = (item: DevelopmentItem) =>
@@ -143,12 +170,18 @@ export const DevelopmentCard: React.FC<DevelopmentCardProps> = ({
       <div className={styles.stack}>
         {isAdding && (
           <ValidatedForm
-            initialValues={{ weakArea: '', action: '', dueOn: '' }}
+            initialValues={{
+              weakArea: '',
+              action: '',
+              dueOn: '',
+              yearGoal: '',
+            }}
             validationSchema={itemSchema}
             onSubmit={add}>
             {({ isSubmitting }) => (
               <Form className={styles.form} noValidate>
                 <TextField name="weakArea" label="Weak area" />
+                <TextField name="yearGoal" label="Goal for the year" />
                 <TextAreaField name="action" label="Action" />
                 <TextField name="dueOn" label="Due date" type="date" />
                 <div className={styles.actions}>
@@ -179,7 +212,19 @@ export const DevelopmentCard: React.FC<DevelopmentCardProps> = ({
                     {STATUS_LABELS[item.status]}
                   </span>
                 </div>
+                {item.yearGoal && (
+                  <p className={styles.muted}>
+                    Goal for the year: {item.yearGoal}
+                  </p>
+                )}
                 <p className={styles.body}>{item.action}</p>
+                {item.status !== 'proposed' && (
+                  <p className={styles.muted}>
+                    {STATE_LABELS[item.state]}, {item.progress}% done
+                    {item.waitingForManager &&
+                      '. Added by the employee, waiting for you to agree'}
+                  </p>
+                )}
                 {item.dueOn && (
                   <p className={styles.muted}>
                     Due {formatDateOnly(item.dueOn)}
@@ -187,6 +232,14 @@ export const DevelopmentCard: React.FC<DevelopmentCardProps> = ({
                 )}
                 {!readOnly && (
                   <div className={styles.actions}>
+                    {item.waitingForManager && (
+                      <Button
+                        size="sm"
+                        loading={pending === item.id}
+                        onClick={() => void agree(item)}>
+                        Agree
+                      </Button>
+                    )}
                     {item.status === 'proposed' && (
                       <Button
                         size="sm"
@@ -208,6 +261,7 @@ export const DevelopmentCard: React.FC<DevelopmentCardProps> = ({
             ))}
           </ul>
         )}
+        <DevelopmentChanges base={base} items={performance.development} />
       </div>
     </PagePanel>
   )

@@ -41,6 +41,8 @@ export const peoplePaths = {
   revenueComparison: '/recruiterDashboard/people/quarterly-review/revenue',
   capacityForecast: '/recruiterDashboard/people/quarterly-review/capacity',
   feedback360: '/recruiterDashboard/people/quarterly-review/feedback-360',
+  scheduledReports:
+    '/recruiterDashboard/people/quarterly-review/scheduled-reports',
   leadership: '/recruiterDashboard/people/leadership',
   leadershipDepartment: (departmentId: string) =>
     `/recruiterDashboard/people/leadership/${departmentId}`,

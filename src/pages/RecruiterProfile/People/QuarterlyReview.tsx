@@ -210,6 +210,9 @@ export const QuarterlyReview = () => {
               Capacity forecast
             </HeroGhost>
             <HeroGhost to={peoplePaths.feedback360}>360 feedback</HeroGhost>
+            <HeroGhost to={peoplePaths.scheduledReports}>
+              Scheduled reports
+            </HeroGhost>
             <HeroGhost to={peoplePaths.leadership}>
               Performance by department
             </HeroGhost>

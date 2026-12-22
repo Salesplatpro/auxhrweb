@@ -425,6 +425,13 @@ export const OrgChart = () => {
                 Single sign-on
               </Button>
             )}
+            {isOwner && (
+              <Button
+                variant="ghost"
+                onClick={() => navigate(peoplePaths.apiAccess)}>
+                API and webhooks
+              </Button>
+            )}
             <Button variant="ghost" onClick={() => setVacancyOpen(true)}>
               Mark a role as vacant
             </Button>

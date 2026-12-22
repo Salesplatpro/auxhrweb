@@ -32,6 +32,7 @@ import {
 } from './account/accountService'
 import { MyAccount } from './account/MyAccount'
 import { MyData } from './data/MyData'
+import { Feedback360Tab } from './feedback/Feedback360Tab'
 import { GoalsSummary } from './goals/GoalsSummary'
 import { MyGoals } from './goals/MyGoals'
 import { SelfReviewCard } from './goals/SelfReviewCard'
@@ -335,6 +336,7 @@ const RecordViews: React.FC<{ record: MyWorkRecord; firstName: string }> = ({
     { key: 'overview', label: 'Overview' },
     { key: 'goals', label: 'Goals' },
     { key: 'report', label: 'Weekly report' },
+    { key: 'feedback', label: '360 feedback' },
     { key: 'pay', label: 'Pay & shares' },
     ...(record.hasTeam ? [{ key: 'team', label: 'My team' }] : []),
     { key: 'account', label: 'My account' },
@@ -360,6 +362,8 @@ const RecordViews: React.FC<{ record: MyWorkRecord; firstName: string }> = ({
           hasPlan={!!record.onboarding}
           onOpenGoals={() => setView('goals')}
         />
+      ) : activeView === 'feedback' ? (
+        <Feedback360Tab staffId={record.staffId} />
       ) : activeView === 'data' ? (
         <MyData
           staffId={record.staffId}

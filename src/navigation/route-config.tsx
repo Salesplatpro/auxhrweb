@@ -113,6 +113,7 @@ import { CompanyProfile } from '@/pages/RecruiterProfile/People/CompanyProfile'
 import { DocumentPreviewPage } from '@/pages/RecruiterProfile/People/DocumentPreviewPage'
 import { EmployeeDetail } from '@/pages/RecruiterProfile/People/EmployeeDetail'
 import { Employees } from '@/pages/RecruiterProfile/People/Employees'
+import { Feedback360 } from '@/pages/RecruiterProfile/People/Feedback360'
 import { Calibration } from '@/pages/RecruiterProfile/People/Goals/Calibration'
 import { ConnectedTools } from '@/pages/RecruiterProfile/People/Goals/ConnectedTools'
 import { CycleSetup } from '@/pages/RecruiterProfile/People/Goals/CycleSetup'
@@ -689,6 +690,7 @@ export const routeConfig: RouteObject[] = [
                           { index: true, element: <QuarterlyReview /> },
                           { path: 'revenue', element: <RevenueComparison /> },
                           { path: 'capacity', element: <CapacityForecast /> },
+                          { path: 'feedback-360', element: <Feedback360 /> },
                         ],
                       },
                       {

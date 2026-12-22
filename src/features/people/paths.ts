@@ -44,6 +44,8 @@ export const peoplePaths = {
     `/recruiterDashboard/people/goal-cycles/${cycleId}/tree`,
   goalCycleReview: (cycleId: string) =>
     `/recruiterDashboard/people/goal-cycles/${cycleId}/review`,
+  goalCycleCalibration: (cycleId: string) =>
+    `/recruiterDashboard/people/goal-cycles/${cycleId}/calibration`,
   weeklyReports: '/recruiterDashboard/people/weekly-reports',
   weeklyReportsIn: (departmentId: string) =>
     `/recruiterDashboard/people/weekly-reports?departmentId=${departmentId}`,

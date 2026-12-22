@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import useSWR from 'swr'
 
 import { Alert } from '@/components/feedback/Alert'
@@ -371,6 +371,11 @@ const Editor: React.FC<{
             onClick={() => void run('save')}>
             Save draft
           </Button>
+        )}
+        {(status === 'open' || status === 'released') && (
+          <Link to={peoplePaths.goalCycleCalibration(setup.goalCycle.id)}>
+            Compare ratings
+          </Link>
         )}
         {nextStep && (
           <Button

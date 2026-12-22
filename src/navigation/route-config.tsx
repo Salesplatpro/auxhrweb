@@ -106,6 +106,7 @@ import { CompanyProfile } from '@/pages/RecruiterProfile/People/CompanyProfile'
 import { DocumentPreviewPage } from '@/pages/RecruiterProfile/People/DocumentPreviewPage'
 import { EmployeeDetail } from '@/pages/RecruiterProfile/People/EmployeeDetail'
 import { Employees } from '@/pages/RecruiterProfile/People/Employees'
+import { Calibration } from '@/pages/RecruiterProfile/People/Goals/Calibration'
 import { ConnectedTools } from '@/pages/RecruiterProfile/People/Goals/ConnectedTools'
 import { CycleSetup } from '@/pages/RecruiterProfile/People/Goals/CycleSetup'
 import { GoalCycles } from '@/pages/RecruiterProfile/People/Goals/GoalCycles'
@@ -803,6 +804,10 @@ export const routeConfig: RouteObject[] = [
                               {
                                 path: 'goal-cycles/:cycleId/review',
                                 element: <ReviewSetup />,
+                              },
+                              {
+                                path: 'goal-cycles/:cycleId/calibration',
+                                element: <Calibration />,
                               },
                             ],
                           },

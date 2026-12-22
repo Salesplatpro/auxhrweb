@@ -99,6 +99,7 @@ import JobDetail from '@/pages/RecruiterProfile/JobDetail'
 import { ApplicantsRedirect } from '@/pages/RecruiterProfile/JobDetail/ApplicantsRedirect'
 import { AccessLog } from '@/pages/RecruiterProfile/People/AccessLog'
 import { Benefits } from '@/pages/RecruiterProfile/People/Benefits'
+import { CapacityForecast } from '@/pages/RecruiterProfile/People/CapacityForecast'
 import { CommissionPlanEditor } from '@/pages/RecruiterProfile/People/CommissionPlanEditor'
 import { CommissionPlans } from '@/pages/RecruiterProfile/People/CommissionPlans'
 import { CompanyPriorities } from '@/pages/RecruiterProfile/People/CompanyPriorities'
@@ -674,6 +675,7 @@ export const routeConfig: RouteObject[] = [
                         children: [
                           { index: true, element: <QuarterlyReview /> },
                           { path: 'revenue', element: <RevenueComparison /> },
+                          { path: 'capacity', element: <CapacityForecast /> },
                         ],
                       },
                       {

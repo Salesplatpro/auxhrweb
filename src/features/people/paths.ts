@@ -32,6 +32,7 @@ export const peoplePaths = {
   roleAndLines: (staffId: string) =>
     `/recruiterDashboard/people/employees/${staffId}/role-and-reporting-line`,
   quarterlyReview: '/recruiterDashboard/people/quarterly-review',
+  revenueComparison: '/recruiterDashboard/people/quarterly-review/revenue',
   leadership: '/recruiterDashboard/people/leadership',
   leadershipDepartment: (departmentId: string) =>
     `/recruiterDashboard/people/leadership/${departmentId}`,

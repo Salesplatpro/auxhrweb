@@ -131,6 +131,7 @@ import { ReportDetail } from '@/pages/RecruiterProfile/People/Reports/ReportDeta
 import { ReportQuestions } from '@/pages/RecruiterProfile/People/Reports/ReportQuestions'
 import { ReportSettings } from '@/pages/RecruiterProfile/People/Reports/ReportSettings'
 import { ReportStatus } from '@/pages/RecruiterProfile/People/Reports/ReportStatus'
+import { RevenueComparison } from '@/pages/RecruiterProfile/People/RevenueComparison'
 import { ImportOrganogram } from '@/pages/RecruiterProfile/People/Structure/ImportOrganogram'
 import { Levels } from '@/pages/RecruiterProfile/People/Structure/Levels'
 import { RoleAndLines } from '@/pages/RecruiterProfile/People/Structure/RoleAndLines'
@@ -672,6 +673,7 @@ export const routeConfig: RouteObject[] = [
                         ),
                         children: [
                           { index: true, element: <QuarterlyReview /> },
+                          { path: 'revenue', element: <RevenueComparison /> },
                         ],
                       },
                       {

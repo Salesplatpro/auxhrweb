@@ -153,12 +153,19 @@ export const GoalTree = () => {
         title="Goal tree"
         lead="How company priorities break down into department, team and personal goals."
         actions={
-          <Button
-            variant="outline"
-            disabled={!tree || tree.rows.length === 0}
-            onClick={exportTree}>
-            Export
-          </Button>
+          <>
+            <Button
+              variant="ghost"
+              onClick={() => navigate(peoplePaths.strategyMap(cycleId ?? ''))}>
+              Strategy map
+            </Button>
+            <Button
+              variant="outline"
+              disabled={!tree || tree.rows.length === 0}
+              onClick={exportTree}>
+              Export
+            </Button>
+          </>
         }
       />
       <div className={styles.filters}>

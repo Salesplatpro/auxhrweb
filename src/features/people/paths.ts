@@ -30,6 +30,7 @@ export const peoplePaths = {
   entities: '/recruiterDashboard/people/org-chart/entities',
   singleSignOn: '/recruiterDashboard/people/org-chart/sso',
   apiAccess: '/recruiterDashboard/people/org-chart/api-access',
+  retention: '/recruiterDashboard/people/org-chart/retention',
   adviceSettings: '/recruiterDashboard/people/org-chart/advice',
   aiEfficiency: '/recruiterDashboard/people/org-chart/ai-efficiency',
   coachingList: '/recruiterDashboard/people/coaching',

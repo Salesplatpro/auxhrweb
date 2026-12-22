@@ -432,6 +432,11 @@ export const OrgChart = () => {
                 API and webhooks
               </Button>
             )}
+            <Button
+              variant="ghost"
+              onClick={() => navigate(peoplePaths.retention)}>
+              Data retention
+            </Button>
             <Button variant="ghost" onClick={() => setVacancyOpen(true)}>
               Mark a role as vacant
             </Button>

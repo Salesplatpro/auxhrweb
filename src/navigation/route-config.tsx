@@ -143,6 +143,7 @@ import { ReportDetail } from '@/pages/RecruiterProfile/People/Reports/ReportDeta
 import { ReportQuestions } from '@/pages/RecruiterProfile/People/Reports/ReportQuestions'
 import { ReportSettings } from '@/pages/RecruiterProfile/People/Reports/ReportSettings'
 import { ReportStatus } from '@/pages/RecruiterProfile/People/Reports/ReportStatus'
+import { Retention } from '@/pages/RecruiterProfile/People/Retention'
 import { RevenueComparison } from '@/pages/RecruiterProfile/People/RevenueComparison'
 import { ScheduledReports } from '@/pages/RecruiterProfile/People/ScheduledReports'
 import { SingleSignOn } from '@/pages/RecruiterProfile/People/SingleSignOn'
@@ -807,6 +808,10 @@ export const routeConfig: RouteObject[] = [
                               {
                                 path: 'org-chart/api-access',
                                 element: <ApiAccess />,
+                              },
+                              {
+                                path: 'org-chart/retention',
+                                element: <Retention />,
                               },
                               {
                                 path: 'org-chart/advice',

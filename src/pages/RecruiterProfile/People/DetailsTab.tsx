@@ -18,6 +18,7 @@ import { describeStaffChange } from '@/features/people/utils/staffChanges'
 import { AssignedHrPanel } from './AssignedHrPanel'
 import styles from './DetailsTab.module.scss'
 import type { EmployeeTabProps } from './employeeTabs'
+import { LeavePanel } from './LeavePanel'
 import { StaffFields, staffSchema } from './StaffForm'
 import { RoleLinesForm } from './Structure/RoleLinesForm'
 
@@ -147,6 +148,13 @@ export const DetailsTab: React.FC<EmployeeTabProps> = ({
           onViewHistory={() => navigate(peoplePaths.roleAndLines(staff.id))}
         />
       </PagePanel>
+      {canEdit && (
+        <LeavePanel
+          organizationId={organizationId}
+          staffId={staff.id}
+          isEnded={isEnded}
+        />
+      )}
       {isOwner && (
         <AssignedHrPanel
           organizationId={organizationId}

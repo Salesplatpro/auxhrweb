@@ -59,6 +59,11 @@ const changesDetail = (activity: StaffActivity) => {
   )
 }
 
+const leavePeriod = (meta: StaffActivity['meta']) =>
+  meta?.startsOn && meta.endsOn
+    ? `${formatDateOnly(meta.startsOn)} to ${formatDateOnly(meta.endsOn)}`
+    : undefined
+
 const toItem = (
   activity: StaffActivity,
   employeeEmail: string,
@@ -293,6 +298,18 @@ const toItem = (
       return { ...base, title: `Development item added by ${who}` }
     case 'development_item_removed':
       return { ...base, title: `Development item removed by ${who}` }
+    case 'leave_added':
+      return {
+        ...base,
+        title: `Leave added by ${who}`,
+        detail: leavePeriod(activity.meta),
+      }
+    case 'leave_removed':
+      return {
+        ...base,
+        title: `Leave removed by ${who}`,
+        detail: leavePeriod(activity.meta),
+      }
     case 'feedback_saved':
       return { ...base, title: `Monthly feedback saved by ${who}` }
     case 'document_copy_failed':

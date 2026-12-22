@@ -38,6 +38,16 @@ vi.mock('@/features/people/hooks/useStaffData', () => ({
   useStaffOptions: () => ({ options: [], isLoading: false }),
 }))
 
+vi.mock('@/features/people/hooks/useLeave', () => ({
+  useLeave: () => ({
+    leave: [],
+    isLoading: false,
+    hasError: false,
+    add: vi.fn(),
+    remove: vi.fn(),
+  }),
+}))
+
 vi.mock('@/features/people/hooks/useHrAssignments', () => ({
   useHrAssignees: () => ({
     assignees: [

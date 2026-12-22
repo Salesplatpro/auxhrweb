@@ -155,6 +155,8 @@ export type StaffActivityType =
   | 'report_note_added'
   | 'development_item_added'
   | 'development_item_removed'
+  | 'leave_added'
+  | 'leave_removed'
   | 'feedback_saved'
   | 'completion_requested'
   | 'completion_approved'
@@ -172,6 +174,7 @@ export interface StaffActivity {
     changes?: Record<string, [unknown, unknown]>
     endDate?: string
     startsOn?: string
+    endsOn?: string
     shares?: number
     title?: string
     resent?: boolean
@@ -301,6 +304,13 @@ export interface JoinedStaff {
   openTasks: number
   hasPay: boolean
   hasShareOptions: boolean
+}
+
+export interface StaffLeave {
+  id: string
+  startsOn: string
+  endsOn: string
+  days: number
 }
 
 export interface Envelope<T> {

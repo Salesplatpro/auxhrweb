@@ -22,6 +22,7 @@ import { formatDateOnly } from '@/features/people/utils/formatDate'
 import { CompletionAction } from './CompletionAction'
 import { DevelopmentPlan } from './DevelopmentPlan'
 import { GoalReportAction } from './GoalReportAction'
+import { MyEfficiencyReport } from './MyEfficiencyReport'
 import styles from './MyWork.module.scss'
 
 const MAX_OWN_PROGRESS = 99
@@ -202,6 +203,8 @@ export const MyPerformance: React.FC<{
           }))
         }
       />
+
+      {!performance.isExecutive && <MyEfficiencyReport staffId={staffId} />}
 
       {feedback.length > 0 && (
         <PagePanel title="My feedback">

@@ -230,6 +230,11 @@ export const AdviceSettings = () => {
         kicker="People"
         title="Weekly AI advice"
         lead="Advice is written for the person only. It is advice only and never changes a rating or a record."
+        actions={
+          <Link to={peoplePaths.aiEfficiency}>
+            <Button variant="outline">AI efficiency report</Button>
+          </Link>
+        }
       />
       {isLoading ? (
         <Spinner />

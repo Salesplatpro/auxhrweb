@@ -99,6 +99,7 @@ import JobDetail from '@/pages/RecruiterProfile/JobDetail'
 import { ApplicantsRedirect } from '@/pages/RecruiterProfile/JobDetail/ApplicantsRedirect'
 import { AccessLog } from '@/pages/RecruiterProfile/People/AccessLog'
 import { AdviceSettings } from '@/pages/RecruiterProfile/People/AdviceSettings'
+import { AiEfficiency } from '@/pages/RecruiterProfile/People/AiEfficiency'
 import { Benefits } from '@/pages/RecruiterProfile/People/Benefits'
 import { CapacityForecast } from '@/pages/RecruiterProfile/People/CapacityForecast'
 import {
@@ -775,6 +776,10 @@ export const routeConfig: RouteObject[] = [
                               },
                               { path: 'org-chart', element: <OrgChart /> },
                               { path: 'org-chart/levels', element: <Levels /> },
+                              {
+                                path: 'org-chart/ai-efficiency',
+                                element: <AiEfficiency />,
+                              },
                               {
                                 path: 'org-chart/advice',
                                 element: <AdviceSettings />,

@@ -17,6 +17,7 @@ const mocks = vi.hoisted(() => ({
   setMyDevelopmentProgress: vi.fn(),
   addMyDevelopmentItem: vi.fn(),
   fetchDevelopmentChanges: vi.fn(),
+  fetchMyReport: vi.fn(),
   notify: vi.fn(),
 }))
 
@@ -24,6 +25,14 @@ vi.mock('@/features/people/services/peopleService', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   ...mocks,
 }))
+
+vi.mock(
+  '@/features/people/services/efficiencyReportService',
+  async (importOriginal) => ({
+    ...(await importOriginal<object>()),
+    fetchMyReport: mocks.fetchMyReport,
+  }),
+)
 
 vi.mock('@/utils/toastNotifications', () => ({ notify: mocks.notify }))
 
@@ -73,6 +82,7 @@ describe('MyPerformance', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     mocks.fetchDevelopmentChanges.mockResolvedValue([])
+    mocks.fetchMyReport.mockResolvedValue(null)
   })
 
   it('shows a skill with its goal, state and who has agreed, and saves progress', async () => {
@@ -111,6 +121,42 @@ describe('MyPerformance', () => {
     expect(
       await screen.findByText('Waiting for your manager to agree'),
     ).toBeTruthy()
+  })
+
+  it('shows a shared efficiency report with who reviewed it, and nothing when none is shared', async () => {
+    mocks.fetchMyReport.mockResolvedValue({
+      quarter: '2027-Q1',
+      snapshot: {
+        quarter: '2027-Q1',
+        score: 82,
+        partial: false,
+        parts: [
+          { key: 'goals', weight: 0.5, value: 80 },
+          { key: 'reports', weight: 0.25, value: 90 },
+          { key: 'rating', weight: 0.25, value: 80 },
+        ],
+        goals: 3,
+        reports: 10,
+        feedback: [{ month: '2027-01', rating: 4 }],
+      },
+      recommendations: [{ text: 'Plan on Mondays', suggested: true }],
+      reviewedByName: 'Amaka Obi',
+      reviewedAt: '2027-04-02T09:00:00.000Z',
+      sharedAt: '2027-04-02T09:00:00.000Z',
+      reply: null,
+      replyAt: null,
+    })
+    renderPage()
+    expect(await screen.findByText('My efficiency report')).toBeTruthy()
+    expect(screen.getByText(/Reviewed by Amaka Obi on/)).toBeTruthy()
+    expect(screen.getByText('82 / 100')).toBeTruthy()
+    expect(screen.getByText('Suggested')).toBeTruthy()
+  })
+
+  it('shows no efficiency report until the manager shares one', async () => {
+    renderPage()
+    await screen.findByText('My development plan')
+    expect(screen.queryByText('My efficiency report')).toBeNull()
   })
 
   it('shows the changes to the plan', async () => {

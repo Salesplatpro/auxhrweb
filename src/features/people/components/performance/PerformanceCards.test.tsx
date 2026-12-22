@@ -19,6 +19,8 @@ const mocks = vi.hoisted(() => ({
   editDevelopmentItem: vi.fn(),
   agreeDevelopmentItem: vi.fn(),
   fetchDevelopmentChanges: vi.fn(),
+  fetchManagerReport: vi.fn(),
+  saveManagerReport: vi.fn(),
   writeJobDescription: vi.fn(),
   saveJobDescription: vi.fn(),
   approveCompletion: vi.fn(),
@@ -32,6 +34,12 @@ const mocks = vi.hoisted(() => ({
 vi.mock('../../services/peopleService', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   ...mocks,
+}))
+
+vi.mock('../../services/efficiencyReportService', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  fetchManagerReport: mocks.fetchManagerReport,
+  saveManagerReport: mocks.saveManagerReport,
 }))
 
 vi.mock('@/utils/toastNotifications', () => ({ notify: mocks.notify }))
@@ -149,6 +157,23 @@ describe('PerformanceCards', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     mocks.fetchDevelopmentChanges.mockResolvedValue([])
+    mocks.fetchManagerReport.mockResolvedValue({
+      report: null,
+      snapshot: {
+        quarter: '2027-Q1',
+        score: 70,
+        partial: false,
+        parts: [
+          { key: 'goals', weight: 0.5, value: 60 },
+          { key: 'reports', weight: 0.25, value: 80 },
+          { key: 'rating', weight: 0.25, value: 80 },
+        ],
+        goals: 2,
+        reports: 8,
+        feedback: [],
+      },
+      suggestions: ['Block time for deep work'],
+    })
   })
 
   it('explains a load failure, such as a person leaving the team', async () => {
@@ -353,6 +378,63 @@ describe('PerformanceCards', () => {
       ),
     )
     expect(await screen.findAllByText('Open')).toHaveLength(2)
+  })
+
+  it('offers the AI tip as a suggested recommendation and saves a private report', async () => {
+    mocks.saveManagerReport.mockResolvedValue({
+      id: 'e-1',
+      quarter: '2027-Q1',
+      snapshot: (await mocks.fetchManagerReport()).snapshot,
+      recommendations: [{ text: 'Block time for deep work', suggested: true }],
+      status: 'private',
+      reviewedByName: 'Mo',
+      reviewedAt: '2027-04-02T09:00:00.000Z',
+      sharedAt: null,
+      reply: null,
+      replyAt: null,
+      version: 1,
+    })
+    renderCards()
+    expect(
+      await screen.findByText('Efficiency report, this person'),
+    ).toBeTruthy()
+    expect(screen.getByText('Suggested')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Keep it private' }))
+    await waitFor(() =>
+      expect(mocks.saveManagerReport).toHaveBeenCalledWith('/base', {
+        recommendations: [
+          { text: 'Block time for deep work', suggested: true },
+        ],
+        share: false,
+        version: null,
+      }),
+    )
+  })
+
+  it('shares the report with the person when the manager chooses to', async () => {
+    mocks.saveManagerReport.mockResolvedValue({
+      id: 'e-1',
+      quarter: '2027-Q1',
+      snapshot: (await mocks.fetchManagerReport()).snapshot,
+      recommendations: [],
+      status: 'shared',
+      reviewedByName: 'Mo',
+      reviewedAt: '2027-04-02T09:00:00.000Z',
+      sharedAt: '2027-04-02T09:00:00.000Z',
+      reply: null,
+      replyAt: null,
+      version: 1,
+    })
+    renderCards()
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Share with this person' }),
+    )
+    await waitFor(() =>
+      expect(mocks.saveManagerReport).toHaveBeenCalledWith(
+        '/base',
+        expect.objectContaining({ share: true }),
+      ),
+    )
   })
 
   it('lets the manager agree a skill the employee added', async () => {

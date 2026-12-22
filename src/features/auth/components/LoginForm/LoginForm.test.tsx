@@ -21,6 +21,12 @@ vi.mock('../../hooks/useLogin', () => ({
   }),
 }))
 
+const { startSsoMock } = vi.hoisted(() => ({ startSsoMock: vi.fn() }))
+
+vi.mock('../../services/ssoSignInService', () => ({
+  startSsoSignIn: startSsoMock,
+}))
+
 const renderForm = () =>
   render(
     <MemoryRouter>
@@ -150,5 +156,25 @@ describe('LoginForm', () => {
       target: { value: 'x' },
     })
     expect(clearErrorMock).toHaveBeenCalled()
+  })
+
+  it('starts single sign-on for the typed work email', async () => {
+    const assign = vi.fn()
+    vi.stubGlobal('location', { ...window.location, assign })
+    startSsoMock.mockResolvedValue('https://login.idp.test/authorize?x=1')
+    renderForm()
+
+    fireEvent.change(screen.getByLabelText('Email'), {
+      target: { value: 'ada@acme.test' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in with SSO' }))
+
+    await waitFor(() =>
+      expect(assign).toHaveBeenCalledWith(
+        'https://login.idp.test/authorize?x=1',
+      ),
+    )
+    expect(startSsoMock).toHaveBeenCalledWith('ada@acme.test')
+    vi.unstubAllGlobals()
   })
 })

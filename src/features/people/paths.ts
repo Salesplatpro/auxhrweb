@@ -28,6 +28,7 @@ export const peoplePaths = {
   orgChart: '/recruiterDashboard/people/org-chart',
   levels: '/recruiterDashboard/people/org-chart/levels',
   entities: '/recruiterDashboard/people/org-chart/entities',
+  singleSignOn: '/recruiterDashboard/people/org-chart/sso',
   adviceSettings: '/recruiterDashboard/people/org-chart/advice',
   aiEfficiency: '/recruiterDashboard/people/org-chart/ai-efficiency',
   coachingList: '/recruiterDashboard/people/coaching',

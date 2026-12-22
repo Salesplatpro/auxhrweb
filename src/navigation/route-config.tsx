@@ -37,6 +37,7 @@ import {
   LoginPage,
   ResetPasswordPage,
   SignupPage,
+  SsoCompletePage,
 } from '@/features/auth/pages'
 import { VERIFY_EMAIL_PATH } from '@/features/auth/utils/dashboardPath'
 import { ChecksConsentPage } from '@/features/checks/ChecksConsentPage'
@@ -143,6 +144,7 @@ import { ReportSettings } from '@/pages/RecruiterProfile/People/Reports/ReportSe
 import { ReportStatus } from '@/pages/RecruiterProfile/People/Reports/ReportStatus'
 import { RevenueComparison } from '@/pages/RecruiterProfile/People/RevenueComparison'
 import { ScheduledReports } from '@/pages/RecruiterProfile/People/ScheduledReports'
+import { SingleSignOn } from '@/pages/RecruiterProfile/People/SingleSignOn'
 import { ImportOrganogram } from '@/pages/RecruiterProfile/People/Structure/ImportOrganogram'
 import { Levels } from '@/pages/RecruiterProfile/People/Structure/Levels'
 import { RoleAndLines } from '@/pages/RecruiterProfile/People/Structure/RoleAndLines'
@@ -256,6 +258,10 @@ export const routeConfig: RouteObject[] = [
           {
             path: paths.forgotPassword,
             element: <ForgotPasswordPage />,
+          },
+          {
+            path: paths.ssoComplete,
+            element: <SsoCompletePage />,
           },
           {
             path: paths.resetPassword,
@@ -792,6 +798,10 @@ export const routeConfig: RouteObject[] = [
                               {
                                 path: 'org-chart/entities',
                                 element: <Entities />,
+                              },
+                              {
+                                path: 'org-chart/sso',
+                                element: <SingleSignOn />,
                               },
                               {
                                 path: 'org-chart/advice',

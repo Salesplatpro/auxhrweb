@@ -3,6 +3,7 @@ export const paths = {
   login: 'login',
   register: 'register',
   forgotPassword: 'forgot-password',
+  ssoComplete: 'sso/complete',
   resetPassword: 'reset-password',
   changePassword: 'change-password',
   verifyEmail: 'verify-email',

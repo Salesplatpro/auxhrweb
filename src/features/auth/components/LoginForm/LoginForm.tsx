@@ -15,8 +15,11 @@ import { ValidationSchemaProvider } from '@/components/forms/ValidatedForm'
 import { Button } from '@/components/ui/Button'
 import { TextLink } from '@/components/ui/TextLink'
 import { paths } from '@/paths'
+import { getErrorMessage } from '@/utils/getErrorMessage'
+import { notify } from '@/utils/toastNotifications'
 
 import { useLogin } from '../../hooks/useLogin'
+import { startSsoSignIn } from '../../services/ssoSignInService'
 import { useAuthStore } from '../../store/useAuthStore'
 import { LoginFormValues } from '../../types'
 import { loginSchema } from '../../validation/AuthValidationSchema'
@@ -68,6 +71,23 @@ export const LoginForm = ({
   useEffect(() => {
     clearError()
   }, [])
+
+  const signInWithSso = async () => {
+    const email = formik.values.email.trim()
+    if (!email) {
+      formik.setFieldTouched('email', true)
+      notify('error', 'Enter your work email first.')
+      return
+    }
+    try {
+      window.location.assign(await startSsoSignIn(email))
+    } catch (err) {
+      notify(
+        'error',
+        getErrorMessage(err, 'Could not start single sign-on for this email.'),
+      )
+    }
+  }
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     formik.handleChange(event)
@@ -146,6 +166,16 @@ export const LoginForm = ({
             loading={isLoading}
             iconEnd={<LuArrowRight />}>
             {submitLabel}
+          </Button>
+
+          <Button
+            type="button"
+            variant="outline"
+            size="xl"
+            pill
+            stretch
+            onClick={() => void signInWithSso()}>
+            Sign in with SSO
           </Button>
 
           {!hideSignupLink && (

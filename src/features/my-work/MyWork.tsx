@@ -36,6 +36,7 @@ import { Feedback360Tab } from './feedback/Feedback360Tab'
 import { GoalsSummary } from './goals/GoalsSummary'
 import { MyGoals } from './goals/MyGoals'
 import { SelfReviewCard } from './goals/SelfReviewCard'
+import { GroupTotals } from './GroupTotals'
 import { MyPerformance } from './MyPerformance'
 import { MyTeam } from './MyTeam'
 import styles from './MyWork.module.scss'
@@ -322,6 +323,8 @@ const Overview: React.FC<{
       />
 
       <PaySummary staffId={record.staffId} onOpen={onOpenPay} />
+
+      {record.isExecutive && <GroupTotals staffId={record.staffId} />}
     </div>
   )
 }

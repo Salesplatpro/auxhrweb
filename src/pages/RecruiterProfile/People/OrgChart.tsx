@@ -413,6 +413,11 @@ export const OrgChart = () => {
               onClick={() => navigate(peoplePaths.levels)}>
               Levels
             </Button>
+            <Button
+              variant="ghost"
+              onClick={() => navigate(peoplePaths.entities)}>
+              Entities
+            </Button>
             <Button variant="ghost" onClick={() => setVacancyOpen(true)}>
               Mark a role as vacant
             </Button>

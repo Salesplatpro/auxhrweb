@@ -576,6 +576,7 @@ export interface MyWorkRecord {
   documentsToSign: { id: string; title: string; sentAt: string }[]
   signedDocuments: { id: string; title: string; signedAt: string | null }[]
   hasTeam: boolean
+  isExecutive: boolean
   tasks: ChecklistTask[]
   completionRequests: CompletionRequest[]
   /** E2: present once the plan is sent and until the first 90 days end. */

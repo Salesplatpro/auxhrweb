@@ -113,6 +113,7 @@ import { CompanyProfile } from '@/pages/RecruiterProfile/People/CompanyProfile'
 import { DocumentPreviewPage } from '@/pages/RecruiterProfile/People/DocumentPreviewPage'
 import { EmployeeDetail } from '@/pages/RecruiterProfile/People/EmployeeDetail'
 import { Employees } from '@/pages/RecruiterProfile/People/Employees'
+import { Entities } from '@/pages/RecruiterProfile/People/Entities'
 import { Feedback360 } from '@/pages/RecruiterProfile/People/Feedback360'
 import { Calibration } from '@/pages/RecruiterProfile/People/Goals/Calibration'
 import { ConnectedTools } from '@/pages/RecruiterProfile/People/Goals/ConnectedTools'
@@ -781,6 +782,10 @@ export const routeConfig: RouteObject[] = [
                               {
                                 path: 'org-chart/ai-efficiency',
                                 element: <AiEfficiency />,
+                              },
+                              {
+                                path: 'org-chart/entities',
+                                element: <Entities />,
                               },
                               {
                                 path: 'org-chart/advice',

@@ -27,6 +27,7 @@ export const peoplePaths = {
   companyPriorities: '/recruiterDashboard/people/company-profile/priorities',
   orgChart: '/recruiterDashboard/people/org-chart',
   levels: '/recruiterDashboard/people/org-chart/levels',
+  entities: '/recruiterDashboard/people/org-chart/entities',
   adviceSettings: '/recruiterDashboard/people/org-chart/advice',
   aiEfficiency: '/recruiterDashboard/people/org-chart/ai-efficiency',
   coachingList: '/recruiterDashboard/people/coaching',

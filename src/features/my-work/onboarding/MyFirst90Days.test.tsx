@@ -41,6 +41,7 @@ const record = {
   documentsToSign: [],
   signedDocuments: [],
   hasTeam: false,
+  isExecutive: false,
   tasks: [],
   completionRequests: [],
 } as MyWorkRecord

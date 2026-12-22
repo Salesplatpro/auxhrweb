@@ -43,6 +43,7 @@ const staff = (overrides: Partial<StaffMember> = {}): StaffMember => ({
   isExecutive: false,
   phone: null,
   homeAddress: null,
+  erasedAt: null,
   hasAccount: false,
   invite: {
     state: 'none',

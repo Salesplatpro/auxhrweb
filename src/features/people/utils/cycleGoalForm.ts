@@ -19,6 +19,9 @@ export interface ResultRow {
   start: string
   target: string
   weight: string
+  /** A connected tool's provider, or empty when the number is entered by hand. */
+  source: string
+  sourceConfig: Record<string, string>
 }
 
 export interface GoalFormState {
@@ -34,6 +37,7 @@ export interface GoalFormState {
   reportFrequency: 'daily' | 'weekly' | 'monthly' | null
   isPrivate: boolean
   companyValues: string[]
+  rollUp: boolean
 }
 
 let rowCounter = 0
@@ -49,6 +53,8 @@ export const emptyRow = (): ResultRow => {
     start: '',
     target: '',
     weight: '',
+    source: '',
+    sourceConfig: {},
   }
 }
 
@@ -73,6 +79,7 @@ export const emptyGoalForm = (
   reportFrequency: null,
   isPrivate: false,
   companyValues: [],
+  rollUp: false,
 })
 
 const text = (value: number) => String(value)
@@ -92,6 +99,8 @@ export const formFromGoal = (goal: CycleGoal): GoalFormState => ({
     start: text(measure.startValue),
     target: text(measure.targetValue),
     weight: measure.weight === null ? '' : text(measure.weight),
+    source: measure.source === 'connected' ? measure.sourceProvider ?? '' : '',
+    sourceConfig: measure.sourceConfig ?? {},
   })),
   parentGoalId: goal.parentGoal?.id ?? null,
   companyPriorityId: goal.companyPriority?.id ?? null,
@@ -99,6 +108,7 @@ export const formFromGoal = (goal: CycleGoal): GoalFormState => ({
   reportFrequency: goal.reportFrequency,
   isPrivate: goal.visibility === 'private',
   companyValues: goal.companyValues,
+  rollUp: goal.rollUp,
 })
 
 export const formFromSuggestion = (
@@ -210,6 +220,9 @@ export const draftFromForm = (
         startValue: toNumber(row.start) ?? 0,
         targetValue: toNumber(row.target) ?? 0,
         weight: toNumber(row.weight),
+        connection: row.source
+          ? { provider: row.source, config: row.sourceConfig }
+          : null,
       }
     }),
     parentGoalId: form.parentGoalId,
@@ -218,6 +231,7 @@ export const draftFromForm = (
     reportFrequency: form.reportFrequency,
     visibility: form.isPrivate ? 'private' : 'public',
     companyValues: form.companyValues,
+    rollUp: form.rollUp,
   }
 }
 

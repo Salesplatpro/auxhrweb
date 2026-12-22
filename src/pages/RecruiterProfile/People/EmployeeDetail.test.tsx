@@ -38,6 +38,16 @@ vi.mock('@/features/people/hooks/useStaffData', () => ({
   useStaffOptions: () => ({ options: [], isLoading: false }),
 }))
 
+vi.mock('@/features/people/hooks/useLeave', () => ({
+  useLeave: () => ({
+    leave: [],
+    isLoading: false,
+    hasError: false,
+    add: vi.fn(),
+    remove: vi.fn(),
+  }),
+}))
+
 vi.mock('@/features/people/hooks/useHrAssignments', () => ({
   useHrAssignees: () => ({
     assignees: [
@@ -93,6 +103,7 @@ const person = (overrides: Partial<StaffMember> = {}): StaffMember => ({
   isExecutive: false,
   phone: null,
   homeAddress: null,
+  erasedAt: null,
   hasAccount: false,
   invite: invite(),
   createdAt: '2026-01-01T00:00:00.000Z',
@@ -200,13 +211,32 @@ describe('EmployeeDetail', () => {
     expect(screen.queryByRole('button', { name: /invite/i })).toBeNull()
   })
 
-  it('shows no invite banner or actions menu once employment has ended', () => {
+  it('offers only Erase records and no invite banner once employment has ended', () => {
     mockStaff(person({ status: 'ended', endDate: '2026-04-01' }))
     renderPage()
 
     expect(screen.queryByRole('status')).toBeNull()
-    expect(screen.queryByRole('button', { name: 'More actions' })).toBeNull()
     expect(screen.getByText('1 Apr 2026')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'More actions' }))
+    expect(screen.getByRole('menuitem', { name: 'Erase records' })).toBeTruthy()
+    expect(
+      screen.queryByRole('menuitem', { name: 'End employment' }),
+    ).toBeNull()
+  })
+
+  it('shows when records were erased and offers no more actions', () => {
+    mockStaff(
+      person({
+        status: 'ended',
+        endDate: '2025-01-31',
+        erasedAt: '2026-12-01T10:00:00.000Z',
+      }),
+    )
+    renderPage()
+
+    expect(screen.getByText('Records erased')).toBeTruthy()
+    expect(screen.getByText('1 Dec 2026')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'More actions' })).toBeNull()
   })
 
   it('lists what happened to the person on the Activity tab', () => {

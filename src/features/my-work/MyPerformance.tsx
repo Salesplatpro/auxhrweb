@@ -10,7 +10,6 @@ import {
 } from '@/features/people/hooks/usePerformance'
 import {
   myPerformanceKey,
-  setMyDevelopmentDone,
   setMyGoalProgress,
 } from '@/features/people/services/peopleService'
 import {
@@ -21,7 +20,9 @@ import {
 import { formatDateOnly } from '@/features/people/utils/formatDate'
 
 import { CompletionAction } from './CompletionAction'
+import { DevelopmentPlan } from './DevelopmentPlan'
 import { GoalReportAction } from './GoalReportAction'
+import { MyEfficiencyReport } from './MyEfficiencyReport'
 import styles from './MyWork.module.scss'
 
 const MAX_OWN_PROGRESS = 99
@@ -145,21 +146,6 @@ export const MyPerformance: React.FC<{
       'Could not save your progress.',
     )
 
-  const setDone = (itemId: string, done: boolean) =>
-    run(
-      itemId,
-      async () => {
-        const saved = await setMyDevelopmentDone(staffId, itemId, done)
-        await updateCache((current) => ({
-          ...current,
-          development: current.development.map((item) =>
-            item.id === saved.id ? saved : item,
-          ),
-        }))
-      },
-      'Could not update this item.',
-    )
-
   return (
     <div className={styles.stack}>
       {!(hideGoalsWhenEmpty && goals.length === 0) && (
@@ -204,34 +190,21 @@ export const MyPerformance: React.FC<{
         </PagePanel>
       )}
 
-      {development.length > 0 && (
-        <PagePanel title="My development plan">
-          <ul className={styles.list}>
-            {development.map((item) => (
-              <li key={item.id} data-done={item.status === 'done' || undefined}>
-                <label className={styles.task}>
-                  <input
-                    type="checkbox"
-                    checked={item.status === 'done'}
-                    disabled={pending === item.id}
-                    onChange={(event) =>
-                      void setDone(item.id, event.target.checked)
-                    }
-                  />
-                  <span>
-                    <strong>{item.weakArea}</strong>: {item.action}
-                  </span>
-                </label>
-                {item.dueOn && (
-                  <span className={styles.muted}>
-                    Due {formatDateOnly(item.dueOn)}
-                  </span>
-                )}
-              </li>
-            ))}
-          </ul>
-        </PagePanel>
-      )}
+      <DevelopmentPlan
+        staffId={staffId}
+        managerName={managerName}
+        items={development}
+        pending={pending}
+        run={run}
+        onChange={(change) =>
+          void updateCache((current) => ({
+            ...current,
+            development: change(current.development),
+          }))
+        }
+      />
+
+      {!performance.isExecutive && <MyEfficiencyReport staffId={staffId} />}
 
       {feedback.length > 0 && (
         <PagePanel title="My feedback">

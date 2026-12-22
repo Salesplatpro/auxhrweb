@@ -16,6 +16,7 @@ const RESOURCE_LABELS: Record<string, string> = {
   staff_record: 'Details',
   staff_activity: 'Details',
   headcount_cost: 'Headcount cost',
+  one_to_one: 'One-to-one',
 }
 
 const ROLE_LABELS: Record<string, string> = {

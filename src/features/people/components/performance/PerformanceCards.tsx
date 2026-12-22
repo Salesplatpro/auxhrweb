@@ -8,6 +8,7 @@ import { CycleGoalsCard } from '../goals/CycleGoalsCard'
 import { CompletionRequestsCard } from './CompletionRequestsCard'
 import { DevelopmentCard } from './DevelopmentCard'
 import { EfficiencyCard } from './EfficiencyCard'
+import { EfficiencyReportCard } from './EfficiencyReportCard'
 import { FeedbackCard } from './FeedbackCard'
 import { GoalsCard } from './GoalsCard'
 import { JobDescriptionCard } from './JobDescriptionCard'
@@ -54,6 +55,12 @@ export const PerformanceCards: React.FC<PerformanceCardsProps> = ({
         <CompletionRequestsCard base={base} performance={performance} />
       )}
       <EfficiencyCard {...props} />
+      {!hr && !readOnly && !performance.isExecutive && (
+        <EfficiencyReportCard
+          base={base}
+          firstName={firstName ?? 'this person'}
+        />
+      )}
       <JobDescriptionCard {...props} hr={hr} />
       <GoalsCard
         {...props}

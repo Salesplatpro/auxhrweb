@@ -109,9 +109,9 @@ const Where = () => {
   return <p>At {location.pathname + location.search}</p>
 }
 
-const show = () =>
+const show = (path = '/status') =>
   render(
-    <MemoryRouter initialEntries={['/status']}>
+    <MemoryRouter initialEntries={[path]}>
       <Routes>
         <Route path="/status" element={<ReportStatus />} />
         <Route path="*" element={<Where />} />
@@ -145,6 +145,16 @@ describe('ReportStatus', () => {
     expect(
       screen.getByText(/Late means submitted after Friday at 5:00 pm/),
     ).toBeTruthy()
+  })
+
+  it('opens already filtered to the department in the link', () => {
+    show('/status?departmentId=d-9')
+    expect(mocks.useReportStatus).toHaveBeenLastCalledWith(
+      'o-1',
+      expect.objectContaining({ departmentId: 'd-9' }),
+      1,
+      15,
+    )
   })
 
   it('filters by a status chip and opens one report', () => {

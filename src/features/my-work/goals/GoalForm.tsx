@@ -15,6 +15,7 @@ import {
   CycleSummary,
   GoalPerspective,
   GoalScope,
+  ToolChoice,
 } from '@/features/people/goalTypes'
 import { useLinkOptions } from '@/features/people/hooks/useGoals'
 import { editMyGoal, proposeGoal } from '@/features/people/services/goalService'
@@ -39,6 +40,12 @@ import { getErrorMessage } from '@/utils/getErrorMessage'
 import { notify } from '@/utils/toastNotifications'
 
 const NONE = '__none__'
+const ENTERED = '__entered__'
+
+const optionLabel = (value: string) => {
+  const words = value.replace(/_/g, ' ')
+  return words.charAt(0).toUpperCase() + words.slice(1)
+}
 
 const FREQUENCIES = [
   { value: NONE, label: 'Only when I update it' },
@@ -63,6 +70,7 @@ export const GoalForm: React.FC<{
   approverName: string | null
   allowedScopes: GoalScope[]
   companyValues: string[]
+  tools: ToolChoice[]
   target: GoalFormTarget | null
   onClose: () => void
   onSaved: (goal: CycleGoal) => void
@@ -72,6 +80,7 @@ export const GoalForm: React.FC<{
   approverName,
   allowedScopes,
   companyValues,
+  tools,
   target,
   onClose,
   onSaved,
@@ -187,6 +196,77 @@ export const GoalForm: React.FC<{
       />
     </div>
   )
+
+  const sourceFields = (row: ResultRow) => {
+    if (tools.length === 0) {
+      return (
+        <p className={styles.muted}>
+          Where the number comes from: entered by you. Your company has not
+          connected any tools yet.
+        </p>
+      )
+    }
+    const tool = tools.find((item) => item.provider === row.source)
+    return (
+      <>
+        <Select
+          label="Where the number comes from"
+          name={`source-${row.key}`}
+          options={[
+            { value: ENTERED, label: 'Entered by you' },
+            ...tools.map((item) => ({
+              value: item.provider,
+              label: item.label,
+            })),
+          ]}
+          value={tool ? tool.provider : ENTERED}
+          onChange={(value) =>
+            setRow(row.key, {
+              source: value === ENTERED ? '' : value,
+              sourceConfig: {},
+            })
+          }
+        />
+        {tool && (
+          <div className={styles.numbers}>
+            {tool.configFields.map((field) => {
+              const label = field.optional
+                ? `${field.label} (optional)`
+                : field.label
+              const value = row.sourceConfig[field.key] ?? ''
+              const change = (next: string) =>
+                setRow(row.key, {
+                  sourceConfig: { ...row.sourceConfig, [field.key]: next },
+                })
+              return field.options ? (
+                <Select
+                  key={field.key}
+                  label={label}
+                  name={`${field.key}-${row.key}`}
+                  options={field.options.map((option) => ({
+                    value: option,
+                    label: optionLabel(option),
+                  }))}
+                  value={value || null}
+                  onChange={change}
+                />
+              ) : (
+                <TextInput
+                  key={field.key}
+                  title={label}
+                  label={label}
+                  name={`${field.key}-${row.key}`}
+                  placeholder={field.hint}
+                  value={value}
+                  onChange={(event) => change(event.target.value)}
+                />
+              )
+            })}
+          </div>
+        )}
+      </>
+    )
+  }
 
   return (
     <Drawer
@@ -343,10 +423,7 @@ export const GoalForm: React.FC<{
                       }
                     />
                   </div>
-                  <p className={styles.muted}>
-                    Where the number comes from: entered by you. Connected tools
-                    are not set up for your company yet.
-                  </p>
+                  {sourceFields(row)}
                 </li>
               ))}
             </ol>
@@ -366,6 +443,7 @@ export const GoalForm: React.FC<{
               single,
               framework === 'bsc' ? 'Current' : 'Starting value',
             )}
+            {sourceFields(single)}
           </>
         )}
 
@@ -457,6 +535,20 @@ export const GoalForm: React.FC<{
               value={form.companyValues}
               onChange={(value) => set({ companyValues: value })}
             />
+          </div>
+        )}
+        {form.scope !== 'self' && (
+          <div className={styles.field}>
+            <CheckBox
+              name="goal-roll-up"
+              label="Roll up progress from linked goals"
+              checked={form.rollUp}
+              onChange={(event) => set({ rollUp: event.target.checked })}
+            />
+            <span className={styles.muted}>
+              Progress becomes the average of the approved goals linked to this
+              one, each counting the same. Its numbers are not entered by hand.
+            </span>
           </div>
         )}
         <div className={styles.field}>

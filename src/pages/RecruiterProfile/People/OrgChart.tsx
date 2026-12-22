@@ -327,7 +327,7 @@ const FlatList: React.FC<{
 export const OrgChart = () => {
   const navigate = useNavigate()
   const { profile } = useProfile()
-  const { organizationId } = usePeopleAccess()
+  const { organizationId, isOwner } = usePeopleAccess()
   const { departments } = useDepartmentList(organizationId ?? '')
   const { ladder } = useLadder(organizationId)
   const {
@@ -412,6 +412,30 @@ export const OrgChart = () => {
               variant="ghost"
               onClick={() => navigate(peoplePaths.levels)}>
               Levels
+            </Button>
+            <Button
+              variant="ghost"
+              onClick={() => navigate(peoplePaths.entities)}>
+              Entities
+            </Button>
+            {isOwner && (
+              <Button
+                variant="ghost"
+                onClick={() => navigate(peoplePaths.singleSignOn)}>
+                Single sign-on
+              </Button>
+            )}
+            {isOwner && (
+              <Button
+                variant="ghost"
+                onClick={() => navigate(peoplePaths.apiAccess)}>
+                API and webhooks
+              </Button>
+            )}
+            <Button
+              variant="ghost"
+              onClick={() => navigate(peoplePaths.retention)}>
+              Data retention
             </Button>
             <Button variant="ghost" onClick={() => setVacancyOpen(true)}>
               Mark a role as vacant

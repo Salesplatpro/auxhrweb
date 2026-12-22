@@ -7,6 +7,7 @@ import {
   AccessLogData,
   AccessLogEntry,
   AccessLogQuery,
+  AdviceItem,
   Benefit,
   BenefitPayload,
   ChecklistTask,
@@ -17,6 +18,7 @@ import {
   CompletionReviewResult,
   CreateStaffPayload,
   CreateStaffResult,
+  DevelopmentChange,
   DevelopmentItem,
   DevelopmentPayload,
   DocumentCheck,
@@ -34,12 +36,13 @@ import {
   HeadcountCost,
   HeadcountMonths,
   HrAssignee,
-  ImportCommitResult,
   ImportRowResult,
   ImportStaffRow,
   InviteStaffResult,
   JobDescription,
   JoinedStaff,
+  LeadershipDigest,
+  LeadershipView,
   ManagedPerformance,
   MyPerformance,
   MyStaffInvite,
@@ -49,6 +52,7 @@ import {
   PayPackagePayload,
   PayPeriod,
   PeopleAccess,
+  PeopleImportJob,
   QuarterGoal,
   QuarterGoalPayload,
   QuarterlyReviewData,
@@ -59,6 +63,7 @@ import {
   SigningDocument,
   StaffActivity,
   StaffDocument,
+  StaffErasure,
   StaffExportRow,
   StaffInvitePreview,
   StaffListData,
@@ -180,6 +185,17 @@ export interface EndRecord {
   unmetOutcomeIds: string[]
   note: string | null
 }
+
+export const eraseStaffRecords = (
+  organizationId: string,
+  staffId: string,
+  dryRun: boolean,
+) =>
+  unwrap<StaffErasure>(
+    httpClient.post(`${staffBase(organizationId)}/${staffId}/erase`, {
+      dryRun,
+    }),
+  )
 
 export const endStaff = (
   organizationId: string,
@@ -582,22 +598,22 @@ export const checkStaffImport = (
   rows: ImportStaffRow[],
 ) =>
   unwrap<{ rows: ImportRowResult[] }>(
-    httpClient.post(`${staffBase(organizationId)}/import`, {
-      rows,
-      commit: false,
-    }),
+    httpClient.post(`${staffBase(organizationId)}/import/check`, { rows }),
   ).then((data) => data.rows)
 
-export const commitStaffImport = (
+export const startStaffImport = (
   organizationId: string,
   rows: ImportStaffRow[],
 ) =>
-  unwrap<ImportCommitResult>(
-    httpClient.post(`${staffBase(organizationId)}/import`, {
-      rows,
-      commit: true,
-    }),
-  )
+  unwrap<{ job: PeopleImportJob }>(
+    httpClient.post(`${staffBase(organizationId)}/import/jobs`, { rows }),
+  ).then((data) => data.job)
+
+export const staffImportJobKey = (organizationId: string, jobId: string) =>
+  `${staffBase(organizationId)}/import/jobs/${jobId}`
+
+export const fetchImportJob = (key: string) =>
+  unwrap<{ job: PeopleImportJob }>(httpClient.get(key)).then((data) => data.job)
 
 export const fetchStaffExport = (organizationId: string) =>
   unwrap<{ staff: StaffExportRow[] }>(
@@ -923,6 +939,19 @@ export const requestMyAdvice = (staffId: string, reportId: string) =>
     ),
   ).then((data) => data.report)
 
+export const answerMyAdvice = (
+  staffId: string,
+  reportId: string,
+  index: number,
+  state: 'helpful' | 'dismissed',
+) =>
+  unwrap<{ advice: string[] | null; adviceItems: AdviceItem[] | null }>(
+    httpClient.post(
+      `${MY_WORK_KEY}/${staffId}/reports/${reportId}/advice/${index}`,
+      { state },
+    ),
+  )
+
 export const addDevelopmentItem = (base: string, item: DevelopmentPayload) =>
   unwrap<{ item: DevelopmentItem }>(
     httpClient.post(`${base}/development`, item),
@@ -938,6 +967,7 @@ export const editDevelopmentItem = (
       weakArea: item.weakArea,
       action: item.action,
       dueOn: item.dueOn,
+      yearGoal: item.yearGoal,
       status,
       version: item.version,
     }),
@@ -962,6 +992,36 @@ export const setMyDevelopmentDone = (
     }),
   ).then((data) => data.item)
 
+export const addMyDevelopmentItem = (
+  staffId: string,
+  item: DevelopmentPayload,
+) =>
+  unwrap<{ item: DevelopmentItem }>(
+    httpClient.post(`${MY_WORK_KEY}/${staffId}/development`, item),
+  ).then((data) => data.item)
+
+export const setMyDevelopmentProgress = (
+  staffId: string,
+  itemId: string,
+  progress: number,
+) =>
+  unwrap<{ item: DevelopmentItem }>(
+    httpClient.patch(
+      `${MY_WORK_KEY}/${staffId}/development/${itemId}/progress`,
+      { progress },
+    ),
+  ).then((data) => data.item)
+
+export const agreeDevelopmentItem = (base: string, itemId: string) =>
+  unwrap<{ item: DevelopmentItem }>(
+    httpClient.post(`${base}/development/${itemId}/agree`),
+  ).then((data) => data.item)
+
+export const fetchDevelopmentChanges = (base: string) =>
+  unwrap<{ changes: DevelopmentChange[] }>(
+    httpClient.get(`${base}/development/changes`),
+  ).then((data) => data.changes)
+
 export const requestEfficiencyTip = (base: string) =>
   unwrap<{ tip: EfficiencyTip }>(
     httpClient.post(`${base}/efficiency-tip`, undefined, AI_TIMEOUT),
@@ -973,6 +1033,33 @@ export const quarterlyReviewKey = (organizationId: string, quarter: string) =>
 export const fetchQuarterlyReview = (organizationId: string, quarter: string) =>
   unwrap<QuarterlyReviewData>(
     httpClient.get(quarterlyReviewKey(organizationId, quarter)),
+  )
+
+export const leadershipViewKey = (
+  organizationId: string,
+  departmentId?: string,
+) =>
+  `${staffBase(organizationId)}/leadership${
+    departmentId ? `?departmentId=${departmentId}` : ''
+  }`
+
+export const fetchLeadershipView = (
+  organizationId: string,
+  departmentId?: string,
+) =>
+  unwrap<LeadershipView>(
+    httpClient.get(leadershipViewKey(organizationId, departmentId)),
+  )
+
+export const saveLeadershipDigest = (
+  organizationId: string,
+  weekday: number | null,
+) =>
+  unwrap<{ digest: LeadershipDigest | null }>(
+    httpClient.put(
+      `${leadershipViewKey(organizationId)}/digest`,
+      weekday === null ? {} : { weekday },
+    ),
   )
 
 export const saveQuarterGoal = (

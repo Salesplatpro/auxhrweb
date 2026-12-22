@@ -1,17 +1,18 @@
 import React, { useState } from 'react'
 import { HiOutlineBriefcase } from 'react-icons/hi2'
 import { Link, useSearchParams } from 'react-router-dom'
+import useSWR from 'swr'
 
 import { PageHero } from '@/components/layout/PageHero'
 import { PagePanel, StatCard, StatGrid } from '@/components/layout/PagePanel'
 import { PageShell } from '@/components/layout/PageShell'
-import { Button, EmptyState, Tabs } from '@/components/ui'
+import { Button, EmptyState, Tabs, TextLink } from '@/components/ui'
 import { Pill } from '@/components/ui/Pill'
 import { Spinner } from '@/components/ui/Spinner'
 import { VestingTimeline } from '@/features/people/components/VestingTimeline'
 import { useMyGoals } from '@/features/people/hooks/useGoals'
 import { useMyPay, useMyWork } from '@/features/people/hooks/useStaffData'
-import { myWorkDocumentPath } from '@/features/people/paths'
+import { myFormerWorkPath, myWorkDocumentPath } from '@/features/people/paths'
 import { downloadMySignedDocument } from '@/features/people/services/peopleService'
 import { MyWorkRecord } from '@/features/people/types'
 import {
@@ -25,14 +26,24 @@ import { downloadBlobResponse } from '@/utils/downloadBlob'
 import { getErrorMessage } from '@/utils/getErrorMessage'
 import { notify } from '@/utils/toastNotifications'
 
+import {
+  fetchFormerRecords,
+  FORMER_RECORDS_KEY,
+} from './account/accountService'
+import { MyAccount } from './account/MyAccount'
 import { MyData } from './data/MyData'
+import { Feedback360Tab } from './feedback/Feedback360Tab'
 import { GoalsSummary } from './goals/GoalsSummary'
 import { MyGoals } from './goals/MyGoals'
+import { SelfReviewCard } from './goals/SelfReviewCard'
+import { GroupTotals } from './GroupTotals'
 import { MyPerformance } from './MyPerformance'
 import { MyTeam } from './MyTeam'
 import styles from './MyWork.module.scss'
+import { NotificationSettings } from './notifications/NotificationSettings'
 import { PlanCard } from './onboarding/PlanCard'
 import { SetupTasks } from './onboarding/SetupTasks'
+import { MyOneToOnes } from './oneToOnes/MyOneToOnes'
 import { PendingInvites } from './PendingInvites'
 import { WeeklyReportTab } from './report/WeeklyReportTab'
 
@@ -303,6 +314,8 @@ const Overview: React.FC<{
 
       <GoalsSummary staffId={record.staffId} onOpen={onOpenGoals} />
 
+      <MyOneToOnes staffId={record.staffId} />
+
       <MyPerformance
         staffId={record.staffId}
         managerName={record.managerName}
@@ -310,6 +323,8 @@ const Overview: React.FC<{
       />
 
       <PaySummary staffId={record.staffId} onOpen={onOpenPay} />
+
+      {record.isExecutive && <GroupTotals staffId={record.staffId} />}
     </div>
   )
 }
@@ -324,9 +339,12 @@ const RecordViews: React.FC<{ record: MyWorkRecord; firstName: string }> = ({
     { key: 'overview', label: 'Overview' },
     { key: 'goals', label: 'Goals' },
     { key: 'report', label: 'Weekly report' },
+    { key: 'feedback', label: '360 feedback' },
     { key: 'pay', label: 'Pay & shares' },
     ...(record.hasTeam ? [{ key: 'team', label: 'My team' }] : []),
+    { key: 'account', label: 'My account' },
     { key: 'data', label: 'My data' },
+    { key: 'notifications', label: 'Notifications' },
   ]
   const activeView = tabs.some((tab) => tab.key === view) ? view : 'overview'
 
@@ -336,7 +354,10 @@ const RecordViews: React.FC<{ record: MyWorkRecord; firstName: string }> = ({
       {activeView === 'team' ? (
         <MyTeam managerStaffId={record.staffId} />
       ) : activeView === 'goals' ? (
-        <MyGoals staffId={record.staffId} />
+        <>
+          <SelfReviewCard staffId={record.staffId} />
+          <MyGoals staffId={record.staffId} />
+        </>
       ) : activeView === 'report' ? (
         <WeeklyReportTab
           staffId={record.staffId}
@@ -344,12 +365,22 @@ const RecordViews: React.FC<{ record: MyWorkRecord; firstName: string }> = ({
           hasPlan={!!record.onboarding}
           onOpenGoals={() => setView('goals')}
         />
+      ) : activeView === 'feedback' ? (
+        <Feedback360Tab staffId={record.staffId} />
       ) : activeView === 'data' ? (
         <MyData
           staffId={record.staffId}
           companyName={record.companyName}
           onOpenTab={setView}
         />
+      ) : activeView === 'account' ? (
+        <MyAccount
+          staffId={record.staffId}
+          companyName={record.companyName}
+          onOpenTab={setView}
+        />
+      ) : activeView === 'notifications' ? (
+        <NotificationSettings staffId={record.staffId} />
       ) : activeView === 'pay' ? (
         <PayAndShares staffId={record.staffId} firstName={firstName} />
       ) : (
@@ -361,6 +392,18 @@ const RecordViews: React.FC<{ record: MyWorkRecord; firstName: string }> = ({
         />
       )}
     </div>
+  )
+}
+
+const FormerEmploymentLink = () => {
+  const { data } = useSWR(FORMER_RECORDS_KEY, fetchFormerRecords)
+  if (!data?.length) return null
+  return (
+    <p className={styles.formerLink}>
+      <TextLink to={myFormerWorkPath}>
+        See my former employment and download my records
+      </TextLink>
+    </p>
   )
 }
 
@@ -385,6 +428,7 @@ export const MyWork = () => {
         }
       />
       <PendingInvites />
+      <FormerEmploymentLink />
       {isLoading ? (
         <Spinner />
       ) : hasError ? (

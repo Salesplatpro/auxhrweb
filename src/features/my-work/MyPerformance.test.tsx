@@ -3,7 +3,10 @@ import React from 'react'
 import { SWRConfig } from 'swr'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { MyPerformance as MyPerformanceData } from '@/features/people/types'
+import {
+  DevelopmentItem,
+  MyPerformance as MyPerformanceData,
+} from '@/features/people/types'
 
 import { MyPerformance } from './MyPerformance'
 
@@ -11,6 +14,10 @@ const mocks = vi.hoisted(() => ({
   fetchMyPerformance: vi.fn(),
   setMyGoalProgress: vi.fn(),
   setMyDevelopmentDone: vi.fn(),
+  setMyDevelopmentProgress: vi.fn(),
+  addMyDevelopmentItem: vi.fn(),
+  fetchDevelopmentChanges: vi.fn(),
+  fetchMyReport: vi.fn(),
   notify: vi.fn(),
 }))
 
@@ -18,6 +25,14 @@ vi.mock('@/features/people/services/peopleService', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   ...mocks,
 }))
+
+vi.mock(
+  '@/features/people/services/efficiencyReportService',
+  async (importOriginal) => ({
+    ...(await importOriginal<object>()),
+    fetchMyReport: mocks.fetchMyReport,
+  }),
+)
 
 vi.mock('@/utils/toastNotifications', () => ({ notify: mocks.notify }))
 
@@ -35,6 +50,25 @@ const base: MyPerformanceData = {
   completionRequests: [],
 }
 
+const planItem = (
+  overrides: Partial<DevelopmentItem> = {},
+): DevelopmentItem => ({
+  id: 'd-1',
+  weakArea: 'SQL',
+  action: 'Course',
+  dueOn: null,
+  yearGoal: 'Write reports alone',
+  status: 'open',
+  state: 'not_started',
+  source: 'manual',
+  progress: 0,
+  agreedByName: null,
+  agreedAt: null,
+  waitingForManager: false,
+  version: 1,
+  ...overrides,
+})
+
 const renderPage = (overrides: Partial<MyPerformanceData> = {}) => {
   mocks.fetchMyPerformance.mockResolvedValue({ ...base, ...overrides })
   return render(
@@ -47,6 +81,98 @@ const renderPage = (overrides: Partial<MyPerformanceData> = {}) => {
 describe('MyPerformance', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    mocks.fetchDevelopmentChanges.mockResolvedValue([])
+    mocks.fetchMyReport.mockResolvedValue(null)
+  })
+
+  it('shows a skill with its goal, state and who has agreed, and saves progress', async () => {
+    mocks.setMyDevelopmentProgress.mockResolvedValue(
+      planItem({ progress: 60, state: 'in_progress' }),
+    )
+    renderPage({
+      development: [
+        planItem({
+          agreedByName: 'Amaka Obi',
+          agreedAt: '2027-01-12T09:00:00.000Z',
+        }),
+      ],
+    })
+    expect(await screen.findByText('Not started')).toBeTruthy()
+    expect(
+      screen.getByText('Goal for the year: Write reports alone'),
+    ).toBeTruthy()
+    expect(screen.getByText(/Agreed with Amaka Obi on/)).toBeTruthy()
+    fireEvent.change(screen.getByLabelText('Percent done on SQL'), {
+      target: { value: '60' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    await waitFor(() =>
+      expect(mocks.setMyDevelopmentProgress).toHaveBeenCalledWith(
+        's-1',
+        'd-1',
+        60,
+      ),
+    )
+    expect(await screen.findByText('In progress')).toBeTruthy()
+  })
+
+  it('says a skill the employee added is waiting for the manager', async () => {
+    renderPage({ development: [planItem({ waitingForManager: true })] })
+    expect(
+      await screen.findByText('Waiting for your manager to agree'),
+    ).toBeTruthy()
+  })
+
+  it('shows a shared efficiency report with who reviewed it, and nothing when none is shared', async () => {
+    mocks.fetchMyReport.mockResolvedValue({
+      quarter: '2027-Q1',
+      snapshot: {
+        quarter: '2027-Q1',
+        score: 82,
+        partial: false,
+        parts: [
+          { key: 'goals', weight: 0.5, value: 80 },
+          { key: 'reports', weight: 0.25, value: 90 },
+          { key: 'rating', weight: 0.25, value: 80 },
+        ],
+        goals: 3,
+        reports: 10,
+        feedback: [{ month: '2027-01', rating: 4 }],
+      },
+      recommendations: [{ text: 'Plan on Mondays', suggested: true }],
+      reviewedByName: 'Amaka Obi',
+      reviewedAt: '2027-04-02T09:00:00.000Z',
+      sharedAt: '2027-04-02T09:00:00.000Z',
+      reply: null,
+      replyAt: null,
+    })
+    renderPage()
+    expect(await screen.findByText('My efficiency report')).toBeTruthy()
+    expect(screen.getByText(/Reviewed by Amaka Obi on/)).toBeTruthy()
+    expect(screen.getByText('82 / 100')).toBeTruthy()
+    expect(screen.getByText('Suggested')).toBeTruthy()
+  })
+
+  it('shows no efficiency report until the manager shares one', async () => {
+    renderPage()
+    await screen.findByText('My development plan')
+    expect(screen.queryByText('My efficiency report')).toBeNull()
+  })
+
+  it('shows the changes to the plan', async () => {
+    mocks.fetchDevelopmentChanges.mockResolvedValue([
+      {
+        id: 'c-1',
+        itemId: 'd-1',
+        skill: 'SQL',
+        kind: 'edited',
+        summary: 'Changed the learning',
+        changedByName: 'Amaka Obi',
+        createdAt: '2027-01-12T09:00:00.000Z',
+      },
+    ])
+    renderPage({ development: [planItem()] })
+    expect(await screen.findByText(/Changed the learning/)).toBeTruthy()
   })
 
   it('saves goal progress only for a whole number from 0 to 99', async () => {
@@ -108,27 +234,11 @@ describe('MyPerformance', () => {
   })
 
   it('lets the employee tick off a plan item and read their feedback', async () => {
-    mocks.setMyDevelopmentDone.mockResolvedValue({
-      id: 'd-1',
-      weakArea: 'SQL',
-      action: 'Course',
-      dueOn: null,
-      status: 'done',
-      source: 'manual',
-      version: 1,
-    })
+    mocks.setMyDevelopmentDone.mockResolvedValue(
+      planItem({ status: 'done', state: 'done' }),
+    )
     renderPage({
-      development: [
-        {
-          id: 'd-1',
-          weakArea: 'SQL',
-          action: 'Course',
-          dueOn: null,
-          status: 'open',
-          source: 'manual',
-          version: 1,
-        },
-      ],
+      development: [planItem()],
       feedback: [
         {
           id: 'f-1',

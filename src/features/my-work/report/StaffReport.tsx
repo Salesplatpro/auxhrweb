@@ -17,7 +17,6 @@ import {
   StaffReport as StaffReportData,
   Workload,
 } from '@/features/people/reportTypes'
-import { requestMyAdvice } from '@/features/people/services/peopleService'
 import {
   clearNoReport,
   markNoReport,
@@ -37,6 +36,7 @@ import { formatTimeAgo } from '@/utils/calculateDaysFromCreation'
 import { getErrorMessage } from '@/utils/getErrorMessage'
 import { notify } from '@/utils/toastNotifications'
 
+import { AdviceBlock } from './AdviceBlock'
 import { PastReports } from './PastReports'
 import { MAX_ANSWER_TEXT as MAX_TEXT, QuestionField } from './QuestionField'
 import styles from './Report.module.scss'
@@ -225,67 +225,11 @@ const SentReport: React.FC<{ report: StaffReportData }> = ({ report }) => (
   </div>
 )
 
-const AdviceBlock: React.FC<{
-  staffId: string
-  report: StaffReportData
-  onChanged: () => void
-}> = ({ staffId, report, onChanged }) => {
-  const [isLoading, setLoading] = useState(false)
-  const [failed, setFailed] = useState(false)
-  const ask = async () => {
-    setLoading(true)
-    setFailed(false)
-    try {
-      await requestMyAdvice(staffId, report.id)
-      onChanged()
-    } catch (error) {
-      setFailed(true)
-      notify(
-        'error',
-        getErrorMessage(error, 'Could not get advice. Please try again.'),
-      )
-    } finally {
-      setLoading(false)
-    }
-  }
-  if (report.advice && !isLoading) {
-    return (
-      <section className={styles.advice} aria-label="Advice for your week">
-        <header>
-          <h3>Advice for your week</h3>
-          <Pill tone="warning" size="sm">
-            AI suggestion
-          </Pill>
-        </header>
-        <ol>
-          {report.advice.map((tip, index) => (
-            <li key={index}>{tip}</li>
-          ))}
-        </ol>
-        <p className={styles.muted}>AI can be wrong. Use what helps you.</p>
-      </section>
-    )
-  }
-  return (
-    <div className={styles.row}>
-      <Button variant="gradient" loading={isLoading} onClick={() => void ask()}>
-        {isLoading ? 'Thinking' : 'Get advice'}
-      </Button>
-      <span className={styles.muted}>
-        {failed
-          ? 'We could not get advice. Your report was sent. Try again.'
-          : 'Get 3 to 5 tips from AI on your week.'}
-      </span>
-    </div>
-  )
-}
-
 /** PMS-11 and its states 11b to 11d, and PMS-35 for a report with a comment. */
 export const StaffReport: React.FC<{
   staffId: string
-  isExecutive: boolean
   onOpenGoals: () => void
-}> = ({ staffId, isExecutive, onOpenGoals }) => {
+}> = ({ staffId, onOpenGoals }) => {
   const { form, isLoading, hasError, mutate } = useReportForm(staffId)
   const [input, setInput] = useState<ReportInput | null>(null)
   const [savedAt, setSavedAt] = useState<string | null>(null)
@@ -395,7 +339,7 @@ export const StaffReport: React.FC<{
           </div>
         </section>
         {form.report.managerNote && <SentReport report={form.report} />}
-        {!isExecutive && (
+        {form.adviceOffered && (
           <AdviceBlock
             staffId={staffId}
             report={form.report}

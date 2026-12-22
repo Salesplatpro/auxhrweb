@@ -30,6 +30,7 @@ import {
   OnboardingChip,
   TeamOnboardingPanel,
 } from './onboarding/TeamOnboarding'
+import { OneToOnes } from './oneToOnes/OneToOnes'
 import { NoTeamAccess, WorkloadTrend } from './report/MemberWorkload'
 import { ReceivedTeamReports } from './report/ReceivedTeamReports'
 import { TeamRollup } from './report/TeamRollup'
@@ -172,7 +173,7 @@ const MemberView: React.FC<{
   const base = teamPerformanceBase(managerStaffId, member.staffId)
   const { performance, isNotFound } = usePerformance(base)
   const [panel, setPanel] = useState<
-    'overview' | 'review' | 'feedback' | 'plan' | 'checkin'
+    'overview' | 'review' | 'feedback' | 'plan' | 'checkin' | 'oneToOne'
   >('overview')
   const [checkinDay, setCheckinDay] = useState(0)
   const onboardingBase = teamOnboardingBase(managerStaffId, member.staffId)
@@ -218,6 +219,15 @@ const MemberView: React.FC<{
       />
     )
   }
+  if (panel === 'oneToOne') {
+    return (
+      <OneToOnes
+        myStaffId={managerStaffId}
+        otherStaffId={member.staffId}
+        onBack={() => setPanel('overview')}
+      />
+    )
+  }
   if (panel === 'feedback') {
     return (
       <MonthlyFeedbackForm
@@ -256,6 +266,14 @@ const MemberView: React.FC<{
             onClick={() => setPanel('feedback')}>
             Give monthly feedback
           </Button>
+          {isReport(member) && (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setPanel('oneToOne')}>
+              One-to-ones
+            </Button>
+          )}
         </div>
       </PagePanel>
       {member.onboarding && (

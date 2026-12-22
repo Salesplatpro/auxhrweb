@@ -265,6 +265,9 @@ export const Employees = () => {
               <HeroGhost onClick={() => navigate(peoplePaths.importStaff)}>
                 Import from file
               </HeroGhost>
+              <HeroGhost onClick={() => navigate(peoplePaths.hrSystem)}>
+                HR system
+              </HeroGhost>
               <HeroGhost onClick={() => void exportStaffCsv()}>
                 Export
               </HeroGhost>

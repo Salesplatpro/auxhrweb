@@ -152,7 +152,9 @@ const Editor: React.FC<{
   return (
     <PagePanel
       title={`How did ${firstName} do this month?`}
-      hint="Three questions, scored 1 to 5.">
+      hint={`${form.questions.length} ${
+        form.questions.length === 1 ? 'question' : 'questions'
+      }, scored 1 to 5.`}>
       <div className={styles.stack}>
         {form.questions.map((question) => (
           <SegmentedControl
@@ -301,7 +303,7 @@ const SentFeedback: React.FC<{ form: FeedbackForm }> = ({ form }) => {
   )
 }
 
-/** PMS-16: three scored questions and two notes for one month, with a 6 month trend. */
+/** PMS-16: HR's scored questions and two notes for one month, with a 6 month trend. */
 export const MonthlyFeedbackForm: React.FC<{
   base: string
   fullName: string
@@ -344,7 +346,7 @@ export const MonthlyFeedbackForm: React.FC<{
       </PagePanel>
       {form.entry && !form.entry.scores && (
         <Alert variant="info">
-          This feedback was given before the three questions were added.
+          This feedback was given before the scored questions were added.
         </Alert>
       )}
       <div className={styles.split}>

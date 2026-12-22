@@ -10,7 +10,6 @@ import {
   addChecklistTask,
   addShareGrant,
   checkStaffImport,
-  commitStaffImport,
   createBenefit,
   createCommissionPlan,
   createStaff,
@@ -23,6 +22,7 @@ import {
   downloadStaffDocument,
   EndRecord,
   endStaff,
+  eraseStaffRecords,
   fetchAccessLogRows,
   fetchStaffExport,
   fillCompanyProfileFromFile,
@@ -36,6 +36,7 @@ import {
   sendStaffDocumentDraft,
   setDocumentNotarization,
   staffBase,
+  startStaffImport,
   updateBenefit,
   updateCommissionPlan,
   updateStaff,
@@ -173,6 +174,16 @@ export const useStaffActions = (organizationId: string | null) => {
       })
     }
     return staff
+  }
+
+  const eraseRecords = async (staff: StaffMember) => {
+    const result = await run(async (orgId) => {
+      const erased = await eraseStaffRecords(orgId, staff.id, false)
+      await cacheChange(orgId, { ...staff, erasedAt: erased.erasedAt })
+      return erased
+    }, 'Could not erase these records')
+    if (result) notify('success', `${staff.fullName}'s records were erased`)
+    return result
   }
 
   const sendInvite = async (staffId: string) => {
@@ -547,11 +558,10 @@ export const useStaffActions = (organizationId: string | null) => {
     run((orgId) => checkStaffImport(orgId, rows), 'Could not check this file')
 
   const importStaff = (rows: ImportStaffRow[]) =>
-    run(async (orgId) => {
-      const result = await commitStaffImport(orgId, rows)
-      await refreshLists(orgId)
-      return result
-    }, 'Could not import these staff')
+    run((orgId) => startStaffImport(orgId, rows), 'Could not start the import')
+
+  const refreshAfterImport = () =>
+    organizationId ? refreshLists(organizationId) : undefined
 
   const exportAccessLog = (query: Omit<AccessLogQuery, 'limit' | 'offset'>) =>
     run(async (orgId) => {
@@ -629,6 +639,7 @@ export const useStaffActions = (organizationId: string | null) => {
     addStaff,
     saveStaff,
     endEmployment,
+    eraseRecords,
     sendInvite,
     savePayPackage,
     addGrant,
@@ -651,6 +662,7 @@ export const useStaffActions = (organizationId: string | null) => {
     downloadScan,
     checkImport,
     importStaff,
+    refreshAfterImport,
     exportAccessLog,
     exportStaffCsv,
     saveProfile,

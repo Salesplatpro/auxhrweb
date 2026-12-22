@@ -1,7 +1,6 @@
 import React, { useState } from 'react'
 
 import { SegmentedControl } from '@/components/ui/SegmentedControl/SegmentedControl'
-import { useMyPerformance } from '@/features/people/hooks/usePerformance'
 
 import { OutcomeProgress } from '../onboarding/OutcomeProgress'
 import styles from './Report.module.scss'
@@ -17,8 +16,6 @@ export const WeeklyReportTab: React.FC<{
   onOpenGoals: () => void
 }> = ({ staffId, hasTeam, hasPlan = false, onOpenGoals }) => {
   const [which, setWhich] = useState<'mine' | 'team'>('mine')
-  const { performance } = useMyPerformance(staffId)
-  const isExecutive = performance?.isExecutive ?? false
   return (
     <div className={styles.stack}>
       {hasTeam && (
@@ -36,11 +33,7 @@ export const WeeklyReportTab: React.FC<{
         <TeamReport staffId={staffId} />
       ) : (
         <>
-          <StaffReport
-            staffId={staffId}
-            isExecutive={isExecutive}
-            onOpenGoals={onOpenGoals}
-          />
+          <StaffReport staffId={staffId} onOpenGoals={onOpenGoals} />
           {hasPlan && <OutcomeProgress staffId={staffId} />}
         </>
       )}

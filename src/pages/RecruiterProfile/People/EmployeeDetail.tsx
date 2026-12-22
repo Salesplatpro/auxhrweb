@@ -14,7 +14,7 @@ import { usePeopleAccess } from '@/features/people/hooks/usePeopleAccess'
 import { useStaffActions } from '@/features/people/hooks/useStaffActions'
 import { useStaffMember } from '@/features/people/hooks/useStaffData'
 import { peoplePaths } from '@/features/people/paths'
-import { formatDateOnly } from '@/features/people/utils/formatDate'
+import { formatDateOnly, toDateOnly } from '@/features/people/utils/formatDate'
 import { nameParts } from '@/features/people/utils/nameParts'
 import {
   canSendInvite,
@@ -24,6 +24,7 @@ import {
 import styles from './EmployeeDetail.module.scss'
 import { employeeTabsFor } from './employeeTabs'
 import { EndEmploymentDialog } from './EndEmploymentDialog'
+import { EraseRecordsDialog } from './EraseRecordsDialog'
 import { InviteBanner } from './InviteBanner'
 
 export const EmployeeDetail = () => {
@@ -43,6 +44,7 @@ export const EmployeeDetail = () => {
   )
   const { sendInvite, isSaving } = useStaffActions(organizationId)
   const [endOpen, setEndOpen] = useState(false)
+  const [eraseOpen, setEraseOpen] = useState(false)
 
   if (isForbidden) return <NoPeopleAccess />
   if (isLoading || isLoadingAccess) return <Spinner fullPage />
@@ -75,6 +77,14 @@ export const EmployeeDetail = () => {
     ...(isEnded
       ? [{ label: 'Last day', value: formatDateOnly(staff.endDate) }]
       : []),
+    ...(staff.erasedAt
+      ? [
+          {
+            label: 'Records erased',
+            value: formatDateOnly(toDateOnly(new Date(staff.erasedAt))),
+          },
+        ]
+      : []),
     {
       label: 'Hired through',
       value: staff.hiredThroughAuxhr ? 'AuxHR' : 'Outside',
@@ -100,28 +110,44 @@ export const EmployeeDetail = () => {
         pills={<StaffStatusBadge status={staff.status} />}
         meta={meta}
         actions={
-          !isEnded &&
-          canManageCompany && (
-            <>
-              {canSendInvite(staff) && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  icon={<HiOutlineEnvelope aria-hidden />}
-                  loading={isSaving}
-                  onClick={() => void sendInvite(staff.id)}>
-                  {inviteActionLabel(staff)}
-                </Button>
-              )}
-              <Dropdown
-                triggerClassName={styles.moreTrigger}
-                trigger={<BsThreeDots aria-label="More actions" />}
-                items={[
-                  { label: 'End employment', onClick: () => setEndOpen(true) },
-                ]}
-              />
-            </>
-          )
+          isEnded
+            ? canManageCompany &&
+              !staff.erasedAt && (
+                <Dropdown
+                  triggerClassName={styles.moreTrigger}
+                  trigger={<BsThreeDots aria-label="More actions" />}
+                  items={[
+                    {
+                      label: 'Erase records',
+                      onClick: () => setEraseOpen(true),
+                    },
+                  ]}
+                />
+              )
+            : canManageCompany && (
+                <>
+                  {canSendInvite(staff) && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      icon={<HiOutlineEnvelope aria-hidden />}
+                      loading={isSaving}
+                      onClick={() => void sendInvite(staff.id)}>
+                      {inviteActionLabel(staff)}
+                    </Button>
+                  )}
+                  <Dropdown
+                    triggerClassName={styles.moreTrigger}
+                    trigger={<BsThreeDots aria-label="More actions" />}
+                    items={[
+                      {
+                        label: 'End employment',
+                        onClick: () => setEndOpen(true),
+                      },
+                    ]}
+                  />
+                </>
+              )
         }
       />
 
@@ -148,6 +174,12 @@ export const EmployeeDetail = () => {
         staff={endOpen ? staff : null}
         organizationId={organizationId}
         onClose={() => setEndOpen(false)}
+      />
+
+      <EraseRecordsDialog
+        staff={eraseOpen ? staff : null}
+        organizationId={organizationId}
+        onClose={() => setEraseOpen(false)}
       />
     </PageShell>
   )

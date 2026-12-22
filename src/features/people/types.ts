@@ -1,3 +1,4 @@
+import type { ToolField } from './goalTypes'
 import type {
   FeedbackOutcomeResult,
   PlanSummary,
@@ -61,11 +62,18 @@ export interface StaffMember {
   isExecutive: boolean
   phone: string | null
   homeAddress: string | null
+  erasedAt: string | null
   hasAccount: boolean
   invite: StaffInvite
   createdAt: string
   role?: StaffRoleSummary | null
   dottedManager?: { id: string; fullName: string } | null
+}
+
+export interface StaffErasure {
+  dryRun: boolean
+  counts: Record<string, number>
+  erasedAt: string | null
 }
 
 export interface StaffRoleSummary {
@@ -147,6 +155,8 @@ export type StaffActivityType =
   | 'report_note_added'
   | 'development_item_added'
   | 'development_item_removed'
+  | 'leave_added'
+  | 'leave_removed'
   | 'feedback_saved'
   | 'completion_requested'
   | 'completion_approved'
@@ -164,6 +174,7 @@ export interface StaffActivity {
     changes?: Record<string, [unknown, unknown]>
     endDate?: string
     startsOn?: string
+    endsOn?: string
     shares?: number
     title?: string
     resent?: boolean
@@ -293,6 +304,13 @@ export interface JoinedStaff {
   openTasks: number
   hasPay: boolean
   hasShareOptions: boolean
+}
+
+export interface StaffLeave {
+  id: string
+  startsOn: string
+  endsOn: string
+  days: number
 }
 
 export interface Envelope<T> {
@@ -558,6 +576,7 @@ export interface MyWorkRecord {
   documentsToSign: { id: string; title: string; sentAt: string }[]
   signedDocuments: { id: string; title: string; signedAt: string | null }[]
   hasTeam: boolean
+  isExecutive: boolean
   tasks: ChecklistTask[]
   completionRequests: CompletionRequest[]
   /** E2: present once the plan is sent and until the first 90 days end. */
@@ -580,9 +599,24 @@ export interface ImportRowResult {
   error: string | null
 }
 
-export interface ImportCommitResult {
-  added: number
-  skipped: ImportRowResult[]
+export interface ImportProblem {
+  row: number
+  person: string
+  problem: string
+}
+
+export interface PeopleImportJob {
+  id: string
+  kind: 'staff' | 'reporting_lines'
+  status: 'queued' | 'done' | 'failed'
+  rowCount: number
+  summary: {
+    imported: number
+    reportingLines: number
+    toFix: ImportProblem[]
+  } | null
+  createdAt: string
+  finishedAt: string | null
 }
 
 export interface StaffExportRow {
@@ -682,21 +716,58 @@ export interface WeeklyReport extends WeeklyReportText {
   managerNoteAt: string | null
   noteVersion: number
   advice: string[] | null
+  adviceItems: AdviceItem[] | null
   adviceAt: string | null
   workload?: Workload | null
+}
+
+export interface AdviceItem {
+  index: number
+  tip: string
+  source: string
+  helpful: boolean
 }
 
 export interface DevelopmentPayload {
   weakArea: string
   action: string
   dueOn: string | null
+  yearGoal: string | null
 }
+
+export type DevelopmentState =
+  | 'not_started'
+  | 'in_progress'
+  | 'almost_done'
+  | 'done'
 
 export interface DevelopmentItem extends DevelopmentPayload {
   id: string
   status: 'proposed' | 'open' | 'done'
+  state: DevelopmentState
   source: 'manual' | 'ai' | 'skill_test'
+  progress: number
+  agreedByName: string | null
+  agreedAt: string | null
+  waitingForManager: boolean
   version: number
+}
+
+export interface DevelopmentChange {
+  id: string
+  itemId: string
+  skill: string
+  kind:
+    | 'added'
+    | 'edited'
+    | 'progress'
+    | 'agreed'
+    | 'done'
+    | 'reopened'
+    | 'removed'
+  summary: string
+  changedByName: string
+  createdAt: string
 }
 
 export interface FeedbackScores {
@@ -830,6 +901,41 @@ export interface QuarterlyReviewPerson {
   capacity: Capacity
 }
 
+export interface LeadershipDepartment {
+  departmentId: string | null
+  name: string
+  people: number
+  reportsOnTime: number | null
+  goalProgress: number | null
+  heavyWorkload: number
+}
+
+export interface LeadershipDigest {
+  weekday: number
+}
+
+export interface LeadershipView {
+  department: { id: string; name: string } | null
+  quarter: string
+  week: number
+  weeks: number
+  weekStart: string
+  cards: {
+    goalsOnTrack: {
+      percent: number | null
+      onTrack: number
+      approved: number
+      trend: number | null
+    }
+    reportsOnTime: { percent: number | null; sent: number; expected: number }
+    goalsWaiting: { count: number; oldestDays: number | null }
+    heavyWorkload: { count: number; mostIn: string | null }
+  }
+  departments: LeadershipDepartment[]
+  lookFirst: string | null
+  digest: LeadershipDigest | null
+}
+
 export interface QuarterlyReviewData {
   quarter: string
   goal: QuarterGoal | null
@@ -838,4 +944,44 @@ export interface QuarterlyReviewData {
   people: QuarterlyReviewPerson[]
   truncated: boolean
   summaryOnly?: boolean
+}
+
+export interface HrSyncSummary {
+  added: number
+  archived: number
+  differences: number
+  skipped: Array<{ person: string; problem: string }>
+}
+
+export type RecordsMode = 'auxhr' | 'hr_system'
+
+export interface HrSystemView {
+  mode: RecordsMode
+  syncHours: number
+  bringsIn: string
+  systems: Array<{
+    provider: string
+    label: string
+    connectFields: ToolField[]
+  }>
+  connection: {
+    provider: string
+    settings: Record<string, string>
+    status: 'connected' | 'failing'
+    lastSyncedAt: string | null
+    lastError: string | null
+    lastSummary: HrSyncSummary | null
+  } | null
+  openDifferences: number
+  lastUpload: string | null
+}
+
+export interface HrDifference {
+  id: string
+  staffId: string
+  staffName: string
+  field: 'fullName' | 'jobTitle' | 'department' | 'manager'
+  auxhrValue: string | null
+  hrValue: string | null
+  createdAt: string
 }

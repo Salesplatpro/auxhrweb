@@ -381,9 +381,21 @@ export const Levels = () => {
         title="Set up your levels"
         lead="Levels decide who can have reports, who sets which goals and who sees a whole branch. Start from the default five levels, then change anything you need."
         actions={
-          <Button variant="outline" onClick={() => setExpertOpen(true)}>
-            Build from scratch
-          </Button>
+          <>
+            <Button
+              variant="outline"
+              onClick={() => navigate(peoplePaths.roleDescriptions)}>
+              Role job descriptions
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => navigate(peoplePaths.adviceSettings)}>
+              Weekly AI advice
+            </Button>
+            <Button variant="outline" onClick={() => setExpertOpen(true)}>
+              Build from scratch
+            </Button>
+          </>
         }
       />
       {isLoading ? (

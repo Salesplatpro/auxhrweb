@@ -37,6 +37,7 @@ import {
   LoginPage,
   ResetPasswordPage,
   SignupPage,
+  SsoCompletePage,
 } from '@/features/auth/pages'
 import { VERIFY_EMAIL_PATH } from '@/features/auth/utils/dashboardPath'
 import { ChecksConsentPage } from '@/features/checks/ChecksConsentPage'
@@ -44,6 +45,7 @@ import { OrderChecksPage } from '@/features/checks/OrderChecksPage'
 import { VerificationSummaryPage } from '@/features/checks/VerificationSummaryPage'
 import AccountEmailVerification from '@/features/email-verification/pages/AccountEmailVerification'
 import JoinStaffPage from '@/features/join-staff/JoinStaffPage'
+import { FormerEmployment } from '@/features/my-work/account/FormerEmployment'
 import { MyWork } from '@/features/my-work/MyWork'
 import { MyWorkDocument } from '@/features/my-work/MyWorkDocument'
 import { MyFirst90Days } from '@/features/my-work/onboarding/MyFirst90Days'
@@ -97,7 +99,15 @@ import RecruiterGuide from '@/pages/RecruiterProfile/Guide/Guide'
 import JobDetail from '@/pages/RecruiterProfile/JobDetail'
 import { ApplicantsRedirect } from '@/pages/RecruiterProfile/JobDetail/ApplicantsRedirect'
 import { AccessLog } from '@/pages/RecruiterProfile/People/AccessLog'
+import { AdviceSettings } from '@/pages/RecruiterProfile/People/AdviceSettings'
+import { AiEfficiency } from '@/pages/RecruiterProfile/People/AiEfficiency'
+import { ApiAccess } from '@/pages/RecruiterProfile/People/ApiAccess'
 import { Benefits } from '@/pages/RecruiterProfile/People/Benefits'
+import { CapacityForecast } from '@/pages/RecruiterProfile/People/CapacityForecast'
+import {
+  CoachedPersonPage,
+  CoachingList,
+} from '@/pages/RecruiterProfile/People/Coaching'
 import { CommissionPlanEditor } from '@/pages/RecruiterProfile/People/CommissionPlanEditor'
 import { CommissionPlans } from '@/pages/RecruiterProfile/People/CommissionPlans'
 import { CompanyPriorities } from '@/pages/RecruiterProfile/People/CompanyPriorities'
@@ -105,12 +115,20 @@ import { CompanyProfile } from '@/pages/RecruiterProfile/People/CompanyProfile'
 import { DocumentPreviewPage } from '@/pages/RecruiterProfile/People/DocumentPreviewPage'
 import { EmployeeDetail } from '@/pages/RecruiterProfile/People/EmployeeDetail'
 import { Employees } from '@/pages/RecruiterProfile/People/Employees'
+import { Entities } from '@/pages/RecruiterProfile/People/Entities'
+import { Feedback360 } from '@/pages/RecruiterProfile/People/Feedback360'
+import { Calibration } from '@/pages/RecruiterProfile/People/Goals/Calibration'
+import { ConnectedTools } from '@/pages/RecruiterProfile/People/Goals/ConnectedTools'
 import { CycleSetup } from '@/pages/RecruiterProfile/People/Goals/CycleSetup'
 import { GoalCycles } from '@/pages/RecruiterProfile/People/Goals/GoalCycles'
 import { GoalTree } from '@/pages/RecruiterProfile/People/Goals/GoalTree'
+import { ReviewSetup } from '@/pages/RecruiterProfile/People/Goals/ReviewSetup'
+import { StrategyMap } from '@/pages/RecruiterProfile/People/Goals/StrategyMap'
 import { HeadcountCost } from '@/pages/RecruiterProfile/People/HeadcountCost'
 import { HrAdmins } from '@/pages/RecruiterProfile/People/HrAdmins'
+import { HrSystem } from '@/pages/RecruiterProfile/People/HrSystem'
 import { ImportStaff } from '@/pages/RecruiterProfile/People/ImportStaff'
+import { LeadershipView } from '@/pages/RecruiterProfile/People/LeadershipView'
 import { EndEmploymentRecord } from '@/pages/RecruiterProfile/People/Onboarding/EndEmploymentRecord'
 import { OnboardingList } from '@/pages/RecruiterProfile/People/Onboarding/OnboardingList'
 import { OnboardingPlanPage } from '@/pages/RecruiterProfile/People/Onboarding/OnboardingPlanPage'
@@ -120,13 +138,19 @@ import { OrgChart } from '@/pages/RecruiterProfile/People/OrgChart'
 import { PayList } from '@/pages/RecruiterProfile/People/PayList'
 import { QuarterlyReview } from '@/pages/RecruiterProfile/People/QuarterlyReview'
 import { ReminderChannels } from '@/pages/RecruiterProfile/People/Reports/ReminderChannels'
+import { ReminderTexts } from '@/pages/RecruiterProfile/People/Reports/ReminderTexts'
 import { ReportDetail } from '@/pages/RecruiterProfile/People/Reports/ReportDetail'
 import { ReportQuestions } from '@/pages/RecruiterProfile/People/Reports/ReportQuestions'
 import { ReportSettings } from '@/pages/RecruiterProfile/People/Reports/ReportSettings'
 import { ReportStatus } from '@/pages/RecruiterProfile/People/Reports/ReportStatus'
+import { Retention } from '@/pages/RecruiterProfile/People/Retention'
+import { RevenueComparison } from '@/pages/RecruiterProfile/People/RevenueComparison'
+import { ScheduledReports } from '@/pages/RecruiterProfile/People/ScheduledReports'
+import { SingleSignOn } from '@/pages/RecruiterProfile/People/SingleSignOn'
 import { ImportOrganogram } from '@/pages/RecruiterProfile/People/Structure/ImportOrganogram'
 import { Levels } from '@/pages/RecruiterProfile/People/Structure/Levels'
 import { RoleAndLines } from '@/pages/RecruiterProfile/People/Structure/RoleAndLines'
+import { RoleDescriptions } from '@/pages/RecruiterProfile/People/Structure/RoleDescriptions'
 import RecruiterPlanPage from '@/pages/RecruiterProfile/Plan/RecruiterPlanPage'
 import { JobLive } from '@/pages/RecruiterProfile/PostJobs/JobLive/JobLive'
 import PostJobTab from '@/pages/RecruiterProfile/PostJobs/PostJobTab'
@@ -236,6 +260,10 @@ export const routeConfig: RouteObject[] = [
           {
             path: paths.forgotPassword,
             element: <ForgotPasswordPage />,
+          },
+          {
+            path: paths.ssoComplete,
+            element: <SsoCompletePage />,
           },
           {
             path: paths.resetPassword,
@@ -373,6 +401,10 @@ export const routeConfig: RouteObject[] = [
                   {
                     path: 'my-work',
                     element: <MyWork />,
+                  },
+                  {
+                    path: 'my-work/former',
+                    element: <FormerEmployment />,
                   },
                   {
                     path: 'my-work/first-90-days',
@@ -646,6 +678,13 @@ export const routeConfig: RouteObject[] = [
                         ],
                       },
                       {
+                        path: 'people/coaching',
+                        children: [
+                          { index: true, element: <CoachingList /> },
+                          { path: ':staffId', element: <CoachedPersonPage /> },
+                        ],
+                      },
+                      {
                         path: 'people/pay',
                         element: <RequirePermission area="pay" />,
                         children: [{ index: true, element: <PayList /> }],
@@ -660,6 +699,30 @@ export const routeConfig: RouteObject[] = [
                         ),
                         children: [
                           { index: true, element: <QuarterlyReview /> },
+                          { path: 'revenue', element: <RevenueComparison /> },
+                          { path: 'capacity', element: <CapacityForecast /> },
+                          { path: 'feedback-360', element: <Feedback360 /> },
+                          {
+                            path: 'scheduled-reports',
+                            element: <ScheduledReports />,
+                          },
+                        ],
+                      },
+                      {
+                        path: 'people/leadership',
+                        element: (
+                          <RequirePermission
+                            area="performance"
+                            levels={['all', 'summary']}
+                            fallback={<RequirePeopleAccess level="scoped" />}
+                          />
+                        ),
+                        children: [
+                          { index: true, element: <LeadershipView /> },
+                          {
+                            path: ':departmentId',
+                            element: <LeadershipView />,
+                          },
                         ],
                       },
                       {
@@ -681,6 +744,10 @@ export const routeConfig: RouteObject[] = [
                               {
                                 path: 'employees/import',
                                 element: <ImportStaff />,
+                              },
+                              {
+                                path: 'employees/hr-system',
+                                element: <HrSystem />,
                               },
                             ],
                           },
@@ -727,6 +794,34 @@ export const routeConfig: RouteObject[] = [
                               { path: 'org-chart', element: <OrgChart /> },
                               { path: 'org-chart/levels', element: <Levels /> },
                               {
+                                path: 'org-chart/ai-efficiency',
+                                element: <AiEfficiency />,
+                              },
+                              {
+                                path: 'org-chart/entities',
+                                element: <Entities />,
+                              },
+                              {
+                                path: 'org-chart/sso',
+                                element: <SingleSignOn />,
+                              },
+                              {
+                                path: 'org-chart/api-access',
+                                element: <ApiAccess />,
+                              },
+                              {
+                                path: 'org-chart/retention',
+                                element: <Retention />,
+                              },
+                              {
+                                path: 'org-chart/advice',
+                                element: <AdviceSettings />,
+                              },
+                              {
+                                path: 'org-chart/roles',
+                                element: <RoleDescriptions />,
+                              },
+                              {
                                 path: 'org-chart/import',
                                 element: <ImportOrganogram />,
                               },
@@ -749,6 +844,10 @@ export const routeConfig: RouteObject[] = [
                                 element: <GoalCycles />,
                               },
                               {
+                                path: 'goal-cycles/connected-tools',
+                                element: <ConnectedTools />,
+                              },
+                              {
                                 path: 'goal-cycles/new',
                                 element: <CycleSetup />,
                               },
@@ -759,6 +858,18 @@ export const routeConfig: RouteObject[] = [
                               {
                                 path: 'goal-cycles/:cycleId/tree',
                                 element: <GoalTree />,
+                              },
+                              {
+                                path: 'goal-cycles/:cycleId/strategy-map',
+                                element: <StrategyMap />,
+                              },
+                              {
+                                path: 'goal-cycles/:cycleId/review',
+                                element: <ReviewSetup />,
+                              },
+                              {
+                                path: 'goal-cycles/:cycleId/calibration',
+                                element: <Calibration />,
                               },
                             ],
                           },
@@ -791,6 +902,10 @@ export const routeConfig: RouteObject[] = [
                               {
                                 path: 'weekly-reports/channels',
                                 element: <ReminderChannels />,
+                              },
+                              {
+                                path: 'weekly-reports/reminder-text',
+                                element: <ReminderTexts />,
                               },
                             ],
                           },

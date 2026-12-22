@@ -85,6 +85,7 @@ export interface ReportForm {
     createdAt: string
   } | null
   noReport: { allowed: boolean; reasons: NoReportReason[] }
+  adviceOffered: boolean
   canEdit: boolean
 }
 
@@ -263,6 +264,13 @@ export interface QuestionSets {
   departments: QuestionSet[]
   everyoneElse: QuestionSet
   nextWeek: string
+}
+
+export interface ReminderTexts {
+  defaultText: string
+  placeholders: string[]
+  company: string | null
+  departments: Array<{ id: string; name: string; text: string | null }>
 }
 
 export interface RemindInput {

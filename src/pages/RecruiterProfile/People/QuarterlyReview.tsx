@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from 'react'
+import { useSWRConfig } from 'swr'
 
 import { Alert } from '@/components/feedback/Alert'
-import { PageHero } from '@/components/layout/PageHero'
+import { HeroGhost, PageHero } from '@/components/layout/PageHero'
 import { PagePanel, StatCard, StatGrid } from '@/components/layout/PagePanel'
 import { PageShell } from '@/components/layout/PageShell'
 import { Button, EmptyState } from '@/components/ui'
@@ -11,12 +12,14 @@ import {
   usePerformanceChange,
   useQuarterlyReview,
 } from '@/features/people/hooks/usePerformance'
+import { peoplePaths } from '@/features/people/paths'
 import {
   quarterlyReviewKey,
   saveQuarterGoal,
 } from '@/features/people/services/peopleService'
 import {
   Capacity,
+  QuarterGoal,
   QuarterlyReviewData,
   QuarterlyReviewPerson,
 } from '@/features/people/types'
@@ -72,16 +75,25 @@ export const sortPeople = (
     return ascending ? order : -order
   })
 
-const GoalForm: React.FC<{
+/** The revenue figure form. `applySaved` patches the page's cache; without it the page reloads. */
+export const GoalForm = <T,>({
+  organizationId,
+  quarter,
+  goal: saved,
+  cacheKey,
+  applySaved,
+}: {
   organizationId: string
-  review: QuarterlyReviewData
-}> = ({ organizationId, review }) => {
-  const key = quarterlyReviewKey(organizationId, review.quarter)
-  const { run, updateCache, pending } =
-    usePerformanceChange<QuarterlyReviewData>(key)
-  const [currency, setCurrency] = useState(review.goal?.currency ?? 'NGN')
-  const [goal, setGoal] = useState(String(review.goal?.revenueGoal ?? ''))
-  const [soFar, setSoFar] = useState(String(review.goal?.revenueSoFar ?? '0'))
+  quarter: string
+  goal: QuarterGoal | null
+  cacheKey: string
+  applySaved?: (current: T, saved: QuarterGoal) => T
+}) => {
+  const { mutate } = useSWRConfig()
+  const { run, updateCache, pending } = usePerformanceChange<T>(cacheKey)
+  const [currency, setCurrency] = useState(saved?.currency ?? 'NGN')
+  const [goal, setGoal] = useState(String(saved?.revenueGoal ?? ''))
+  const [soFar, setSoFar] = useState(String(saved?.revenueSoFar ?? '0'))
   const revenueGoal = Number(goal)
   const revenueSoFar = Number(soFar)
   const isValid =
@@ -95,20 +107,18 @@ const GoalForm: React.FC<{
     run(
       'save',
       async () => {
-        const saved = await saveQuarterGoal(organizationId, {
-          quarter: review.quarter,
+        const result = await saveQuarterGoal(organizationId, {
+          quarter,
           currency,
           revenueGoal,
           revenueSoFar,
-          version: review.goal?.version ?? null,
+          version: saved?.version ?? null,
         })
-        await updateCache((current) => ({
-          ...current,
-          goal: saved,
-          revenuePercent: Math.round(
-            (saved.revenueSoFar / saved.revenueGoal) * 100,
-          ),
-        }))
+        if (applySaved) {
+          await updateCache((current) => applySaved(current, result))
+        } else {
+          await mutate(cacheKey)
+        }
       },
       'Could not save the revenue goal.',
     )
@@ -191,6 +201,23 @@ export const QuarterlyReview = () => {
         kicker="People"
         title="Quarterly review"
         lead="Compare revenue reached with each person's goal progress."
+        actions={
+          <>
+            <HeroGhost to={peoplePaths.revenueComparison}>
+              Revenue comparison
+            </HeroGhost>
+            <HeroGhost to={peoplePaths.capacityForecast}>
+              Capacity forecast
+            </HeroGhost>
+            <HeroGhost to={peoplePaths.feedback360}>360 feedback</HeroGhost>
+            <HeroGhost to={peoplePaths.scheduledReports}>
+              Scheduled reports
+            </HeroGhost>
+            <HeroGhost to={peoplePaths.leadership}>
+              Performance by department
+            </HeroGhost>
+          </>
+        }
       />
       <label className={styles.field}>
         <span>Quarter</span>
@@ -219,10 +246,19 @@ export const QuarterlyReview = () => {
             </Alert>
           ) : (
             <PagePanel title="Revenue goal">
-              <GoalForm
+              <GoalForm<QuarterlyReviewData>
                 key={`${review.quarter}-${review.goal?.version ?? 0}`}
                 organizationId={organizationId}
-                review={review}
+                quarter={review.quarter}
+                goal={review.goal}
+                cacheKey={quarterlyReviewKey(organizationId, review.quarter)}
+                applySaved={(current, result) => ({
+                  ...current,
+                  goal: result,
+                  revenuePercent: Math.round(
+                    (result.revenueSoFar / result.revenueGoal) * 100,
+                  ),
+                })}
               />
             </PagePanel>
           )}

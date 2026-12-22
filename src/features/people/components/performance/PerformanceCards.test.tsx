@@ -17,6 +17,10 @@ const mocks = vi.hoisted(() => ({
   requestEfficiencyTip: vi.fn(),
   saveReportNote: vi.fn(),
   editDevelopmentItem: vi.fn(),
+  agreeDevelopmentItem: vi.fn(),
+  fetchDevelopmentChanges: vi.fn(),
+  fetchManagerReport: vi.fn(),
+  saveManagerReport: vi.fn(),
   writeJobDescription: vi.fn(),
   saveJobDescription: vi.fn(),
   approveCompletion: vi.fn(),
@@ -30,6 +34,12 @@ const mocks = vi.hoisted(() => ({
 vi.mock('../../services/peopleService', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   ...mocks,
+}))
+
+vi.mock('../../services/efficiencyReportService', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  fetchManagerReport: mocks.fetchManagerReport,
+  saveManagerReport: mocks.saveManagerReport,
 }))
 
 vi.mock('@/utils/toastNotifications', () => ({ notify: mocks.notify }))
@@ -73,6 +83,7 @@ const performance: ManagedPerformance = {
         managerNoteAt: null,
         noteVersion: 0,
         advice: null,
+        adviceItems: null,
         adviceAt: null,
       },
     ],
@@ -83,9 +94,30 @@ const performance: ManagedPerformance = {
       weakArea: 'SQL',
       action: 'Take the course',
       dueOn: null,
+      yearGoal: null,
       status: 'proposed',
+      state: 'not_started',
       source: 'ai',
+      progress: 0,
+      agreedByName: null,
+      agreedAt: null,
+      waitingForManager: false,
       version: 1,
+    },
+    {
+      id: 'd-2',
+      weakArea: 'Negotiation',
+      action: 'Take the course',
+      dueOn: null,
+      yearGoal: 'Close a deal alone',
+      status: 'open',
+      state: 'in_progress',
+      source: 'manual',
+      progress: 40,
+      agreedByName: null,
+      agreedAt: null,
+      waitingForManager: true,
+      version: 2,
     },
   ],
   feedback: [],
@@ -124,6 +156,24 @@ const renderCards = (
 describe('PerformanceCards', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    mocks.fetchDevelopmentChanges.mockResolvedValue([])
+    mocks.fetchManagerReport.mockResolvedValue({
+      report: null,
+      snapshot: {
+        quarter: '2027-Q1',
+        score: 70,
+        partial: false,
+        parts: [
+          { key: 'goals', weight: 0.5, value: 60 },
+          { key: 'reports', weight: 0.25, value: 80 },
+          { key: 'rating', weight: 0.25, value: 80 },
+        ],
+        goals: 2,
+        reports: 8,
+        feedback: [],
+      },
+      suggestions: ['Block time for deep work'],
+    })
   })
 
   it('explains a load failure, such as a person leaving the team', async () => {
@@ -327,7 +377,81 @@ describe('PerformanceCards', () => {
         'open',
       ),
     )
-    expect(await screen.findByText('Open')).toBeTruthy()
+    expect(await screen.findAllByText('Open')).toHaveLength(2)
+  })
+
+  it('offers the AI tip as a suggested recommendation and saves a private report', async () => {
+    mocks.saveManagerReport.mockResolvedValue({
+      id: 'e-1',
+      quarter: '2027-Q1',
+      snapshot: (await mocks.fetchManagerReport()).snapshot,
+      recommendations: [{ text: 'Block time for deep work', suggested: true }],
+      status: 'private',
+      reviewedByName: 'Mo',
+      reviewedAt: '2027-04-02T09:00:00.000Z',
+      sharedAt: null,
+      reply: null,
+      replyAt: null,
+      version: 1,
+    })
+    renderCards()
+    expect(
+      await screen.findByText('Efficiency report, this person'),
+    ).toBeTruthy()
+    expect(screen.getByText('Suggested')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Keep it private' }))
+    await waitFor(() =>
+      expect(mocks.saveManagerReport).toHaveBeenCalledWith('/base', {
+        recommendations: [
+          { text: 'Block time for deep work', suggested: true },
+        ],
+        share: false,
+        version: null,
+      }),
+    )
+  })
+
+  it('shares the report with the person when the manager chooses to', async () => {
+    mocks.saveManagerReport.mockResolvedValue({
+      id: 'e-1',
+      quarter: '2027-Q1',
+      snapshot: (await mocks.fetchManagerReport()).snapshot,
+      recommendations: [],
+      status: 'shared',
+      reviewedByName: 'Mo',
+      reviewedAt: '2027-04-02T09:00:00.000Z',
+      sharedAt: '2027-04-02T09:00:00.000Z',
+      reply: null,
+      replyAt: null,
+      version: 1,
+    })
+    renderCards()
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Share with this person' }),
+    )
+    await waitFor(() =>
+      expect(mocks.saveManagerReport).toHaveBeenCalledWith(
+        '/base',
+        expect.objectContaining({ share: true }),
+      ),
+    )
+  })
+
+  it('lets the manager agree a skill the employee added', async () => {
+    mocks.agreeDevelopmentItem.mockResolvedValue({
+      ...performance.development[1],
+      waitingForManager: false,
+      agreedByName: 'Mo',
+      agreedAt: '2027-01-12T09:00:00.000Z',
+    })
+    renderCards()
+    fireEvent.click(await screen.findByRole('button', { name: 'Agree' }))
+    await waitFor(() =>
+      expect(mocks.agreeDevelopmentItem).toHaveBeenCalledWith('/base', 'd-2'),
+    )
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Agree' })).toBeNull(),
+    )
   })
 
   it('shows monthly feedback as a trend with no form, as it is written on its own screen', async () => {

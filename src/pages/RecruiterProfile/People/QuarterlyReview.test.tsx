@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import React from 'react'
+import { MemoryRouter } from 'react-router-dom'
 import { SWRConfig } from 'swr'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -48,9 +49,11 @@ const review = {
 const renderPage = (overrides: Partial<typeof review> = {}) => {
   mocks.fetchQuarterlyReview.mockResolvedValue({ ...review, ...overrides })
   render(
-    <SWRConfig value={{ provider: () => new Map(), dedupingInterval: 0 }}>
-      <QuarterlyReview />
-    </SWRConfig>,
+    <MemoryRouter>
+      <SWRConfig value={{ provider: () => new Map(), dedupingInterval: 0 }}>
+        <QuarterlyReview />
+      </SWRConfig>
+    </MemoryRouter>,
   )
 }
 

@@ -1,0 +1,74 @@
+@use '../../../styles/breakpoints' as bp;
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.table {
+  display: flex;
+  flex-direction: column;
+}
+
+.head,
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(3, 96px);
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+
+  @include bp.below(bp.$bp-sm) {
+    grid-template-columns: minmax(0, 1fr) repeat(3, 56px);
+    gap: var(--space-2);
+  }
+}
+
+.head {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.row {
+  border-top: 1px solid var(--color-border);
+}
+
+.message {
+  color: var(--color-text-heading);
+}
+
+.channel {
+  display: flex;
+  justify-content: center;
+  text-align: center;
+}
+
+.times {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 160px));
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+
+  @include bp.below(bp.$bp-xs) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.phone {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 360px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.muted {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-muted);
+}

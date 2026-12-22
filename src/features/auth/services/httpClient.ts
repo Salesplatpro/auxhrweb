@@ -14,6 +14,7 @@ const UNAUTHENTICATED_AUTH_PATHS = [
   '/auth/reset-password',
   '/auth/validate-reset-token',
   '/auth/verify-email',
+  '/auth/sso/start',
 ]
 
 const isUnauthenticatedAuthRequest = (url = ''): boolean => {

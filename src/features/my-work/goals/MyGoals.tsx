@@ -335,6 +335,7 @@ export const MyGoals: React.FC<{ staffId: string }> = ({ staffId }) => {
         approverName={data.approverName}
         allowedScopes={data.allowedScopes}
         companyValues={data.companyValues}
+        tools={data.tools}
         target={form}
         onClose={() => setForm(null)}
         onSaved={(goal) => {

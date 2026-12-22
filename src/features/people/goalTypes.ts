@@ -102,8 +102,49 @@ export interface KeyResult {
   weight: number | null
   source: 'entered' | 'connected'
   sourceProvider: string | null
+  sourceLabel: string | null
   sourceSyncedAt: string | null
+  sourceConfig: Record<string, string> | null
+  sourceNote: string | null
+  sourceStale: boolean
   attainment: number
+}
+
+export interface ToolField {
+  key: string
+  label: string
+  secret?: boolean
+  optional?: boolean
+  options?: string[]
+  hint?: string
+}
+
+export interface ToolChoice {
+  provider: string
+  label: string
+  configFields: ToolField[]
+}
+
+export interface ConnectedToolRow {
+  provider: string
+  label: string
+  usedFor: string
+  connectFields: ToolField[]
+  status: 'connected' | 'failing' | 'not_connected'
+  settings: Record<string, string>
+  keyResults: number
+  lastSyncedAt: string | null
+  lastError: string | null
+}
+
+export interface ConnectedTools {
+  refreshHours: number
+  tools: ConnectedToolRow[]
+}
+
+export interface KeyResultConnection {
+  provider: string
+  config: Record<string, string>
 }
 
 export interface CycleGoal {
@@ -126,6 +167,8 @@ export interface CycleGoal {
   companyValues: string[]
   status: CycleGoalStatus
   progress: number
+  rollUp: boolean
+  rolledUpFrom: number
   version: number
   source: 'manual' | 'ai'
   submittedAt: string | null
@@ -155,6 +198,7 @@ export interface MyGoals {
   approverName: string | null
   allowedScopes: GoalScope[]
   companyValues: string[]
+  tools: ToolChoice[]
   goals: CycleGoal[]
 }
 
@@ -166,6 +210,7 @@ export interface KeyResultDraft {
   startValue: number
   targetValue: number
   weight: number | null
+  connection: KeyResultConnection | null
 }
 
 export interface CycleGoalDraft {
@@ -181,6 +226,7 @@ export interface CycleGoalDraft {
   reportFrequency: 'daily' | 'weekly' | 'monthly' | null
   visibility: GoalVisibility
   companyValues: string[]
+  rollUp: boolean
 }
 
 export interface LinkOptions {

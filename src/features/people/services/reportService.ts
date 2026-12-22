@@ -3,6 +3,7 @@ import { httpClient } from '@/features/auth/services/httpClient'
 import {
   QuestionSet,
   QuestionSets,
+  ReminderTexts,
   RemindInput,
   ReportDetail,
   ReportForm,
@@ -240,6 +241,24 @@ export const saveQuestionSet = (
       },
     ),
   ).then((data) => data.set)
+
+export const reminderTextsKey = (organizationId: string) =>
+  `${hrBase(organizationId)}/reminder-texts`
+
+export const fetchReminderTexts = (organizationId: string) =>
+  unwrap<ReminderTexts>(httpClient.get(reminderTextsKey(organizationId)))
+
+export const saveReminderText = (
+  organizationId: string,
+  departmentId: string | null,
+  text: string | null,
+) =>
+  unwrap<ReminderTexts>(
+    httpClient.put(
+      `${reminderTextsKey(organizationId)}/${departmentId ?? 'default'}`,
+      { text },
+    ),
+  )
 
 export const whatsappKey = (organizationId: string) =>
   `/organizations/${organizationId}/whatsapp`
